@@ -736,3 +736,80 @@ fn test_extend_worker_ttl_no_panic_for_unregistered() {
     // extend_worker_ttl on a non-existent key is a no-op, not a panic
     client.extend_worker_ttl(&Symbol::new(&env, "ghost"));
 }
+
+mod review_integrity {
+    use super::*;
+
+    fn review_fixture() -> (Env, Address, Address, Symbol) {
+        let env = Env::default();
+        env.mock_all_auths();
+        let admin = Address::generate(&env);
+        let manager = Address::generate(&env);
+        let (contract, client) = deploy_client(&env);
+        client.initialize(&admin);
+        client.grant_role(&admin, &Symbol::new(&env, ROLE_REP_MGR), &manager);
+        let worker = Symbol::new(&env, "worker");
+        (env, contract, manager, worker)
+    }
+
+    #[test]
+    fn manager_and_comment_alone_do_not_prove_job_completion() {
+        let (env, contract, manager, worker) = review_fixture();
+        let client = ReputationContractClient::new(&env, &contract);
+        let before = client.get_record(&worker);
+        // No job has been registered or completed for this worker.
+        let comment = BytesN::from_array(&env, &[42; 32]);
+        assert!(matches!(
+            client.try_submit_review(&manager, &worker, &8_000, &comment),
+            Err(Ok(_))
+        ));
+        assert_eq!(client.get_record(&worker), before);
+        assert!(client.get_reviews(&worker).is_empty());
+    }
+
+    #[test]
+    fn replaying_an_identical_review_cannot_inflate_the_count() {
+        let (env, contract, manager, worker) = review_fixture();
+        let client = ReputationContractClient::new(&env, &contract);
+        let comment = BytesN::from_array(&env, &[7; 32]);
+        client.submit_review(&manager, &worker, &MAX_SCORE, &comment);
+        let before = client.get_record(&worker);
+        let history = client.get_reviews(&worker);
+
+        assert!(matches!(
+            client.try_submit_review(&manager, &worker, &MAX_SCORE, &comment),
+            Err(Ok(_))
+        ));
+        assert_eq!(client.get_record(&worker), before);
+        assert_eq!(client.get_reviews(&worker), history);
+    }
+
+    fn assert_overflow_rejected(count: u32, sum: u64) {
+        let (env, contract, manager, worker) = review_fixture();
+        let client = ReputationContractClient::new(&env, &contract);
+        let mut record = client.get_record(&worker);
+        record.review_count = count;
+        record.rating_sum = sum;
+        env.as_contract(&contract, || {
+            env.storage().persistent().set(&DataKey::Reputation(worker.clone()), &record);
+        });
+
+        assert_eq!(
+            client.try_submit_review(&manager, &worker, &1, &zero_hash(&env)),
+            Err(Ok(ContractError::ArithmeticOverflow))
+        );
+        assert_eq!(client.get_record(&worker), record);
+        assert!(client.get_reviews(&worker).is_empty());
+    }
+
+    #[test]
+    fn review_count_cannot_wrap() {
+        assert_overflow_rejected(u32::MAX, 0);
+    }
+
+    #[test]
+    fn corrupt_rating_sum_cannot_silently_saturate() {
+        // A sum this large is unreachable through valid ratings alone.
+        assert_overflow_rejected(1, u64::MAX);
+    }
+}
