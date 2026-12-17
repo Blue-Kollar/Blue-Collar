@@ -160,3 +160,51 @@ describe("CacheStore", () => {
     });
   });
 });
+describe("CacheStore versioning and eviction contract", () => {
+  let storage: Map<string, string>;
+  let store: CacheStore;
+
+  beforeEach(() => {
+    storage = new Map();
+    const MMKV = require("react-native-mmkv").MMKV;
+    MMKV.mockImplementation(() => ({
+      set: (key: string, value: string) => storage.set(key, value),
+      getString: (key: string) => storage.get(key) ?? null,
+      delete: (key: string) => storage.delete(key),
+      getAllKeys: () => [...storage.keys()],
+    }));
+    store = new CacheStore({ maxCacheSize: 2 });
+  });
+
+  it("uses versioned storage keys and ignores an entry from an older schema", () => {
+    storage.set("cache:categories", JSON.stringify({
+      data: [{ id: "old" }], timestamp: Date.now(), ttl: 60_000, staleTime: 30_000,
+    }));
+    expect(store.getCategories()).toBeNull();
+
+    const categories = [{ id: "new", name: "Plumbing", icon: "tool", workerCount: 1 }];
+    store.cacheCategories(categories);
+    expect([...storage.keys()].some((key) => /^cache:v\d+:categories$/.test(key))).toBe(true);
+    expect(store.getCategories()).toEqual(categories);
+  });
+
+  it("evicts the oldest cache entry without touching the offline queue", () => {
+    jest.useFakeTimers();
+    try {
+      store.setCacheEntry("cache:first", "first");
+      jest.advanceTimersByTime(1);
+      store.setCacheEntry("cache:second", "second");
+      jest.advanceTimersByTime(1);
+      storage.set("queue:actions", "[]");
+      store.setCacheEntry("cache:third", "third");
+
+      expect(store.getCachedData("cache:first")).toBeNull();
+      expect(store.getCachedData("cache:second")).toBe("second");
+      expect(store.getCachedData("cache:third")).toBe("third");
+      expect(storage.get("queue:actions")).toBe("[]");
+      expect(store.getStats().cacheSize).toBe(2);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+});
