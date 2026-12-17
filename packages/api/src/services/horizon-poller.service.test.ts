@@ -149,7 +149,7 @@ describe('fetchContractEvents', () => {
     expect(indexerService.updateCursor).not.toHaveBeenCalled();
   });
 
-  it('keeps processing remaining records when one ingestion fails', async () => {
+  it('does not checkpoint past a failed write even if later records succeed', async () => {
     vi.mocked(stellarRpcClient.getContractEvents).mockResolvedValueOnce([
       makeRecord({ id: 'bad', paging_token: '100-0-0' }),
       makeRecord({ id: 'good', paging_token: '101-0-0' }),
@@ -162,7 +162,7 @@ describe('fetchContractEvents', () => {
 
     expect(indexerService.ingestContractEvent).toHaveBeenCalledTimes(2);
     expect(logger.error).toHaveBeenCalledWith(expect.anything(), 'Failed to process event');
-    expect(indexerService.updateCursor).toHaveBeenCalledWith(REGISTRY, 101n, 0);
+    expect(indexerService.updateCursor).not.toHaveBeenCalled();
   });
 
   it('logs a webhook delivery failure but still advances the cursor', async () => {
