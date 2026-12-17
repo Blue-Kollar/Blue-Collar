@@ -1071,3 +1071,54 @@ mod location_verification {
         // record causes a panic rather than returning None.
     }
 }
+
+#[test]
+fn admin_pause_preserves_worker_records_and_indexes_until_owner_removal() {
+    let f = UpgradeFixture::new();
+    let client = f.client();
+    let id = f.register("plumber1");
+    let mut worker = client.get_worker(&id).unwrap();
+    assert_eq!(worker.owner, f.owner);
+    assert_eq!(worker.subscription.tier, SubscriptionTier::Free);
+    assert!(worker.is_active);
+
+    client.pause(&f.admin);
+    assert_eq!(
+        client.try_deregister(&id, &f.owner),
+        Err(Ok(ContractError::ContractIsPaused))
+    );
+    assert_eq!(client.get_worker(&id), Some(worker.clone()));
+    assert_eq!(client.list_workers(), soroban_sdk::vec![&f.env, id.clone()]);
+    assert_eq!(client.worker_count(), 1);
+
+    // Read the original serialized keys so a storage rename cannot pass by
+    // changing both the writer and the public getter together.
+    let worker_key = (Symbol::new(&f.env, "Worker"), id.clone());
+    let list_key = (Symbol::new(&f.env, "WorkerList"),);
+    let count_key = (Symbol::new(&f.env, "WorkerCount"),);
+    f.env.as_contract(&f.contract, || {
+        let storage = f.env.storage().persistent();
+        assert_eq!(storage.get(&(Symbol::new(&f.env, "Admin"),)), Some(f.admin.clone()));
+        assert_eq!(storage.get(&worker_key), Some(worker.clone()));
+        assert_eq!(storage.get(&list_key), Some(soroban_sdk::vec![&f.env, id.clone()]));
+        assert_eq!(storage.get(&count_key), Some(1u32));
+        let paused_key = (Symbol::new(&f.env, "Paused"),);
+        assert_eq!(f.env.storage().instance().get(&paused_key), Some(true));
+    });
+
+    client.unpause(&f.admin);
+    client.toggle(&id, &f.owner);
+    worker.is_active = false;
+    assert_eq!(client.get_worker(&id), Some(worker));
+
+    client.deregister(&id, &f.owner);
+    assert!(client.get_worker(&id).is_none());
+    assert!(client.list_workers().is_empty());
+    assert_eq!(client.worker_count(), 0);
+    f.env.as_contract(&f.contract, || {
+        let storage = f.env.storage().persistent();
+        assert!(!storage.has(&worker_key));
+        assert_eq!(storage.get(&list_key), Some(Vec::<Symbol>::new(&f.env)));
+        assert_eq!(storage.get(&count_key), Some(0u32));
+    });
+}
