@@ -89,6 +89,18 @@ describe('HomeScreen', () => {
     expect(getByTestId('wallet-tile')).toBeTruthy()
   })
 
+  it('exposes distinct labels and button roles for all quick actions', () => {
+    const { getByTestId } = render(<HomeScreen />)
+    for (const [id, label] of [
+      ['discover-tile', 'Discover Workers'],
+      ['profile-tile', 'My Profile'],
+      ['wallet-tile', 'My Wallet'],
+    ]) {
+      expect(getByTestId(id).props.accessibilityLabel).toBe(label)
+      expect(getByTestId(id).props.accessibilityRole).toBe('button')
+    }
+  })
+
   it('calls onNavigateToDiscovery when the Discover tile is pressed', () => {
     const onDiscover = jest.fn()
     const { getByTestId } = render(<HomeScreen onNavigateToDiscovery={onDiscover} />)
