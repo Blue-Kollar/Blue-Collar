@@ -30,7 +30,7 @@ Many skilled workers lack a platform to help them get noticed. Meanwhile, countl
 - [API Reference](#api-reference)
 - [Smart Contracts](#smart-contracts)
 - [Getting Started](#getting-started)
-- [Local Developer Setup Guide](docs/setup.md)
+- [Local Developer Setup Guide](docs/LOCAL_SETUP.md)
 - [Environment Variables](#environment-variables)
 - [Production Deployment](#production-deployment)
 - [Status Page](#status-page)
@@ -40,7 +40,7 @@ Many skilled workers lack a platform to help them get noticed. Meanwhile, countl
 - [License](#license)
 - [Architecture Decision Records (index)](docs/adr/README.md)
 - [Monorepo Package Boundaries (ADR)](docs/adr/0001-monorepo-package-boundaries.md)
-- [Developer Setup Guide](docs/setup.md)
+- [Developer Setup Guide](docs/LOCAL_SETUP.md)
 - [API Reference (generated)](docs/api.md)
 - [SDK Usage Guide](packages/sdk/README.md)
 - [Quick Start Guide](packages/api/QUICK_START_GUIDE.md)
@@ -432,17 +432,19 @@ pnpm docker:down
 
 ## Getting Started
 
-> This section is a short quick-start for `api` + `app` only. For the authoritative guide
-> covering every package — `api`, `app`, `contracts`, `sdk`, `mobile`, `monitoring`, `types` —
-> plus pnpm workspace setup, docker-compose, environment variables, database, and local
-> Soroban/Stellar network setup, see the **[Developer Setup Guide](docs/setup.md)**.
+> This section is a quick start for `api` and `app` only. The full local setup for every
+> package (`api`, `app`, `contracts`, `sdk`, `mobile`, `monitoring`, `types`), including
+> Postgres, Redis, the Stellar/Soroban network and Docker Compose, is in the
+> **[Local Setup Guide](docs/LOCAL_SETUP.md)**. Each environment variable is documented in
+> [`packages/api/.env.example`](packages/api/.env.example).
 
 ### Prerequisites
 
 - Node.js >= 20
-- pnpm >= 9
-- PostgreSQL
-- Rust (for contracts)
+- pnpm >= 9 (the repo pins `pnpm@10` in `packageManager`)
+- PostgreSQL 16 (the Docker Compose file uses `postgres:16-alpine`)
+- Redis (optional; set `REDIS_URL` to enable caching and rate-limit storage)
+- Rust and the Stellar CLI, only if you work on contracts. See [Smart Contracts](#smart-contracts).
 
 ### Quick start
 
@@ -460,26 +462,36 @@ cd packages/app && pnpm dev   # :3001
 ```
 
 For Docker Compose, per-package setup, and troubleshooting, follow
-[docs/setup.md](docs/setup.md).
+[docs/LOCAL_SETUP.md](docs/LOCAL_SETUP.md).
 
 ---
 
 ## Environment Variables
 
-All variables for the API live in `packages/api/.env` (copy from `.env.example`):
+All variables for the API live in `packages/api/.env`. Copy
+[`packages/api/.env.example`](packages/api/.env.example) to get started. That file is the
+source of truth and lists every variable with its default. The table below covers the
+variables you must set to run the API locally.
 
-| Variable               | Description                            |
-| ---------------------- | -------------------------------------- |
-| `DATABASE_URL`         | PostgreSQL connection string           |
-| `JWT_SECRET`           | Secret key for signing JWTs            |
-| `PORT`                 | API port (default: 3000)               |
-| `GOOGLE_CLIENT_ID`     | Google OAuth client ID                 |
-| `GOOGLE_CLIENT_SECRET` | Google OAuth client secret             |
-| `MAIL_HOST`            | SMTP host                              |
-| `MAIL_PORT`            | SMTP port                              |
-| `MAIL_USER`            | SMTP username                          |
-| `MAIL_PASS`            | SMTP password                          |
-| `APP_URL`              | Public URL of the app (used in emails) |
+| Variable               | Required | Description                                                      |
+| ---------------------- | -------- | ---------------------------------------------------------------- |
+| `DATABASE_URL`         | Yes      | PostgreSQL connection string for the primary database            |
+| `JWT_SECRET`           | Yes      | Secret used to sign JWTs. Use a long random value in production |
+| `APP_URL`              | Yes      | Public URL of the frontend, used in emails and OAuth redirects   |
+| `PORT`                 | No       | API port (default: `3000`)                                       |
+| `ALLOWED_ORIGINS`      | No       | Comma-separated CORS origins (for example `http://localhost:3001`) |
+| `REDIS_URL`            | No       | Redis connection URL for caching and rate limiting               |
+| `DATABASE_READ_URL`    | No       | Read-replica connection string. Falls back to `DATABASE_URL`     |
+| `GOOGLE_CLIENT_ID`     | For OAuth | Google OAuth client ID                                          |
+| `GOOGLE_CLIENT_SECRET` | For OAuth | Google OAuth client secret                                      |
+| `MAIL_HOST`            | For email | SMTP host                                                       |
+| `MAIL_PORT`            | For email | SMTP port                                                       |
+| `MAIL_USER`            | For email | SMTP username                                                   |
+| `MAIL_PASS`            | For email | SMTP password                                                   |
+| `HORIZON_URL`          | No       | Stellar Horizon URL (default: testnet)                           |
+| `STELLAR_NETWORK`      | No       | `testnet` or `mainnet` (default: `testnet`)                      |
+| `REGISTRY_CONTRACT_ID` | No       | Registry contract ID. Leave empty until deployed                 |
+| `MARKET_CONTRACT_ID`   | No       | Market contract ID. Leave empty until deployed                   |
 
 ---
 
