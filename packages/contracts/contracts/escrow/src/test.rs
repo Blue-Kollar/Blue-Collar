@@ -1294,3 +1294,107 @@ fn test_unpause_requires_pauser_role() {
         Err(Ok(ContractError::MissingRole))
     );
 }
+
+#[test]
+fn transition_matrix_preserves_funds_on_every_invalid_edge() {
+    use storage::EscrowState::{Active, Cancelled, Disputed, Released};
+
+    // Columns: release, admin cancel, dispute, resolve to beneficiary, resolve to depositor.
+    let transitions = [
+        (Active, [Some(Released), Some(Cancelled), Some(Disputed), None, None]),
+        (Disputed, [None, None, None, Some(Released), Some(Cancelled)]),
+        (Released, [None; 5]),
+        (Cancelled, [None; 5]),
+    ];
+    for (start, outcomes) in transitions {
+        for (action, expected) in outcomes.into_iter().enumerate() {
+            let (env, admin, payer, payee, token, contract) = setup_env();
+            let client = deploy_and_init(&env, &admin, &contract);
+            let id = Symbol::new(&env, "matrix");
+            client.create_escrow(&payer, &payee, &token, &id, &100, &5_000);
+            match start {
+                Active => (),
+                Disputed => client.dispute_escrow(&payee, &id),
+                Released => client.release_escrow(&payer, &id),
+                Cancelled => client.cancel_escrow(&admin, &id),
+            }
+            let before = client.get_escrow(&id);
+            assert_eq!(before.state, start);
+            let result = match action {
+                0 => client.try_release_escrow(&payer, &id),
+                1 => client.try_cancel_escrow(&admin, &id),
+                2 => client.try_dispute_escrow(&payee, &id),
+                _ => client.try_resolve_dispute(&admin, &id, &(action == 3)),
+            };
+            if let Some(end) = expected {
+                assert_eq!(result, Ok(Ok(())));
+                assert_eq!(client.get_escrow(&id).state, end);
+            } else {
+                let error = if action < 3 {
+                    ContractError::EscrowNotActive
+                } else {
+                    ContractError::EscrowNotDisputed
+                };
+                assert_eq!(result, Err(Ok(error)));
+                assert_eq!(client.get_escrow(&id), before);
+            }
+
+            let balances = TokenClient::new(&env, &token);
+            let (locked, paid, refunded) = match expected.unwrap_or(start) {
+                Active | Disputed => (100, 0, 0),
+                Released => (0, 100, 0),
+                Cancelled => (0, 0, 100),
+            };
+            assert_eq!(balances.balance(&contract), locked);
+            assert_eq!(balances.balance(&payee), paid);
+            assert_eq!(balances.balance(&payer), DEFAULT_FUND_AMOUNT - 100 + refunded);
+        }
+    }
+}
+
+#[test]
+fn depositor_refund_opens_at_exact_expiry() {
+    let (env, admin, payer, payee, token, contract) = setup_env();
+    let client = deploy_and_init(&env, &admin, &contract);
+    let id = Symbol::new(&env, "refund");
+    client.create_escrow(&payer, &payee, &token, &id, &100, &5_000);
+    set_time(&env, 4_999);
+    assert_eq!(
+        client.try_cancel_escrow(&payer, &id),
+        Err(Ok(ContractError::NotAuthorized))
+    );
+    set_time(&env, 5_000);
+    client.cancel_escrow(&payer, &id);
+    assert_eq!(client.get_escrow(&id).state, storage::EscrowState::Cancelled);
+    assert_eq!(TokenClient::new(&env, &token).balance(&payer), DEFAULT_FUND_AMOUNT);
+}
+
+fn assert_expired_action_rejected(dispute: bool) {
+    for now in [5_000, 5_001] {
+        let (env, admin, payer, payee, token, contract) = setup_env();
+        let client = deploy_and_init(&env, &admin, &contract);
+        let id = Symbol::new(&env, "expired");
+        client.create_escrow(&payer, &payee, &token, &id, &100, &5_000);
+        let before = client.get_escrow(&id);
+        set_time(&env, now);
+        let result = if dispute {
+            client.try_dispute_escrow(&payee, &id)
+        } else {
+            client.try_release_escrow(&payer, &id)
+        };
+        assert!(matches!(result, Err(Ok(_))));
+        assert_eq!(client.get_escrow(&id), before);
+        assert_eq!(TokenClient::new(&env, &token).balance(&contract), 100);
+        client.cancel_escrow(&payer, &id);
+    }
+}
+
+#[test]
+fn expired_escrow_cannot_be_released() {
+    assert_expired_action_rejected(false);
+}
+
+#[test]
+fn expired_escrow_cannot_be_disputed() {
+    assert_expired_action_rejected(true);
+}
