@@ -11,7 +11,7 @@ vi.mock('../../db.js', () => ({
   db: {
     worker: { findMany: vi.fn() },
     workerAnalytics: { findMany: vi.fn() },
-    review: { aggregate: vi.fn() },
+    review: { aggregate: vi.fn(), groupBy: vi.fn() },
   },
 }));
 
@@ -27,6 +27,46 @@ import {
 } from './export.service.js';
 import { db } from '@/db.js';
 import { getWorkerPersonalDashboard } from './worker.service.js';
+
+// Export functions stream CSV into an Express response; capture the body.
+function fakeResponse() {
+  const chunks: string[] = [];
+  const res: any = {
+    writableEnded: false,
+    setHeader: vi.fn(),
+    once: vi.fn(),
+    on: vi.fn(),
+    write: vi.fn((chunk: string, _enc?: unknown, cb?: (err?: unknown) => void) => {
+      chunks.push(String(chunk));
+      cb?.();
+      return true;
+    }),
+    end: vi.fn((cb?: () => void) => {
+      res.writableEnded = true;
+      cb?.();
+      return res;
+    }),
+  };
+  return { res, body: () => chunks.join('') };
+}
+
+async function runWorkerCsv(curatorId = 'curator1'): Promise<string> {
+  const { res, body } = fakeResponse();
+  await exportWorkerAnalyticsCsv(res, curatorId);
+  return body();
+}
+
+async function runPlatformCsv(): Promise<string> {
+  const { res, body } = fakeResponse();
+  await exportPlatformAnalyticsCsv(res);
+  return body();
+}
+
+async function runPersonalCsv(workerId: string, range: any): Promise<string> {
+  const { res, body } = fakeResponse();
+  await exportPersonalWorkerAnalyticsCsv(res, workerId, range);
+  return body();
+}
 
 // ── Test fixtures ────────────────────────────────────────────────────────────
 
@@ -58,37 +98,70 @@ describe('exportWorkerAnalyticsCsv', () => {
   beforeEach(() => {
     vi.mocked(db.worker.findMany).mockResolvedValue(mockWorkers as any);
     vi.mocked(db.workerAnalytics.findMany).mockResolvedValue(mockAnalytics as any);
-    vi.mocked(db.review.aggregate).mockResolvedValue({ _avg: { rating: 4.5 }, _count: 12 } as any);
+    vi.mocked(db.review.groupBy).mockResolvedValue([] as any);
   });
 
   it('returns a string', async () => {
-    const result = await exportWorkerAnalyticsCsv('curator1');
+    const result = await runWorkerCsv();
     expect(typeof result).toBe('string');
   });
 
   it('includes the expected CSV header row', async () => {
-    const result = await exportWorkerAnalyticsCsv('curator1');
+    const result = await runWorkerCsv();
     expect(result.startsWith('Worker Name,Category,Total Views')).toBe(true);
   });
 
   it('includes one data row per worker', async () => {
-    const result = await exportWorkerAnalyticsCsv('curator1');
+    const result = await runWorkerCsv();
     const lines = result.split('\n').filter(Boolean);
     // header + 1 worker
     expect(lines).toHaveLength(2);
   });
 
   it('includes the worker name in the data row', async () => {
-    const result = await exportWorkerAnalyticsCsv('curator1');
+    const result = await runWorkerCsv();
     expect(result).toContain('Alice Smith');
   });
 
   it('returns an empty body (header only) when the curator has no workers', async () => {
     vi.mocked(db.worker.findMany).mockResolvedValue([]);
     vi.mocked(db.workerAnalytics.findMany).mockResolvedValue([]);
-    const result = await exportWorkerAnalyticsCsv('curator1');
+    const result = await runWorkerCsv();
     const lines = result.split('\n').filter(Boolean);
     expect(lines).toHaveLength(1); // header only
+  });
+});
+
+describe('exportWorkerAnalyticsCsv review aggregation (#2030)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(db.worker.findMany).mockResolvedValue(mockWorkers as any);
+    vi.mocked(db.workerAnalytics.findMany).mockResolvedValue(mockAnalytics as any);
+  });
+
+  it('loads review aggregates with a single groupBy, not one query per worker', async () => {
+    vi.mocked(db.review.groupBy).mockResolvedValue([] as any);
+    await runWorkerCsv();
+    expect(db.review.groupBy).toHaveBeenCalledTimes(1);
+    expect(db.review.aggregate).not.toHaveBeenCalled();
+    const args = vi.mocked(db.review.groupBy).mock.calls[0][0] as any;
+    expect(args.where.workerId.in).toEqual(mockWorkers.map((w) => w.id));
+    expect(args.where.status).toBe('approved');
+  });
+
+  it('writes the averaged rating and count from the grouped result', async () => {
+    vi.mocked(db.review.groupBy).mockResolvedValue([
+      { workerId: mockWorkers[0].id, _avg: { rating: 4.5 }, _count: { _all: 12 } },
+    ] as any);
+    const result = await runWorkerCsv();
+    expect(result).toContain('4.5');
+    expect(result).toContain(',12');
+  });
+
+  it('skips the review query entirely when the curator has no workers', async () => {
+    vi.mocked(db.worker.findMany).mockResolvedValue([]);
+    await runWorkerCsv();
+    expect(db.review.groupBy).not.toHaveBeenCalled();
   });
 });
 
@@ -101,24 +174,24 @@ describe('exportPlatformAnalyticsCsv', () => {
   });
 
   it('returns a string', async () => {
-    const result = await exportPlatformAnalyticsCsv();
+    const result = await runPlatformCsv();
     expect(typeof result).toBe('string');
   });
 
   it('includes the Curator column in the header', async () => {
-    const result = await exportPlatformAnalyticsCsv();
+    const result = await runPlatformCsv();
     expect(result).toContain('Curator');
   });
 
   it('includes curator name in data rows', async () => {
-    const result = await exportPlatformAnalyticsCsv();
+    const result = await runPlatformCsv();
     expect(result).toContain('Bob Jones');
   });
 
   it('returns header only when there are no workers', async () => {
     vi.mocked(db.worker.findMany).mockResolvedValue([]);
     vi.mocked(db.workerAnalytics.findMany).mockResolvedValue([]);
-    const result = await exportPlatformAnalyticsCsv();
+    const result = await runPlatformCsv();
     const lines = result.split('\n').filter(Boolean);
     expect(lines).toHaveLength(1);
   });
@@ -175,23 +248,23 @@ describe('exportPersonalWorkerAnalyticsCsv', () => {
   });
 
   it('returns a string', async () => {
-    const result = await exportPersonalWorkerAnalyticsCsv('w1', range);
+    const result = await runPersonalCsv('w1', range);
     expect(typeof result).toBe('string');
   });
 
   it('includes the daily-series header row', async () => {
-    const result = await exportPersonalWorkerAnalyticsCsv('w1', range);
+    const result = await runPersonalCsv('w1', range);
     expect(result).toContain('Date,Views,Unique Views,Tips (XLM)');
   });
 
   it('includes one CSV row per series point', async () => {
-    const result = await exportPersonalWorkerAnalyticsCsv('w1', range);
+    const result = await runPersonalCsv('w1', range);
     expect(result).toContain('2026-01-01');
     expect(result).toContain('2026-01-02');
   });
 
   it('includes the summary section', async () => {
-    const result = await exportPersonalWorkerAnalyticsCsv('w1', range);
+    const result = await runPersonalCsv('w1', range);
     expect(result).toContain('Worker,Alice Smith');
     expect(result).toContain('Category,Plumber');
     expect(result).toContain('Total Views,50');
@@ -199,12 +272,12 @@ describe('exportPersonalWorkerAnalyticsCsv', () => {
   });
 
   it('formats tip amounts to 7 decimal places', async () => {
-    const result = await exportPersonalWorkerAnalyticsCsv('w1', range);
+    const result = await runPersonalCsv('w1', range);
     expect(result).toContain('2.5000000');
   });
 
   it('leaves avgRating blank when null', async () => {
-    const result = await exportPersonalWorkerAnalyticsCsv('w1', range);
+    const result = await runPersonalCsv('w1', range);
     // The first series point has avgRating: null — its cell should be empty
     const lines = result.split('\n');
     const jan1Line = lines.find((l) => l.startsWith('2026-01-01'))!;
