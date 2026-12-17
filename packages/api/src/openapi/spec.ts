@@ -14,12 +14,15 @@ export { registry }
 
 // Domain path modules register themselves against the shared `registry` singleton
 // as a side effect of being imported — see packages/api/src/openapi/paths/.
-// Most use the /api/v1/* prefix, matching this spec's version. A few route files
-// (analytics, wallet, escrow, indexer/events, messages, notification-preferences,
-// portfolio, subscriptions, worker-events, vitals) are only mounted at the
-// unversioned /api/* prefix in app.ts, so those paths.ts modules register the
-// unversioned path instead — see app.ts's route-mounting section for the source
-// of truth on which prefixes a given router actually answers on.
+//
+// Route mounting (app.ts, registerDomainRoutes) mounts every domain router under
+// three prefixes: /api, /api/v1 and /api/v2. This spec documents the v1 surface,
+// so most paths.ts modules register /api/v1/*. The modules for analytics, wallet,
+// escrow, indexer/events, messages, notification-preferences, portfolio,
+// subscriptions, worker-events and vitals register the unversioned /api/* path
+// instead. The same router also answers under /api/v1 and /api/v2. /api/v2 is
+// not documented separately in this spec. /health, /ready, /api/version and /api/v1|v2/versions
+// are defined directly in app.ts and are not domain routers.
 import './paths/webhooks.js'
 import './paths/audit.js'
 import './paths/recommendations.js'
