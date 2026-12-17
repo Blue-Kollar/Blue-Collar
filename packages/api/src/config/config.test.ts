@@ -71,3 +71,24 @@ describe('loadConfig', () => {
     expect(config).not.toHaveProperty('UNRELATED')
   })
 })
+
+describe('startup schema constraints', () => {
+  it.each([
+    ['MAIL_PORT', '0'],
+    ['DB_POOL_SIZE', '-1'],
+    ['DB_READ_POOL_SIZE', '1.5'],
+    ['MAX_FILE_SIZE', '5MB'],
+    ['WORKER_SHUTDOWN_TIMEOUT_MS', '0'],
+    ['S3_SIGNED_URL_TTL', '-60'],
+    ['STELLAR_NETWORK', 'local'],
+  ])('identifies invalid %s values', (key, value) => {
+    expect(() => loadConfig({ ...requiredEnv, [key]: value })).toThrow(key)
+  })
+
+  it('reports multiple errors together without exposing credentials', () => {
+    const invalid = { ...requiredEnv, MAIL_PASS: 'private-test-value', JWT_SECRET: '', PORT: 'abc' }
+    const load = () => loadConfig(invalid)
+    expect(load).toThrow(/^Config error: (?=.*PORT)(?=.*JWT_SECRET)/)
+    expect(load).not.toThrow(invalid.MAIL_PASS)
+  })
+})
