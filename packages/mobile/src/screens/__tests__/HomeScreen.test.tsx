@@ -12,7 +12,7 @@
  * - Unauthenticated fallback greeting
  */
 import React from 'react'
-import { render, waitFor, fireEvent } from '@testing-library/react-native'
+import { render, waitFor, fireEvent, within } from '@testing-library/react-native'
 
 // ── Mocks ─────────────────────────────────────────────────────────────────────
 jest.mock('@/context/AuthContext', () => ({
@@ -144,6 +144,34 @@ describe('HomeScreen', () => {
     const { getByTestId } = render(<HomeScreen />)
     expect(getByTestId('worker-row-w1')).toBeTruthy()
     expect(getByTestId('worker-row-w2')).toBeTruthy()
+  })
+
+  it('keeps each worker name and category together in the same list row', () => {
+    const { getByTestId, within } = render(<HomeScreen />)
+    expect(within(getByTestId('worker-row-w1')).getByText('Alice Smith')).toBeTruthy()
+    expect(within(getByTestId('worker-row-w1')).getByText('Plumber · Lagos')).toBeTruthy()
+    expect(within(getByTestId('worker-row-w2')).getByText('Bob Jones')).toBeTruthy()
+    expect(within(getByTestId('worker-row-w2')).getByText('Electrician · Abuja')).toBeTruthy()
+  })
+
+  it('keeps quick-action navigation independent of worker list state', () => {
+    mockHook({ data: null, isLoading: false, isError: true }, defaultRequests)
+    const onDiscover = jest.fn()
+    const onProfile = jest.fn()
+    const onWallet = jest.fn()
+    const { getByTestId } = render(
+      <HomeScreen
+        onNavigateToDiscovery={onDiscover}
+        onNavigateToProfile={onProfile}
+        onNavigateToWallet={onWallet}
+      />
+    )
+    fireEvent.press(getByTestId('discover-tile'))
+    fireEvent.press(getByTestId('profile-tile'))
+    fireEvent.press(getByTestId('wallet-tile'))
+    expect(onDiscover).toHaveBeenCalledTimes(1)
+    expect(onProfile).toHaveBeenCalledTimes(1)
+    expect(onWallet).toHaveBeenCalledTimes(1)
   })
 
   // ── Pending requests badge ────────────────────────────────────────────────

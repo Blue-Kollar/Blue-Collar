@@ -104,6 +104,18 @@ describe('ProfileScreen', () => {
     expect(getByTestId('name-value').props.children).toContain('Jane')
   })
 
+  it('cancel restores both names and allows editing again', () => {
+    const { getByTestId } = render(<ProfileScreen />)
+    fireEvent.press(getByTestId('edit-button'))
+    fireEvent.changeText(getByTestId('first-name-input'), 'Other')
+    fireEvent.changeText(getByTestId('last-name-input'), 'Person')
+    fireEvent.press(getByTestId('cancel-button'))
+    fireEvent.press(getByTestId('edit-button'))
+    expect(getByTestId('first-name-input').props.value).toBe('Jane')
+    expect(getByTestId('last-name-input').props.value).toBe('Doe')
+    expect(userApi.updateProfile).not.toHaveBeenCalled()
+  })
+
   // ── Validation ────────────────────────────────────────────────────────────
   it('shows a validation error when first name is cleared and save is pressed', async () => {
     const { getByTestId } = render(<ProfileScreen />)
