@@ -3,14 +3,18 @@ import * as messagingService from '@/services/messaging.service.js';
 import { catchAsync } from '@/utils/catchAsync.js';
 import { AppError, ErrorCode } from '@/utils/app-error.js';
 import { sanitizeString } from '@/utils/sanitize.js';
+import { parsePaginationParams } from '@/utils/pagination.js';
 
 interface AuthRequest extends Request {
   user?: { id: string };
 }
 
 export const getConversations = catchAsync(async (req: AuthRequest, res: Response) => {
-  const page = parseInt(req.query.page as string) || 1;
-  const limit = parseInt(req.query.limit as string) || 20;
+  // Same page/limit params as before; limit is capped (#2031)
+  const { page, limit } = parsePaginationParams({
+    page: req.query.page as string,
+    limit: req.query.limit as string,
+  });
   const result = await messagingService.getUserConversations(req.user!.id, page, limit);
   res.json({ status: 'success', data: result.data, meta: result.meta });
 });
