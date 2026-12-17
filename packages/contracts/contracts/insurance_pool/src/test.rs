@@ -1127,3 +1127,55 @@ mod lifecycle {
         assert_pool_balanced(&f, &f.token);
     }
 }
+
+#[test]
+fn payout_sequences_never_spend_more_than_contributed() {
+    // Exhaust both payment positions around zero, half and full reserves.
+    let amounts = [1, 49_999, 50_000, 50_001, 99_999, 100_000, 100_001];
+    for first in amounts {
+        for second in amounts {
+            let f = AuthFixture::new();
+            f.contribute();
+            let mut remaining = 100_000;
+            let initial = f.token_client().balance(&f.member);
+            for (name, amount) in [("first", first), ("second", second)] {
+                f.file_claim_amount(name, amount);
+                f.approve_claim(name);
+                let id = Symbol::new(&f.env, name);
+                let result = f.client().try_pay_claim(&f.claims_mgr, &id, &f.token);
+                let status = if amount <= remaining {
+                    assert_eq!(result, Ok(Ok(())));
+                    remaining -= amount;
+                    "paid"
+                } else {
+                    assert!(result.is_err(), "paid {amount} from {remaining}");
+                    "approved"
+                };
+                assert_eq!(f.claim(name).status, String::from_slice(&f.env, status));
+                assert_eq!(f.pool_stats().total_balance, remaining);
+                assert_eq!(f.pool_stats().total_claims_paid, 100_000 - remaining);
+                assert_eq!(f.token_client().balance(&f.member), initial + 100_000 - remaining);
+                assert_pool_balanced(&f, &f.token);
+            }
+        }
+    }
+}
+
+#[test]
+fn unsolicited_token_transfer_cannot_fund_a_claim_above_recorded_reserves() {
+    let f = AuthFixture::new();
+    f.contribute();
+    // Give the token contract enough liquidity to expose a missing pool check.
+    f.token_client().transfer(&f.member, &f.contract, &1);
+    f.file_claim_amount("excess", 100_001);
+    f.approve_claim("excess");
+    let id = Symbol::new(&f.env, "excess");
+    let before = f.token_client().balance(&f.member);
+
+    assert!(f.client().try_pay_claim(&f.claims_mgr, &id, &f.token).is_err());
+    assert_eq!(f.pool_stats().total_balance, 100_000);
+    assert_eq!(f.pool_stats().total_claims_paid, 0);
+    assert_eq!(f.token_client().balance(&f.contract), 100_001);
+    assert_eq!(f.token_client().balance(&f.member), before);
+    assert_eq!(f.claim("excess").status, String::from_slice(&f.env, "approved"));
+}
