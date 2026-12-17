@@ -1114,3 +1114,50 @@ mod gas_budgets {
         assert_within_budget(&env, "market::tip", TIP_MAX_INSTRUCTIONS, TIP_MAX_WRITES);
     }
 }
+
+#[test]
+fn tips_and_pending_escrows_use_the_treasury_and_fee_current_at_payment() {
+    let (env, admin, treasury, payer, worker, token) = setup();
+    let contract = deploy(&env);
+    init(&env, &contract, &admin, 100, &treasury);
+    let client = MarketContractClient::new(&env, &contract);
+    let balances = TokenClient::new(&env, &token);
+    let id = Symbol::new(&env, "pending");
+    let next_treasury = Address::generate(&env);
+
+    client.tip(&payer, &worker, &token, &1_000);
+    client.create_escrow(&id, &payer, &worker, &token, &2_000, &9_999);
+    assert_eq!(balances.balance(&worker), 990);
+    assert_eq!(balances.balance(&treasury), 10);
+    assert_eq!(balances.balance(&contract), 2_000);
+
+    client.update_fee(&admin, &250);
+    client.set_treasury(&admin, &next_treasury);
+    let pending = client.get_escrow(&id).unwrap();
+    assert!(!pending.released);
+
+    // Use the original serialized keys independently of the current DataKey enum.
+    env.as_contract(&contract, || {
+        let config: Config = env
+            .storage()
+            .instance()
+            .get(&(Symbol::new(&env, "Config"),))
+            .unwrap();
+        assert_eq!(config.fee_bps, 250);
+        assert_eq!(config.fee_recipient, next_treasury);
+        let key = (Symbol::new(&env, "Escrow"), id.clone());
+        assert_eq!(env.storage().persistent().get(&key), Some(pending));
+    });
+
+    client.release_escrow(&id, &payer);
+    assert!(client.get_escrow(&id).unwrap().released);
+    assert_eq!(
+        client.try_release_escrow(&id, &payer),
+        Err(Ok(ContractError::AlreadyReleased))
+    );
+    assert_eq!(balances.balance(&payer), 7_000);
+    assert_eq!(balances.balance(&contract), 0);
+    assert_eq!(balances.balance(&worker), 2_940);
+    assert_eq!(balances.balance(&treasury), 10);
+    assert_eq!(balances.balance(&next_treasury), 50);
+}
