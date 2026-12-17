@@ -1580,3 +1580,76 @@ mod resolution_units {
         }
     }
 }
+
+mod decision_integrity {
+    use super::*;
+
+    fn assert_party_cannot_decide(f: &AuthFixture, party: &Address, outcome: DisputeOutcome) {
+        let client = f.client();
+        client.add_arbitrator(&f.admin, party);
+        f.open();
+        let id = Symbol::new(&f.env, "d1");
+        let before = client.get_dispute(&id).unwrap();
+
+        assert!(matches!(client.try_decide(&id, party, &outcome, &0), Err(Ok(_))));
+        assert_eq!(client.get_dispute(&id), Some(before));
+        assert_eq!(TokenClient::new(&f.env, &f.token).balance(&f.contract), 100_000);
+    }
+
+    #[test]
+    fn registered_disputer_cannot_award_self_a_refund() {
+        let f = AuthFixture::new();
+        assert_party_cannot_decide(&f, &f.disputer, DisputeOutcome::RefundDisputer);
+    }
+
+    #[test]
+    fn registered_respondent_cannot_award_self_a_release() {
+        let f = AuthFixture::new();
+        assert_party_cannot_decide(&f, &f.respondent, DisputeOutcome::ReleaseRespondent);
+    }
+
+    #[test]
+    fn replay_or_changed_decision_cannot_override_an_even_split() {
+        let f = AuthFixture::new();
+        f.open();
+        let client = f.client();
+        let id = Symbol::new(&f.env, "d1");
+        client.decide(&id, &f.arbitrator, &DisputeOutcome::Split, &5_000);
+        let decided = client.get_dispute(&id).unwrap();
+
+        for (outcome, bps) in [
+            (DisputeOutcome::Split, 5_000),
+            (DisputeOutcome::RefundDisputer, 0),
+        ] {
+            assert_eq!(
+                client.try_decide(&id, &f.arbitrator, &outcome, &bps),
+                Err(Ok(ContractError::NotDecidable))
+            );
+            assert_eq!(client.get_dispute(&id), Some(decided.clone()));
+        }
+
+        let token = TokenClient::new(&f.env, &f.token);
+        let before = token.balance(&f.disputer);
+        client.settle(&id);
+        assert_eq!(token.balance(&f.disputer), before + 50_000);
+        assert_eq!(token.balance(&f.respondent), 50_000);
+        assert_eq!(token.balance(&f.contract), 0);
+    }
+
+    #[test]
+    fn unresolved_dispute_cannot_accept_a_decision_indefinitely() {
+        let f = AuthFixture::new();
+        f.open();
+        let client = f.client();
+        let id = Symbol::new(&f.env, "d1");
+        let before = client.get_dispute(&id).unwrap();
+        // No configurable deadline exists. Probe a stale case a year after filing.
+        f.env.ledger().set_timestamp(before.filed_at + 365 * 86_400);
+        assert!(matches!(
+            client.try_decide(&id, &f.arbitrator, &DisputeOutcome::RefundDisputer, &0),
+            Err(Ok(_))
+        ));
+        assert_eq!(client.get_dispute(&id), Some(before));
+        assert_eq!(TokenClient::new(&f.env, &f.token).balance(&f.contract), 100_000);
+    }
+}
