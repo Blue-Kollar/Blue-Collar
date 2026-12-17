@@ -56,7 +56,7 @@ import { getRolloutStatusEndpoint, updateRolloutEndpoint } from './utils/version
 import { readFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { config } from './config.js'
+import { config } from './config/config.js'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const { version: API_VERSION } = JSON.parse(

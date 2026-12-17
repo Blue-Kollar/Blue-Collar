@@ -1015,4 +1015,41 @@ model Booking {
   /// IANA timezone name the requester submitted in
   timezone           String        @default("UTC")
   serviceDescription String
-  note               String
+  note               String?
+  status             BookingStatus @default(pending)
+  cancellationReason String?
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+
+  worker    Worker @relation(fields: [workerId], references: [id], onDelete: Cascade)
+  requester User   @relation("BookingRequester", fields: [requesterId], references: [id], onDelete: Cascade)
+
+  @@index([workerId, startTime])
+  @@index([requesterId, startTime])
+  @@index([workerId, status])
+}
+
+enum BookingStatus {
+  pending
+  confirmed
+  cancelled
+  completed
+}
+
+// ─── Issue #749: Device & Session Management ─────────────────────────────────
+
+model Device {
+  id         String    @id @default(cuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  deviceName String // e.g., "Chrome on MacOS", "Firefox on Windows"
+  userAgent  String?
+  /// @encrypted — PII (High sensitivity, AES-256-GCM; retained 90 days then anonymized)
+  ipAddress  String
+  lastUsedAt DateTime  @updatedAt
+  createdAt  DateTime  @default(now())
+  revokedAt  DateTime?
+
+  @@index([userId])
+  @@index([userId, revokedAt])
+}
