@@ -167,5 +167,25 @@ describe('BiometricAuth', () => {
       LocalAuthentication.authenticateAsync.mockResolvedValue({ success: false, error: 'failed' })
       expect(await BiometricAuth.unlockApp()).toBe(false)
     })
+
+    it('denies access without prompting when enrollment was removed after enabling', async () => {
+      ;(SecureStorage.isBiometricEnabled as jest.Mock).mockResolvedValue(true)
+      mockAvailable({ isEnrolled: false })
+
+      expect(await BiometricAuth.unlockApp()).toBe(false)
+      expect(LocalAuthentication.authenticateAsync).not.toHaveBeenCalled()
+    })
+
+    it('denies access when the enrolled biometric set changed', async () => {
+      ;(SecureStorage.isBiometricEnabled as jest.Mock).mockResolvedValue(true)
+      mockAvailable()
+      LocalAuthentication.authenticateAsync.mockResolvedValue({
+        success: false,
+        error: 'biometrics_changed',
+      })
+
+      expect(await BiometricAuth.unlockApp()).toBe(false)
+      expect(SecureStorage.setBiometricEnabled).not.toHaveBeenCalledWith(true)
+    })
   })
 })
