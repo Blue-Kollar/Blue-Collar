@@ -408,3 +408,44 @@ describe('performAdvancedSearch', () => {
     expect(result.meta.pages).toBe(3)
   })
 })
+
+describe('search query bindings', () => {
+  it.each([
+    { limit: 500, page: 3, size: 100, offset: 200 },
+    { limit: 0, page: -1, size: 1, offset: 0 },
+  ])('bounds limit $limit before computing the offset and page count', async ({ limit, page, size, offset }) => {
+    const raw = vi.mocked(db.$queryRawUnsafe)
+    raw.mockResolvedValueOnce([]).mockResolvedValueOnce([{ count: 203n }])
+    const result = await searchWorkers({
+      query: '  painter  ', lang: 'English', categories: ['a', 'b'],
+      isVerified: false, dayOfWeek: 0, page, limit,
+    })
+
+    const bindings = ['painter', 'english', 'a', 'b', false, 0]
+    expect(raw).toHaveBeenCalledWith(expect.stringMatching(/LIMIT \$7 OFFSET \$8/), ...bindings, size, offset)
+    expect(raw).toHaveBeenCalledWith(expect.stringContaining('COUNT(*)'), ...bindings)
+    expect(result.meta).toEqual({
+      total: 203, page: Math.max(1, page), limit: size, pages: Math.ceil(203 / size),
+    })
+  })
+
+  it.each([
+    ['relevance', /ORDER BY rank DESC/],
+    ['rating', /ORDER BY .*AVG\(rv.rating\).* DESC NULLS LAST/],
+    ['newest', /ORDER BY w\."createdAt" DESC/],
+  ] as const)('uses the supported %s ordering', async (sortBy, order) => {
+    const raw = vi.mocked(db.$queryRawUnsafe)
+    raw.mockResolvedValueOnce([]).mockResolvedValueOnce([{ count: 0n }])
+    await searchWorkers({ query: 'paint', sortBy })
+    expect(raw.mock.calls[0]?.[0]).toMatch(order)
+  })
+
+  it('falls back to newest for an unknown runtime sort field', async () => {
+    const raw = vi.mocked(db.$queryRawUnsafe)
+    raw.mockResolvedValueOnce([]).mockResolvedValueOnce([{ count: 0n }])
+    // @ts-expect-error Simulate an untyped caller outside the allowed sort union.
+    await searchWorkers({ sortBy: 'unsupported_field' })
+    expect(raw.mock.calls[0]?.[0]).toContain('ORDER BY w."createdAt" DESC')
+    expect(raw.mock.calls[0]?.[0]).not.toContain('unsupported_field')
+  })
+})
