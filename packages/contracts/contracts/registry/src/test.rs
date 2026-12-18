@@ -1071,3 +1071,58 @@ mod location_verification {
         // record causes a panic rather than returning None.
     }
 }
+
+#[test]
+fn worker_pages_shift_after_removal_and_include_reregistered_id_once() {
+    let f = UpgradeFixture::new();
+    let client = f.client();
+    let a = f.register("a");
+    let b = f.register("b");
+    let c = f.register("c");
+    let d = f.register("d");
+    client.deregister(&b, &f.owner);
+
+    let first = client.list_workers_page(&0, &2);
+    assert_eq!(first.total, 3);
+    assert_eq!(first.ids, Vec::from_array(&f.env, [a, c]));
+    let tail = client.list_workers_page(&2, &2);
+    assert_eq!(tail.total, 3);
+    assert_eq!(tail.ids, Vec::from_array(&f.env, [d.clone()]));
+    assert!(client.list_workers_page(&3, &2).ids.is_empty());
+
+    f.register("b");
+    let tail = client.list_workers_page(&2, &2);
+    assert_eq!(tail.total, 4);
+    assert_eq!(tail.ids, Vec::from_array(&f.env, [d, b]));
+    assert_eq!(tail.ids, client.list_workers_paginated(&2, &2));
+    assert!(client.list_workers_page(&4, &2).ids.is_empty());
+}
+
+#[test]
+fn worker_page_total_counts_only_successful_batch_registrations() {
+    let f = UpgradeFixture::new();
+    let existing = f.register("existing");
+    let added = Symbol::new(&f.env, "added");
+    let client = f.client();
+    let hashes = Vec::from_array(&f.env, [f.zero_hash(), f.zero_hash()]);
+    let category = Symbol::new(&f.env, "plumber");
+    let results = client.batch_register(
+        &f.curator,
+        &Vec::from_array(&f.env, [existing, added.clone()]),
+        &Vec::from_array(&f.env, [f.owner.clone(), f.owner.clone()]),
+        &Vec::from_array(
+            &f.env,
+            [String::from_str(&f.env, "Alice"), String::from_str(&f.env, "Bob")],
+        ),
+        &Vec::from_array(&f.env, [category.clone(), category]),
+        &hashes,
+        &hashes,
+    );
+    assert!(!results.get(0).unwrap().success);
+    assert!(results.get(1).unwrap().success);
+    assert_eq!(client.worker_count(), 2);
+    let page = client.list_workers_page(&1, &1);
+    assert_eq!(page.total, 2);
+    assert_eq!(page.ids, Vec::from_array(&f.env, [added]));
+    assert_eq!(page.ids, client.list_workers_paginated(&1, &1));
+}
