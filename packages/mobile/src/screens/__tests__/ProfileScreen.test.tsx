@@ -94,6 +94,26 @@ describe('ProfileScreen', () => {
     expect(getByTestId('last-name-input')).toBeTruthy()
   })
 
+  it('labels both name inputs and all editing actions for screen readers', () => {
+    const { getByTestId } = render(<ProfileScreen />)
+    expect(getByTestId('edit-button').props.accessibilityLabel).toBe('Edit profile')
+    expect(getByTestId('edit-button').props.accessibilityRole).toBe('button')
+    expect(getByTestId('logout-button').props.accessibilityLabel).toBe('Logout')
+    expect(getByTestId('logout-button').props.accessibilityRole).toBe('button')
+
+    fireEvent.press(getByTestId('edit-button'))
+    for (const [id, label] of [
+      ['first-name-input', 'First name'],
+      ['last-name-input', 'Last name'],
+    ]) {
+      expect(getByTestId(id).props.accessibilityLabel).toBe(label)
+    }
+    expect(getByTestId('save-button').props.accessibilityLabel).toBe('Save profile')
+    expect(getByTestId('save-button').props.accessibilityRole).toBe('button')
+    expect(getByTestId('cancel-button').props.accessibilityLabel).toBe('Cancel editing')
+    expect(getByTestId('cancel-button').props.accessibilityRole).toBe('button')
+  })
+
   it('cancel reverts changes and exits edit mode', () => {
     const { getByTestId, queryByTestId } = render(<ProfileScreen />)
     fireEvent.press(getByTestId('edit-button'))
@@ -102,6 +122,18 @@ describe('ProfileScreen', () => {
     expect(queryByTestId('first-name-input')).toBeNull()
     // Name should revert
     expect(getByTestId('name-value').props.children).toContain('Jane')
+  })
+
+  it('cancel restores both names and allows editing again', () => {
+    const { getByTestId } = render(<ProfileScreen />)
+    fireEvent.press(getByTestId('edit-button'))
+    fireEvent.changeText(getByTestId('first-name-input'), 'Other')
+    fireEvent.changeText(getByTestId('last-name-input'), 'Person')
+    fireEvent.press(getByTestId('cancel-button'))
+    fireEvent.press(getByTestId('edit-button'))
+    expect(getByTestId('first-name-input').props.value).toBe('Jane')
+    expect(getByTestId('last-name-input').props.value).toBe('Doe')
+    expect(userApi.updateProfile).not.toHaveBeenCalled()
   })
 
   // ── Validation ────────────────────────────────────────────────────────────

@@ -56,6 +56,16 @@ describe('SecureStorage', () => {
     })
   })
 
+  it('writes both authentication secrets through SecureStore under separate keys', async () => {
+    await SecureStorage.setToken('access-secret')
+    await SecureStorage.setRefreshToken('refresh-secret')
+
+    expect(SecureStore.setItemAsync).toHaveBeenCalledWith('auth_token', 'access-secret')
+    expect(SecureStore.setItemAsync).toHaveBeenCalledWith('refresh_token', 'refresh-secret')
+    expect(SecureStore.__store.get('auth_token')).toBe('access-secret')
+    expect(SecureStore.__store.get('refresh_token')).toBe('refresh-secret')
+  })
+
   describe('user data', () => {
     it('saves and retrieves user data as an object', async () => {
       const user = { id: '1', email: 'a@b.com' }
@@ -107,6 +117,12 @@ describe('SecureStorage', () => {
     it('propagates errors when deletion fails', async () => {
       SecureStore.deleteItemAsync.mockRejectedValueOnce(new Error('delete failed'))
       await expect(SecureStorage.clear()).rejects.toThrow('delete failed')
+    })
+
+    it('removes a previously enabled biometric preference on logout', async () => {
+      await SecureStorage.setBiometricEnabled(true)
+      await SecureStorage.clear()
+      expect(await SecureStorage.isBiometricEnabled()).toBe(false)
     })
   })
 
