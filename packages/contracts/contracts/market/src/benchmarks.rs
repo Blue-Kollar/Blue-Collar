@@ -1,8 +1,24 @@
-//! # Market Contract â€” Benchmark Harness
+//! # Market Contract — Benchmark Harness
 //!
 //! Measures CPU instruction cost and memory byte cost for the key
 //! operations in the Market contract using the Soroban test environment's
 //! built-in budget.
+//!
+//! ## Budget Bounds (issue #2049)
+//!
+//! Each benchmark asserts that the measured cost stays within the documented
+//! upper bound.  Tighten the bounds as optimisations land; never raise them
+//! without a corresponding issue explaining the regression.
+//!
+//! | Operation                              | CPU (instructions) | Memory (bytes) |
+//! |----------------------------------------|--------------------|----------------|
+//! | `tip`                                  | 2_000_000          | 300_000        |
+//! | `create_escrow`                        | 2_000_000          | 300_000        |
+//! | `release_escrow`                       | 3_000_000          | 400_000        |
+//! | `cancel_escrow`                        | 2_500_000          | 350_000        |
+//! | `create_multisig_escrow` (2-of-2)      | 2_500_000          | 400_000        |
+//! | `approve_multisig_release` (1-of-1)    | 3_000_000          | 400_000        |
+//! | `request_multisig_arbitration` (fee=0) | 3_000_000          | 450_000        |
 //!
 //! Run with:
 //! ```
@@ -88,6 +104,17 @@ mod benchmarks {
             cpu,
             mem
         );
+
+        assert!(
+            cpu <= 2_000_000,
+            "market::tip CPU regression: {} > 2_000_000",
+            cpu
+        );
+        assert!(
+            mem <= 300_000,
+            "market::tip memory regression: {} > 300_000",
+            mem
+        );
     }
 
     // -------------------------------------------------------------------------
@@ -116,6 +143,17 @@ mod benchmarks {
         std::println!(
             "[BENCH] market::create_escrow  cpu={} instructions  mem={} bytes",
             cpu,
+            mem
+        );
+
+        assert!(
+            cpu <= 2_000_000,
+            "market::create_escrow CPU regression: {} > 2_000_000",
+            cpu
+        );
+        assert!(
+            mem <= 300_000,
+            "market::create_escrow memory regression: {} > 300_000",
             mem
         );
     }
@@ -152,6 +190,17 @@ mod benchmarks {
             cpu,
             mem
         );
+
+        assert!(
+            cpu <= 3_000_000,
+            "market::release_escrow CPU regression: {} > 3_000_000",
+            cpu
+        );
+        assert!(
+            mem <= 400_000,
+            "market::release_escrow memory regression: {} > 400_000",
+            mem
+        );
     }
 
     // -------------------------------------------------------------------------
@@ -178,6 +227,17 @@ mod benchmarks {
         std::println!(
             "[BENCH] market::cancel_escrow  cpu={} instructions  mem={} bytes",
             cpu,
+            mem
+        );
+
+        assert!(
+            cpu <= 2_500_000,
+            "market::cancel_escrow CPU regression: {} > 2_500_000",
+            cpu
+        );
+        assert!(
+            mem <= 350_000,
+            "market::cancel_escrow memory regression: {} > 350_000",
             mem
         );
     }
@@ -215,6 +275,17 @@ mod benchmarks {
             cpu,
             mem
         );
+
+        assert!(
+            cpu <= 2_500_000,
+            "market::create_multisig_escrow CPU regression: {} > 2_500_000",
+            cpu
+        );
+        assert!(
+            mem <= 400_000,
+            "market::create_multisig_escrow memory regression: {} > 400_000",
+            mem
+        );
     }
 
     // -------------------------------------------------------------------------
@@ -250,6 +321,17 @@ mod benchmarks {
         std::println!(
             "[BENCH] market::approve_multisig_release(1-of-1, transfers)  cpu={} instructions  mem={} bytes",
             cpu, mem
+        );
+
+        assert!(
+            cpu <= 3_000_000,
+            "market::approve_multisig_release CPU regression: {} > 3_000_000",
+            cpu
+        );
+        assert!(
+            mem <= 400_000,
+            "market::approve_multisig_release memory regression: {} > 400_000",
+            mem
         );
     }
 
@@ -291,6 +373,17 @@ mod benchmarks {
         std::println!(
             "[BENCH] market::request_multisig_arbitration (fee=0)  cpu={} instructions  mem={} bytes",
             cpu, mem
+        );
+
+        assert!(
+            cpu <= 3_000_000,
+            "market::request_multisig_arbitration CPU regression: {} > 3_000_000",
+            cpu
+        );
+        assert!(
+            mem <= 450_000,
+            "market::request_multisig_arbitration memory regression: {} > 450_000",
+            mem
         );
     }
 }
