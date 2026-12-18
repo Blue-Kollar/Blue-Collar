@@ -10,7 +10,7 @@
  * - Process exits with code 0 on success
  */
 
-import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest'
+import { describe, it, expect, beforeAll, afterAll, vi, beforeEach, afterEach } from 'vitest'
 import { createServer } from 'http'
 import express, { Request, Response } from 'express'
 import { createGracefulShutdownHandler } from '@/utils/shutdown.js'
@@ -122,20 +122,26 @@ describe('Graceful Shutdown', () => {
     })
 
     it('handles server with active sockets', async () => {
-      const app = express()
-      const server = createServer(app)
+      vi.useFakeTimers()
+      try {
+        const app = express()
+        const server = createServer(app)
 
-      // Simulate a slow request endpoint
-      app.get('/slow', (req: Request, res: Response) => {
-        setTimeout(() => {
-          res.json({ status: 'ok' })
-        }, 100)
-      })
+        // Simulate a slow request endpoint using a timer that fake timers control
+        app.get('/slow', (_req: Request, res: Response) => {
+          setTimeout(() => {
+            res.json({ status: 'ok' })
+          }, 100)
+        })
 
-      const handler = createGracefulShutdownHandler(server)
-      expect(handler).toBeDefined()
+        const handler = createGracefulShutdownHandler(server)
+        expect(handler).toBeDefined()
 
-      server.close()
+        vi.runAllTimers()
+        server.close()
+      } finally {
+        vi.useRealTimers()
+      }
     })
   })
 
