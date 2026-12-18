@@ -278,3 +278,43 @@ describe('WalletConnectionScreen', () => {
     await waitFor(() => expect(getByTestId('error-card')).toBeTruthy())
   })
 })
+
+describe('Wallet connection failure boundaries', () => {
+  it('keeps the user disconnected and does not call onConnected after rejection', async () => {
+    const onConnected = jest.fn()
+    const provider = makeProvider({
+      requestAccess: jest.fn().mockRejectedValue(new Error('User rejected the request')),
+    })
+    const { getByTestId, queryByTestId } = render(
+      <WalletConnectionScreen walletProvider={provider} onConnected={onConnected} />
+    )
+
+    await act(async () => { fireEvent.press(getByTestId('connect-button')) })
+
+    expect(getByTestId('error-message').props.children).toBe('User rejected the request')
+    expect(queryByTestId('public-key-card')).toBeNull()
+    expect(onConnected).not.toHaveBeenCalled()
+  })
+
+  it('exits the connecting state when the provider never resolves', async () => {
+    jest.useFakeTimers()
+    try {
+      const provider = makeProvider({
+        requestAccess: jest.fn(() => new Promise<{ publicKey: string }>(() => {})),
+      })
+      const { getByTestId, queryByTestId } = render(
+        <WalletConnectionScreen walletProvider={provider} />
+      )
+
+      act(() => { fireEvent.press(getByTestId('connect-button')) })
+      expect(getByTestId('connecting-indicator')).toBeTruthy()
+      await act(async () => { jest.advanceTimersByTime(30_000) })
+
+      expect(queryByTestId('connecting-indicator')).toBeNull()
+      expect(getByTestId('error-card')).toBeTruthy()
+      expect(getByTestId('retry-button')).toBeTruthy()
+    } finally {
+      jest.useRealTimers()
+    }
+  })
+})

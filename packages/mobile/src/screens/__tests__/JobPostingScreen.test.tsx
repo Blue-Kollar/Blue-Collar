@@ -235,3 +235,40 @@ describe('JobPostingScreen', () => {
     expect(queryByTestId('cancel-button')).toBeNull()
   })
 })
+
+describe('Job posting form contract', () => {
+  beforeEach(() => jest.clearAllMocks())
+
+  it('reports both required fields without sending a request', async () => {
+    const { getByTestId } = render(<JobPostingScreen />)
+    await act(async () => { fireEvent.press(getByTestId('submit-button')) })
+
+    expect(getByTestId('worker-id-error').props.children).toBe('Worker ID is required')
+    expect(getByTestId('message-error').props.children).toBe('Message is required')
+    expect(contactRequestsApi.create).not.toHaveBeenCalled()
+  })
+
+  it('checks message length after trimming surrounding whitespace', async () => {
+    const { getByTestId } = render(<JobPostingScreen initialWorkerId="worker-1" />)
+    fireEvent.changeText(getByTestId('message-input'), '    short    ')
+    await act(async () => { fireEvent.press(getByTestId('submit-button')) })
+
+    expect(getByTestId('message-error').props.children).toBe('Message must be at least 10 characters')
+    expect(contactRequestsApi.create).not.toHaveBeenCalled()
+  })
+
+  it('trims form values before submission while preserving the optional date', async () => {
+    contactRequestsApi.create.mockResolvedValue({ ok: true, data: { id: 'request-1' } })
+    const { getByTestId } = render(<JobPostingScreen initialWorkerId="  worker-1  " />)
+    fireEvent.changeText(getByTestId('message-input'), '  Repair the kitchen sink  ')
+    fireEvent.changeText(getByTestId('preferred-date-input'), '  2026-12-20  ')
+
+    await act(async () => { fireEvent.press(getByTestId('submit-button')) })
+
+    expect(contactRequestsApi.create).toHaveBeenCalledWith({
+      workerId: 'worker-1',
+      message: 'Repair the kitchen sink',
+      preferredDate: '2026-12-20',
+    })
+  })
+})
