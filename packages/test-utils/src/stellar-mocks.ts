@@ -84,6 +84,8 @@ export interface MockHorizonOptions {
   txPending?: boolean
   /** Extra balances to include alongside native XLM */
   extraBalances?: Array<{ asset_type: string; balance: string; asset_code?: string }>
+  /** If true, every fetch call rejects with a timeout error */
+  timeout?: boolean
 }
 
 export interface MockFreighterOptions {
@@ -116,11 +118,17 @@ export function makeMockHorizonFetch(options: MockHorizonOptions = {}) {
     broadcastFails = false,
     txPending = false,
     extraBalances = [],
+    timeout = false,
   } = options
 
   return vi.fn().mockImplementation(async (url: string, init?: RequestInit) => {
     const urlStr = typeof url === 'string' ? url : String(url)
     const method = (init?.method ?? 'GET').toUpperCase()
+
+    // ── Timeout ────────────────────────────────────────────────────────────
+    if (timeout) {
+      throw new Error('Request timeout')
+    }
 
     // ── Friendbot ──────────────────────────────────────────────────────────
     if (urlStr.includes('friendbot')) {
