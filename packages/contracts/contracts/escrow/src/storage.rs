@@ -8,13 +8,6 @@ use bluecollar_types::storage::extend_ttl;
 use soroban_sdk::{contracttype, Address, Env, Symbol, Vec};
 
 // =============================================================================
-// TTL Constants
-// =============================================================================
-
-#[allow(unused_imports)]
-pub use bluecollar_types::storage::{TTL_EXTEND_TO, TTL_THRESHOLD};
-
-// =============================================================================
 // Types
 // =============================================================================
 

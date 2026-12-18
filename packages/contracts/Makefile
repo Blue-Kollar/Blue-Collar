@@ -13,10 +13,10 @@ FEE_BPS       ?= 0
 
 WASM_DIR := target/wasm32v1-none/release
 
-.PHONY: build build-registry build-market test lint \
+.PHONY: build build-registry build-market test lint machete \
         coverage coverage-html coverage-open coverage-summary \
         fuzz fuzz-proptest fuzz-register fuzz-tip fuzz-migrate \
-        fuzz-dispute fuzz-escrow-ops fuzz-corpus \
+        fuzz-dispute fuzz-escrow-ops fuzz-pool fuzz-fee fuzz-corpus \
         audit security-scan \
         deploy-testnet deploy-mainnet \
         deploy-registry-testnet deploy-market-testnet \
@@ -43,6 +43,11 @@ test:
 lint:
 	cargo fmt --all -- --check
 	cargo clippy --workspace --all-targets -- -D warnings
+
+# Unused-dependency gate (issue #2055). Install once with:
+#   cargo install --locked cargo-machete
+machete:
+	cargo machete
 
 # ---------------------------------------------------------------------------
 # Coverage — minimum 90% line coverage
@@ -128,6 +133,16 @@ fuzz-dispute:
 fuzz-escrow-ops:
 	cargo install --locked cargo-fuzz
 	cargo +nightly fuzz run fuzz_escrow_ops --features fuzzing -- -max_len=1024 -timeout=10
+
+# Issue #2053 — pool (insurance) fund-handling target.
+fuzz-pool:
+	cargo install --locked cargo-fuzz
+	cargo +nightly fuzz run fuzz_pool --features fuzzing -- -max_len=1024 -timeout=10
+
+# Issue #2053 — fee distribution fund-handling target.
+fuzz-fee:
+	cargo install --locked cargo-fuzz
+	cargo +nightly fuzz run fuzz_fee --features fuzzing -- -max_len=1024 -timeout=10
 
 fuzz-corpus:
 	./scripts/run-corpus.sh

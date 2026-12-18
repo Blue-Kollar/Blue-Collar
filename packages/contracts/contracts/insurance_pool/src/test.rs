@@ -181,13 +181,20 @@ mod auth_failures {
     }
 
     #[test]
-    fn unpause_requires_admin() {
+    fn unpause_requires_pauser() {
         let f = AuthFixture::new();
         f.client().pause(&f.pauser);
         assert_eq!(
             f.client().try_unpause(&f.stranger),
             Err(Ok(ContractError::MissingRole))
         );
+        // The admin does not hold ROLE_PAUSER, so it may not unpause either;
+        // only the pauser can.
+        assert_eq!(
+            f.client().try_unpause(&f.admin),
+            Err(Ok(ContractError::MissingRole))
+        );
+        f.client().unpause(&f.pauser);
     }
 
     #[test]
@@ -1069,7 +1076,7 @@ mod lifecycle {
             Err(Ok(ContractError::ContractIsPaused))
         );
 
-        f.client().unpause(&f.admin);
+        f.client().unpause(&f.pauser);
         f.file_claim("up1");
         assert_eq!(f.claim("up1").status, String::from_str(&f.env, "pending"));
 

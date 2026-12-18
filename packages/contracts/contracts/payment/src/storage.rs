@@ -14,11 +14,6 @@ use soroban_sdk::{contracttype, Address, Env, Symbol, Vec};
 /// Maximum protocol fee: 500 bps = 5 %.
 pub const MAX_FEE_BPS: u32 = 500;
 
-/// Approximate TTL extension target (~1 year at 5 s/ledger).
-pub const TTL_EXTEND_TO: u32 = 535_000;
-/// Extend TTL only when it drops below this threshold (~6 months).
-pub const TTL_THRESHOLD: u32 = 267_500;
-
 // =============================================================================
 // Roles
 // =============================================================================

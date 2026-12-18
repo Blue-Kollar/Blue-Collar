@@ -1,0 +1,10 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+#
+# Regression seeds for the fee-distribution fuzz suite (issue #2053). New seeds
+# appended here by `cargo test -p bluecollar-fuzz --test fee_fuzz` after any
+# property failure are re-run before novel cases on every subsequent run.

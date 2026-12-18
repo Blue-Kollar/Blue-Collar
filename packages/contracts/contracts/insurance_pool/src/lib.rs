@@ -269,12 +269,12 @@ impl InsurancePoolContract {
     /// Unpause the contract, re-enabling all state-mutating operations.
     ///
     /// # Parameters
-    /// - `caller` — must hold [`ROLE_ADMIN`] and have authorised this call.
+    /// - `caller` — must hold [`ROLE_PAUSER`] and have authorised this call.
     ///
     /// # Errors
-    /// - [`ContractError::MissingRole`] if `caller` does not hold `ROLE_ADMIN`.
+    /// - [`ContractError::MissingRole`] if `caller` does not hold `ROLE_PAUSER`.
     pub fn unpause(env: Env, caller: Address) -> Result<(), ContractError> {
-        let admin_role = Symbol::new(&env, ROLE_ADMIN);
+        let pauser_role = Symbol::new(&env, ROLE_PAUSER);
         Self::require_role(&env, &admin_role, &caller)?;
         env.storage().instance().set(&DataKey::Paused, &false);
         env.events()

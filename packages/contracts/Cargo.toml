@@ -39,9 +39,9 @@ codegen-units = 1
 # Lint policy for all contract crates (issue #1254).
 # Each crate opts in via `[lints] workspace = true` in its own Cargo.toml.
 [workspace.lints.rust]
-# Surface unused private functions during `cargo build`/`cargo clippy` so they
-# can be removed or documented (issue #1680).
-dead_code = "allow"
+# Unused items must be deleted, not silenced (issue #2055): the rustc default
+# (`dead_code = warn`) applies and CI denies the warning via
+# `cargo clippy -- -D warnings`.
 # Allow deprecated Soroban SDK APIs (Events::publish, Env::register_contract, etc.)
 # so -D warnings doesn't block on these known migrations (issue #1678).
 deprecated = "allow"

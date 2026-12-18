@@ -5,12 +5,12 @@
 use bluecollar_types::{helpers, ContractError};
 use soroban_sdk::{symbol_short, token, Address, Env, String, Symbol, Vec};
 
-use crate::storage::{self, Dispute, DisputeOutcome, DisputeStatus};
-
 use bluecollar_types::events::{
     ArbitratorAdded, ArbitratorRemoved, ContractPaused, ContractUnpaused, DisputeDecided,
-    DisputeEvidence, DisputeOpened, DisputeSettled,
+    DisputeEvidence, DisputeOpened, DisputeSettled, RoleGranted, RoleRevoked,
 };
+
+use crate::storage::{self, Dispute, DisputeOutcome, DisputeStatus};
 
 // =============================================================================
 // Init
@@ -23,6 +23,10 @@ pub fn initialize(env: &Env, admin: &Address) -> Result<(), ContractError> {
     storage::set_admin(env, admin);
     storage::set_paused(env, false);
     storage::set_arbitrators(env, &Vec::<Address>::new(env));
+    // Bootstrap ROLE_ADMIN so role management works from day one (issue #2052).
+    let mut admin_members: Vec<Address> = Vec::new(env);
+    admin_members.push_back(admin.clone());
+    storage::save_role_members(env, storage::ROLE_ADMIN_ID, &admin_members);
     env.events()
         .publish((symbol_short!("Init"),), admin.clone());
     Ok(())
@@ -37,8 +41,82 @@ pub fn require_admin(env: &Env, caller: &Address) -> Result<(), ContractError> {
     helpers::require_admin(caller, &admin)
 }
 
+pub fn require_role(env: &Env, role_id: u64, caller: &Address) -> Result<(), ContractError> {
+    helpers::require_role(caller, &storage::load_role_members(env, role_id))
+}
+
+/// Standardized guarded-pattern check (issue #2052).
+///
+/// Holds when `caller` is a member of `role_id`. Contracts initialized before
+/// role-based guards existed keep their stored admin as the sole privileged
+/// caller until roles are granted, so upgrades do not lock out the incumbent
+/// admin (see UPGRADE_MIGRATION.md).
+pub fn require_role_or_admin(
+    env: &Env,
+    role_id: u64,
+    caller: &Address,
+) -> Result<(), ContractError> {
+    if storage::load_role_members(env, role_id).is_empty() {
+        require_admin(env, caller)
+    } else {
+        require_role(env, role_id, caller)
+    }
+}
+
 pub fn require_not_paused(env: &Env) -> Result<(), ContractError> {
     helpers::require_not_paused(storage::is_paused(env))
+}
+
+// =============================================================================
+// Role management
+// =============================================================================
+
+pub fn grant_role(
+    env: &Env,
+    caller: &Address,
+    role: Symbol,
+    account: Address,
+) -> Result<(), ContractError> {
+    require_role_or_admin(env, storage::ROLE_ADMIN_ID, caller)?;
+    let id = storage::role_to_id(env, &role);
+    let mut members = storage::load_role_members(env, id);
+    if !members.iter().any(|m| m == account) {
+        members.push_back(account.clone());
+    }
+    storage::save_role_members(env, id, &members);
+    RoleGranted {
+        role,
+        admin: account,
+    }
+    .publish(env);
+    Ok(())
+}
+
+pub fn revoke_role(
+    env: &Env,
+    caller: &Address,
+    role: Symbol,
+    account: Address,
+) -> Result<(), ContractError> {
+    require_role_or_admin(env, storage::ROLE_ADMIN_ID, caller)?;
+    let id = storage::role_to_id(env, &role);
+    let members = storage::load_role_members(env, id);
+    let mut updated: Vec<Address> = Vec::new(env);
+    for m in members.iter() {
+        if m != account {
+            updated.push_back(m);
+        }
+    }
+    storage::save_role_members(env, id, &updated);
+    RoleRevoked { role, account }.publish(env);
+    Ok(())
+}
+
+pub fn has_role(env: &Env, role: Symbol, account: Address) -> bool {
+    let id = storage::role_to_id(env, &role);
+    storage::load_role_members(env, id)
+        .iter()
+        .any(|m| m == account)
 }
 
 // =============================================================================
@@ -46,14 +124,14 @@ pub fn require_not_paused(env: &Env) -> Result<(), ContractError> {
 // =============================================================================
 
 pub fn pause(env: &Env, admin: &Address) -> Result<(), ContractError> {
-    require_admin(env, admin)?;
+    require_role_or_admin(env, storage::ROLE_PAUSER_ID, admin)?;
     storage::set_paused(env, true);
     ContractPaused { admin: admin.clone() }.publish(env);
     Ok(())
 }
 
 pub fn unpause(env: &Env, admin: &Address) -> Result<(), ContractError> {
-    require_admin(env, admin)?;
+    require_role_or_admin(env, storage::ROLE_PAUSER_ID, admin)?;
     storage::set_paused(env, false);
     ContractUnpaused { admin: admin.clone() }.publish(env);
     Ok(())
@@ -356,7 +434,7 @@ pub fn upgrade(
     admin: &Address,
     new_wasm_hash: soroban_sdk::BytesN<32>,
 ) -> Result<(), ContractError> {
-    require_admin(env, admin)?;
+    require_role_or_admin(env, storage::ROLE_UPGRADER_ID, admin)?;
     env.deployer().update_current_contract_wasm(new_wasm_hash);
     Ok(())
 }

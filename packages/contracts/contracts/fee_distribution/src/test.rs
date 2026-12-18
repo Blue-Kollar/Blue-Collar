@@ -125,13 +125,20 @@ mod auth_failures {
     }
 
     #[test]
-    fn unpause_requires_admin() {
+    fn unpause_requires_pauser() {
         let f = AuthFixture::new();
         f.client().pause(&f.pauser);
         assert_eq!(
             f.client().try_unpause(&f.stranger),
             Err(Ok(ContractError::MissingRole))
         );
+        // The admin does not hold ROLE_PAUSER, so it may not unpause either;
+        // only the pauser can.
+        assert_eq!(
+            f.client().try_unpause(&f.admin),
+            Err(Ok(ContractError::MissingRole))
+        );
+        f.client().unpause(&f.pauser);
     }
 
     #[test]
