@@ -27,7 +27,7 @@
 
 import { Prisma, PrismaClient } from '@prisma/client'
 import { PrismaPg } from '@prisma/adapter-pg'
-import { config } from './config.js'
+import { config } from './config/config.js'
 
 // ── Configuration ─────────────────────────────────────────────────────────────
 // All env access is centralized in config.ts (#1816), which validates at boot

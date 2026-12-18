@@ -1,6 +1,7 @@
 import type { Request, Response } from 'express'
 import * as bookmarkService from '@/services/bookmark.service.js'
 import { catchAsync } from '@/utils/catchAsync.js'
+import { parsePaginationParams } from '@/utils/pagination.js'
 
 /**
  * POST /api/workers/:id/bookmark
@@ -16,8 +17,11 @@ export const toggleBookmark = catchAsync(async (req: Request, res: Response) => 
  * List the authenticated user's bookmarked workers (paginated).
  */
 export const listMyBookmarks = catchAsync(async (req: Request, res: Response) => {
-  const page = Number(req.query.page ?? 1)
-  const limit = Number(req.query.limit ?? 20)
+  // Same page/limit params as before; limit is capped (#2031)
+  const { page, limit } = parsePaginationParams({
+    page: req.query.page as string,
+    limit: req.query.limit as string,
+  })
   const result = await bookmarkService.listBookmarks(req.user!.id, page, limit)
   return res.json({ ...result, status: 'success', code: 200 })
 })

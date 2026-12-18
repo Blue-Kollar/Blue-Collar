@@ -9,6 +9,7 @@ import { BookingStatus } from '@bluecollar/types'
 import { catchAsync } from '@/utils/catchAsync.js'
 import * as bookingService from '@/services/booking.service.js'
 import { AppError } from '@/utils/app-error.js'
+import { parsePaginationParams } from '@/utils/pagination.js'
 
 /**
  * POST /bookings
@@ -63,9 +64,11 @@ export const cancelBooking = catchAsync(async (req: Request, res: Response) => {
  */
 export const getMyBookings = catchAsync(async (req: Request, res: Response) => {
   const { role, status, page, limit } = req.query as Record<string, string>
+  // Same page/limit params as before; limit is capped (#2031)
+  const pagination = parsePaginationParams({ page, limit })
   const opts = {
-    page: page ? parseInt(page) : 1,
-    limit: limit ? parseInt(limit) : 20,
+    page: pagination.page,
+    limit: pagination.limit,
     status: status as BookingStatus | undefined,
   }
 

@@ -59,17 +59,21 @@ export async function exportWorkerAnalyticsCsv(response: Response, curatorId: st
   const analyticsMap = new Map(analyticsRows.map((a) => [a.workerId, a]))
 
   // Fetch review aggregations for all workers
-  const reviewAggs = await Promise.all(
-    workerIds.map(async (id) => {
-      const agg = await db.review.aggregate({
-        where: { workerId: id, status: 'approved' },
+  // Single grouped query (was one aggregate per worker — N+1, issue #2030)
+  const reviewAggs = workerIds.length
+    ? await db.review.groupBy({
+        by: ['workerId'],
+        where: { workerId: { in: workerIds }, status: 'approved' },
         _avg: { rating: true },
-        _count: true,
+        _count: { _all: true },
       })
-      return { id, avg: agg._avg.rating ?? 0, count: agg._count }
-    }),
+    : []
+  const reviewMap = new Map(
+    reviewAggs.map((r) => [
+      r.workerId,
+      { id: r.workerId, avg: r._avg.rating ?? 0, count: r._count._all },
+    ]),
   )
-  const reviewMap = new Map(reviewAggs.map((r) => [r.id, r]))
 
   // Stream rows
   for (const worker of workers) {
