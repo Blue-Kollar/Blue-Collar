@@ -1073,52 +1073,56 @@ mod location_verification {
 }
 
 #[test]
-fn admin_pause_preserves_worker_records_and_indexes_until_owner_removal() {
+fn worker_pages_shift_after_removal_and_include_reregistered_id_once() {
     let f = UpgradeFixture::new();
     let client = f.client();
-    let id = f.register("plumber1");
-    let mut worker = client.get_worker(&id).unwrap();
-    assert_eq!(worker.owner, f.owner);
-    assert_eq!(worker.subscription.tier, SubscriptionTier::Free);
-    assert!(worker.is_active);
+    let a = f.register("a");
+    let b = f.register("b");
+    let c = f.register("c");
+    let d = f.register("d");
+    client.deregister(&b, &f.owner);
 
-    client.pause(&f.admin);
-    assert_eq!(
-        client.try_deregister(&id, &f.owner),
-        Err(Ok(ContractError::ContractIsPaused))
+    let first = client.list_workers_page(&0, &2);
+    assert_eq!(first.total, 3);
+    assert_eq!(first.ids, Vec::from_array(&f.env, [a, c]));
+    let tail = client.list_workers_page(&2, &2);
+    assert_eq!(tail.total, 3);
+    assert_eq!(tail.ids, Vec::from_array(&f.env, [d.clone()]));
+    assert!(client.list_workers_page(&3, &2).ids.is_empty());
+
+    f.register("b");
+    let tail = client.list_workers_page(&2, &2);
+    assert_eq!(tail.total, 4);
+    assert_eq!(tail.ids, Vec::from_array(&f.env, [d, b]));
+    assert_eq!(tail.ids, client.list_workers_paginated(&2, &2));
+    assert!(client.list_workers_page(&4, &2).ids.is_empty());
+}
+
+#[test]
+fn worker_page_total_counts_only_successful_batch_registrations() {
+    let f = UpgradeFixture::new();
+    let existing = f.register("existing");
+    let added = Symbol::new(&f.env, "added");
+    let client = f.client();
+    let hashes = Vec::from_array(&f.env, [f.zero_hash(), f.zero_hash()]);
+    let category = Symbol::new(&f.env, "plumber");
+    let results = client.batch_register(
+        &f.curator,
+        &Vec::from_array(&f.env, [existing, added.clone()]),
+        &Vec::from_array(&f.env, [f.owner.clone(), f.owner.clone()]),
+        &Vec::from_array(
+            &f.env,
+            [String::from_str(&f.env, "Alice"), String::from_str(&f.env, "Bob")],
+        ),
+        &Vec::from_array(&f.env, [category.clone(), category]),
+        &hashes,
+        &hashes,
     );
-    assert_eq!(client.get_worker(&id), Some(worker.clone()));
-    assert_eq!(client.list_workers(), soroban_sdk::vec![&f.env, id.clone()]);
-    assert_eq!(client.worker_count(), 1);
-
-    // Read the original serialized keys so a storage rename cannot pass by
-    // changing both the writer and the public getter together.
-    let worker_key = (Symbol::new(&f.env, "Worker"), id.clone());
-    let list_key = (Symbol::new(&f.env, "WorkerList"),);
-    let count_key = (Symbol::new(&f.env, "WorkerCount"),);
-    f.env.as_contract(&f.contract, || {
-        let storage = f.env.storage().persistent();
-        assert_eq!(storage.get(&(Symbol::new(&f.env, "Admin"),)), Some(f.admin.clone()));
-        assert_eq!(storage.get(&worker_key), Some(worker.clone()));
-        assert_eq!(storage.get(&list_key), Some(soroban_sdk::vec![&f.env, id.clone()]));
-        assert_eq!(storage.get(&count_key), Some(1u32));
-        let paused_key = (Symbol::new(&f.env, "Paused"),);
-        assert_eq!(f.env.storage().instance().get(&paused_key), Some(true));
-    });
-
-    client.unpause(&f.admin);
-    client.toggle(&id, &f.owner);
-    worker.is_active = false;
-    assert_eq!(client.get_worker(&id), Some(worker));
-
-    client.deregister(&id, &f.owner);
-    assert!(client.get_worker(&id).is_none());
-    assert!(client.list_workers().is_empty());
-    assert_eq!(client.worker_count(), 0);
-    f.env.as_contract(&f.contract, || {
-        let storage = f.env.storage().persistent();
-        assert!(!storage.has(&worker_key));
-        assert_eq!(storage.get(&list_key), Some(Vec::<Symbol>::new(&f.env)));
-        assert_eq!(storage.get(&count_key), Some(0u32));
-    });
+    assert!(!results.get(0).unwrap().success);
+    assert!(results.get(1).unwrap().success);
+    assert_eq!(client.worker_count(), 2);
+    let page = client.list_workers_page(&1, &1);
+    assert_eq!(page.total, 2);
+    assert_eq!(page.ids, Vec::from_array(&f.env, [added]));
+    assert_eq!(page.ids, client.list_workers_paginated(&1, &1));
 }

@@ -1116,48 +1116,51 @@ mod gas_budgets {
 }
 
 #[test]
-fn tips_and_pending_escrows_use_the_treasury_and_fee_current_at_payment() {
-    let (env, admin, treasury, payer, worker, token) = setup();
+fn repeated_settlement_cannot_spend_another_escrows_funds() {
+    let (env, admin, treasury, payer, worker, token_addr) = setup();
     let contract = deploy(&env);
     init(&env, &contract, &admin, 100, &treasury);
     let client = MarketContractClient::new(&env, &contract);
-    let balances = TokenClient::new(&env, &token);
-    let id = Symbol::new(&env, "pending");
-    let next_treasury = Address::generate(&env);
+    let token = TokenClient::new(&env, &token_addr);
+    let paid = Symbol::new(&env, "paid");
+    let refunded = Symbol::new(&env, "refunded");
+    let pending = Symbol::new(&env, "pending");
 
-    client.tip(&payer, &worker, &token, &1_000);
-    client.create_escrow(&id, &payer, &worker, &token, &2_000, &9_999);
-    assert_eq!(balances.balance(&worker), 990);
-    assert_eq!(balances.balance(&treasury), 10);
-    assert_eq!(balances.balance(&contract), 2_000);
+    set_time(&env, 100);
+    for id in [&paid, &refunded, &pending] {
+        client.create_escrow(id, &payer, &worker, &token_addr, &1_000, &200);
+    }
+    client.release_escrow(&paid, &worker);
+    set_time(&env, 200);
+    client.cancel_expired_escrow(&refunded);
 
-    client.update_fee(&admin, &250);
-    client.set_treasury(&admin, &next_treasury);
-    let pending = client.get_escrow(&id).unwrap();
-    assert!(!pending.released);
-
-    // Use the original serialized keys independently of the current DataKey enum.
-    env.as_contract(&contract, || {
-        let config: Config = env
-            .storage()
-            .instance()
-            .get(&(Symbol::new(&env, "Config"),))
-            .unwrap();
-        assert_eq!(config.fee_bps, 250);
-        assert_eq!(config.fee_recipient, next_treasury);
-        let key = (Symbol::new(&env, "Escrow"), id.clone());
-        assert_eq!(env.storage().persistent().get(&key), Some(pending));
-    });
-
-    client.release_escrow(&id, &payer);
-    assert!(client.get_escrow(&id).unwrap().released);
+    // Keep enough liquidity for a duplicate payout to succeed if a guard fails.
     assert_eq!(
-        client.try_release_escrow(&id, &payer),
+        client.try_release_escrow(&paid, &payer),
         Err(Ok(ContractError::AlreadyReleased))
     );
-    assert_eq!(balances.balance(&payer), 7_000);
-    assert_eq!(balances.balance(&contract), 0);
-    assert_eq!(balances.balance(&worker), 2_940);
-    assert_eq!(balances.balance(&treasury), 10);
-    assert_eq!(balances.balance(&next_treasury), 50);
+    assert_eq!(
+        client.try_cancel_escrow(&paid, &payer),
+        Err(Ok(ContractError::AlreadyReleased))
+    );
+    assert_eq!(
+        client.try_cancel_escrow(&refunded, &payer),
+        Err(Ok(ContractError::AlreadyCancelled))
+    );
+    assert_eq!(
+        client.try_cancel_expired_escrow(&refunded),
+        Err(Ok(ContractError::EscrowNotActive))
+    );
+    assert_eq!(
+        client.try_release_escrow(&refunded, &worker),
+        Err(Ok(ContractError::EscrowCancelled))
+    );
+
+    assert_eq!(token.balance(&payer), 8_000);
+    assert_eq!(token.balance(&worker), 990);
+    assert_eq!(token.balance(&treasury), 10);
+    assert_eq!(token.balance(&contract), 1_000);
+    client.cancel_escrow(&pending, &payer);
+    assert_eq!(token.balance(&payer), 9_000);
+    assert_eq!(token.balance(&contract), 0);
 }

@@ -396,6 +396,51 @@ mod distribution {
     }
 
     #[test]
+    fn collection_overflow_rolls_back_transfer_and_allowance() {
+        let f = AuthFixture::new();
+        // Lifetime totals can reach the limit even with no outstanding balance.
+        f.env.as_contract(&f.contract, || {
+            f.env.storage().persistent().set(
+                &DataKey::FeeCollection(f.token.clone()),
+                &FeeCollection {
+                    token: f.token.clone(),
+                    total_amount: i128::MAX,
+                    distributed_amount: i128::MAX,
+                },
+            );
+        });
+        let asset = token(&f);
+        asset.approve(&f.admin, &f.contract, &1, &500_000);
+        let before = asset.balance(&f.admin);
+
+        assert_eq!(
+            f.client().try_collect_fees(&f.admin, &f.token, &1),
+            Err(Ok(ContractError::ArithmeticOverflow))
+        );
+        assert_eq!(asset.balance(&f.admin), before);
+        assert_eq!(asset.balance(&f.contract), 0);
+        assert_eq!(asset.allowance(&f.admin, &f.contract), 1);
+        let collection = f.client().get_fee_collection(&f.token);
+        assert_eq!(collection.total_amount, i128::MAX);
+        assert_eq!(collection.distributed_amount, i128::MAX);
+    }
+
+    #[test]
+    fn all_dust_goes_to_first_recipient_when_every_share_rounds_to_zero() {
+        let f = AuthFixture::new();
+        let users = set_recipients(&f, &[3_333, 3_333, 3_334]);
+        collect_amount(&f, 2);
+        f.client().distribute_fees(&f.fee_mgr, &f.token);
+
+        let asset = token(&f);
+        assert_eq!(asset.balance(&users[0]), 2);
+        assert_eq!(asset.balance(&users[1]), 0);
+        assert_eq!(asset.balance(&users[2]), 0);
+        assert_eq!(asset.balance(&f.contract), 0);
+        assert_eq!(f.client().get_fee_collection(&f.token).distributed_amount, 2);
+    }
+
+    #[test]
     fn distribute_pays_floor_shares_and_closes_collection() {
         let f = AuthFixture::new();
         collect_amount(&f, 100_000);
