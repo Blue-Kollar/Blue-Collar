@@ -115,7 +115,7 @@ let _keyIndex = 0;
 
 /** Returns the next deterministic key pair. Resets when exhausted. */
 function nextDeterministicKey(): [string, string] {
-  const pair = DETERMINISTIC_KEYS[_keyIndex % DETERMINISTIC_KEYS.length];
+  const pair = DETERMINISTIC_KEYS[_keyIndex % DETERMINISTIC_KEYS.length]!;
   _keyIndex++;
   return pair;
 }
@@ -412,10 +412,10 @@ export function makeTestWorkerFixture(
   overrides: Partial<TestWorkerFixture> = {},
 ): TestWorkerFixture {
   const idx = _workerCounter++;
-  const category = WORKER_CATEGORIES[idx % WORKER_CATEGORIES.length];
+  const category = WORKER_CATEGORIES[idx % WORKER_CATEGORIES.length]!;
   return {
     id: `worker_${String(idx).padStart(3, '0')}`,
-    ownerAddress: DETERMINISTIC_KEYS[idx % DETERMINISTIC_KEYS.length][0],
+    ownerAddress: DETERMINISTIC_KEYS[idx % DETERMINISTIC_KEYS.length]![0],
     name: `Test Worker ${idx}`,
     category,
     wasmHash: '0'.repeat(64),
