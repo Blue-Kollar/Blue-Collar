@@ -59,7 +59,6 @@ The per-location tables below are the inventory as it stood when #2097 was first
 
 | Location | Rule | Reason |
 | --- | --- | --- |
-| `packages/app/src/components/LazyRoute.tsx` | `no-console` | Chunk-load failures are surfaced to the console. |
 | `packages/mobile/src/app/(tabs)/__tests__/DiscoveryScreen.test.tsx` | `@typescript-eslint/no-require-imports` | `require()` runs after jest mocks are registered. |
 | `packages/test-utils/src/express/index.ts` | `@typescript-eslint/no-var-requires` | `jsonwebtoken` is loaded lazily. |
 | `packages/test-utils/src/factories/index.ts` | `@typescript-eslint/no-var-requires` | `@faker-js/faker` is loaded lazily. |
