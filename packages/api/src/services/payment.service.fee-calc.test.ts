@@ -11,6 +11,7 @@
  * Run with: pnpm --filter @bluecollar/api test:mutation
  */
 import { describe, it, expect, afterEach } from 'vitest';
+import { AppError } from '../utils/app-error.js';
 import {
   calculateFee,
   tip,
@@ -21,7 +22,6 @@ import {
   PaymentService,
   type MultiSigEscrowParams,
 } from './payment.service.js';
-import { AppError } from '../utils/app-error.js';
 
 const FUTURE = () => new Date(Date.now() + 60 * 60 * 1000);
 const PAST = () => new Date(Date.now() - 60_000);

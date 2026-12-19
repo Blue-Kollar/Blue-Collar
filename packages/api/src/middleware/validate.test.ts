@@ -1,6 +1,6 @@
+import { Request, Response } from 'express'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { z } from 'zod'
-import { validate } from './validate.js'
 import {
   registerRules,
   loginRules,
@@ -9,7 +9,7 @@ import {
   verifyAccountRules,
 } from '../validations/auth.js'
 import { createWorkerRules } from '../validations/worker.js'
-import { Request, Response } from 'express'
+import { validate } from './validate.js'
 
 describe('validate middleware', () => {
   const mockRes = () => {

@@ -9,9 +9,9 @@
  * timeout instead of exiting immediately.
  */
 
-import type { Worker } from 'bullmq'
-import { logger } from '@/config/logger.js'
 import { config } from '@/config/config.js'
+import { logger } from '@/config/logger.js'
+import type { Worker } from 'bullmq'
 
 export interface GracefulShutdownOptions {
   /** Max time (ms) to wait for in-flight jobs to finish before forcing exit. */

@@ -1,5 +1,5 @@
 import { fireEvent, screen } from '@testing-library/react'
-import { renderWithIntl as render } from '@/__tests__/renderWithIntl'
+import { renderWithIntl as render } from '@/__tests__/render-with-intl'
 import { describe, expect, it, vi } from 'vitest'
 import { SavedWorkers } from '../SavedWorkers'
 

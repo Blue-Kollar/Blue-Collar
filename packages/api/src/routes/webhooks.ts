@@ -1,7 +1,7 @@
 import { Router } from 'express'
 import { createSubscription, listSubscriptions, deleteSubscription, getLogs } from '@/controllers/webhooks.js'
 import { authenticate } from '@/middleware/auth.js'
-import { generalRateLimit } from '@/middleware/rateLimit.js'
+import { generalRateLimit } from '@/middleware/rate-limit.js'
 
 const router = Router()
 

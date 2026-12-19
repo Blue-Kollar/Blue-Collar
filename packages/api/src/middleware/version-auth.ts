@@ -2,8 +2,8 @@
  * Version-specific authentication policy enforcement
  */
 
-import type { Request, Response, NextFunction } from 'express'
 import { isApiKeyAllowedForVersion, isJwtRequiredForVersion } from '@/utils/versioning.js'
+import type { Request, Response, NextFunction } from 'express'
 
 /**
  * Authenticate based on version-specific policies.

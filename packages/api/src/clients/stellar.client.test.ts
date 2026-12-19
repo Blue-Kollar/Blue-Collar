@@ -10,14 +10,14 @@
  */
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest'
-import { StellarClient } from './stellar.client.js'
 import {
   MockStellarRpcServer,
   MOCK_HORIZON_ADDRESS,
   MOCK_HORIZON_TX_HASH,
   MOCK_HORIZON_BALANCE,
   MOCK_HORIZON_SEQUENCE,
-} from './mockStellarRpcServer.js'
+} from './mock-stellar-rpc-server.js'
+import { StellarClient } from './stellar.client.js'
 
 // ─── Shared server instance ───────────────────────────────────────────────────
 //

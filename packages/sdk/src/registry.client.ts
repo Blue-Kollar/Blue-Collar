@@ -3,9 +3,9 @@
  * Uses the Horizon client for transaction submission.
  */
 
-import type { SdkConfig } from './types.js';
-import { SdkError } from './horizon.client.js';
 import { SOROBAN_RPC_URLS } from './constants.js';
+import { SdkError } from './horizon.client.js';
+import type { SdkConfig } from './types.js';
 
 interface WorkerOnChainData {
   id: string;

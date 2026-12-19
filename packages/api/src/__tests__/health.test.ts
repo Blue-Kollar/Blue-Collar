@@ -1,8 +1,8 @@
 /**
  * Tests for GET /health and GET /ready endpoints (#516)
  */
-import { describe, it, expect, vi, beforeEach } from 'vitest'
 import request from 'supertest'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
 
 process.env.JWT_SECRET = 'test-secret'
 process.env.DATABASE_URL = 'postgresql://localhost:5432/test'
@@ -41,13 +41,13 @@ vi.mock('../config/env.js', () => ({
 }))
 
 vi.mock('../config/passport.js', () => ({ default: { initialize: () => (_: any, __: any, next: any) => next() } }))
-vi.mock('../middleware/requestLogger.js', () => ({ requestLogger: (_: any, __: any, next: any) => next() }))
+vi.mock('../middleware/request-logger.js', () => ({ requestLogger: (_: any, __: any, next: any) => next() }))
 vi.mock('../events/index.js', () => ({ registerEventHandlers: vi.fn() }))
 vi.mock('../mailer/transport.js', () => ({ transporter: { sendMail: vi.fn() } }))
 
 import app from '../app.js'
-import { db } from '../db.js'
 import { redis } from '../config/redis.js'
+import { db } from '../db.js'
 
 describe('GET /health', () => {
   it('returns 200 with status ok immediately (liveness only, no dependency checks)', async () => {

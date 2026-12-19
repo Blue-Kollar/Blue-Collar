@@ -1,7 +1,7 @@
-import type { Availability, Booking, Prisma } from '@prisma/client'
 import { BookingStatus } from '@bluecollar/types'
-import type { IRepository } from './base.repository.js'
 import { db } from '@/db.js'
+import type { IRepository } from './base.repository.js'
+import type { Availability, Booking, Prisma } from '@prisma/client'
 
 // ── Transaction client ────────────────────────────────────────────────────────
 

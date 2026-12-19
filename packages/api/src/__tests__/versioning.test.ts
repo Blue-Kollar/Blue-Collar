@@ -231,7 +231,7 @@ describe('API Versioning Integration', () => {
         getCompatibleFields,
         filterCompatibleFields,
         validateRequestSchema,
-      } = await import('../utils/schemaVersioning.js')
+      } = await import('../utils/schema-versioning.js')
 
       expect(typeof transformResponseData).toBe('function')
       expect(typeof getCompatibleFields).toBe('function')
@@ -240,7 +240,7 @@ describe('API Versioning Integration', () => {
     })
 
     it('v1 and v2 worker schemas have different fields', async () => {
-      const { getCompatibleFields } = await import('../utils/schemaVersioning.js')
+      const { getCompatibleFields } = await import('../utils/schema-versioning.js')
 
       const v1Fields = getCompatibleFields('v1', 'worker')
       const v2Fields = getCompatibleFields('v2', 'worker')
@@ -252,14 +252,14 @@ describe('API Versioning Integration', () => {
     })
 
     it('v2 worker schema includes verificationStatus', async () => {
-      const { getCompatibleFields } = await import('../utils/schemaVersioning.js')
+      const { getCompatibleFields } = await import('../utils/schema-versioning.js')
 
       const v2Fields = getCompatibleFields('v2', 'worker')
       expect(v2Fields).toContain('verificationStatus')
     })
 
     it('v1 worker schema does not include verificationStatus', async () => {
-      const { getCompatibleFields } = await import('../utils/schemaVersioning.js')
+      const { getCompatibleFields } = await import('../utils/schema-versioning.js')
 
       const v1Fields = getCompatibleFields('v1', 'worker')
       expect(v1Fields).not.toContain('verificationStatus')

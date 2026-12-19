@@ -8,13 +8,13 @@
  * unfunded accounts.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { HorizonClient, SdkError } from '../index.js';
 import {
   buildMockAccountResponse,
   fundedAccount,
   makeSenderRecipient,
   zeroBalanceAccount,
 } from '@bluecollar/test-utils/contract-fixtures';
+import { HorizonClient, SdkError } from '../index.js';
 
 const TESTNET_URL = 'https://horizon-testnet.stellar.org';
 

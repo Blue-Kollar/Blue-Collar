@@ -132,7 +132,7 @@ proptest! {
 
         // Invariant: amount and parties are unchanged.
         prop_assert_eq!(dispute.amount, amount);
-        prop_assert_eq!(dispute.disputer, disputer);
+        prop_assert_eq!(dispute.disputer, disputer.clone());
         prop_assert_eq!(dispute.respondent, respondent);
 
         // Disputer may also submit evidence; must not panic.

@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { renderWithIntl } from "./renderWithIntl";
+import { renderWithIntl } from "./render-with-intl";
 import LoadingState from "@/components/LoadingState";
 import ErrorState from "@/components/ErrorState";
 

@@ -80,14 +80,6 @@ pub fn revoke(
     Ok(())
 }
 
-/// Whether `worker_id` holds a non-expired certification for `skill`.
-pub fn is_certified(env: &Env, worker_id: &Symbol, skill: &Symbol) -> bool {
-    let now = env.ledger().timestamp();
-    load(env, worker_id)
-        .iter()
-        .any(|s| s.skill == *skill && (s.expires_at == 0 || s.expires_at > now))
-}
-
 /// All certification entries for `worker_id`, including expired ones.
 pub fn list(env: &Env, worker_id: &Symbol) -> Vec<CertifiedSkill> {
     load(env, worker_id)

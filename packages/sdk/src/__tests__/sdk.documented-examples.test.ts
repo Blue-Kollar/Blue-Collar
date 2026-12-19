@@ -7,9 +7,9 @@
  * documented examples are exercised through construction and config resolution.
  */
 import { describe, it, expect } from 'vitest';
+import { HORIZON_URLS } from '../constants.js';
 import * as sdk from '../index.js';
 import { createSdk, HorizonClient, RegistryClient, SdkError } from '../index.js';
-import { HORIZON_URLS } from '../constants.js';
 
 const CONTRACT_ID = 'CDOCUMENTEDEXAMPLEREGISTRY0000000000000000000000000000';
 

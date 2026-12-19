@@ -3,12 +3,12 @@
  * A minimal Express app mounts the real errorHandler and notFoundHandler, so
  * every error path goes through the same middleware the API uses.
  */
-import { describe, it, expect } from 'vitest'
 import express from 'express'
 import request from 'supertest'
-import { errorHandler, notFoundHandler } from './errorHandler.js'
+import { describe, it, expect } from 'vitest'
 import { AppError, ErrorCode } from '@/utils/app-error.js'
-import { catchAsync } from '@/utils/catchAsync.js'
+import { catchAsync } from '@/utils/catch-async.js'
+import { errorHandler, notFoundHandler } from './error-handler.js'
 
 function buildApp() {
   const app = express()

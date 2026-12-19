@@ -21,7 +21,7 @@ vi.mock('../db.js', () => ({
   },
 }))
 
-vi.mock('../utils/imageProcessor.js', () => ({
+vi.mock('../utils/image-processor.js', () => ({
   processImage: vi.fn(),
   deleteImages: vi.fn(),
 }))
@@ -33,7 +33,7 @@ vi.mock('./worker-crud.service.js', () => ({
 }))
 
 import { db } from '../db.js'
-import { processImage, deleteImages } from '../utils/imageProcessor.js'
+import { processImage, deleteImages } from '../utils/image-processor.js'
 import { createWorker, updateWorker, deleteWorker } from './worker-crud.service.js'
 
 // ── Test fixtures ──────────────────────────────────────────────────────────────

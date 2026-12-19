@@ -19,11 +19,6 @@ pub const VERSION: u32 = 1;
 /// Maximum reputation score (100.00 % expressed in basis points).
 pub const MAX_SCORE: u32 = 10_000;
 
-/// Approximate TTL extension target (~1 year at 5 s/ledger).
-const TTL_EXTEND_TO: u32 = 535_000;
-/// Extend TTL only when it drops below this threshold (~6 months).
-const TTL_THRESHOLD: u32 = 267_500;
-
 // =============================================================================
 // Roles
 // =============================================================================

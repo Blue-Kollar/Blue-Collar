@@ -7,9 +7,9 @@
  * - Mapping HTTP errors to application errors
  */
 
-import { AppError, ErrorCode } from '@/utils/app-error.js';
-import { CircuitBreaker } from './circuitBreaker.js';
 import { config } from '@/config/config.js';
+import { AppError, ErrorCode } from '@/utils/app-error.js';
+import { CircuitBreaker } from './circuit-breaker.js';
 
 const HORIZON_URL = config.stellar.horizonUrl;
 const FRIENDBOT_URL = config.stellar.friendbotUrl;

@@ -4,7 +4,6 @@
 //! Business logic and contract entry-points import from this module only.
 //! Keeping storage access centralised makes schema migrations straightforward.
 
-use bluecollar_types::storage::extend_ttl;
 use soroban_sdk::{contracttype, Address, BytesN, Env, Symbol, Vec};
 
 // =============================================================================
@@ -125,11 +124,6 @@ pub fn save_job(env: &Env, job: &Job) {
     env.storage()
         .persistent()
         .extend_ttl(&key, TTL_THRESHOLD, TTL_EXTEND_TO);
-}
-
-/// Extend the TTL on a job entry. A missing entry is a no-op.
-pub fn extend_job_ttl(env: &Env, id: &Symbol) {
-    extend_ttl(env, &DataKey::Job(id.clone()));
 }
 
 /// Read the job list for a specific poster.

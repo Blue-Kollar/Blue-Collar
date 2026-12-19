@@ -2,10 +2,10 @@
  * Integration tests for auth endpoints.
  * All DB/Redis/external deps are mocked; full HTTP cycle is exercised via supertest.
  */
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import request from 'supertest';
 import argon2 from 'argon2';
 import jwt from 'jsonwebtoken';
+import request from 'supertest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 // ─── Env ─────────────────────────────────────────────────────────────────────
 process.env.JWT_SECRET = 'test-integration-secret';
@@ -62,19 +62,19 @@ vi.mock('../../config/passport.js', () => ({
     authenticate: () => (_: any, __: any, next: any) => next(),
   },
 }));
-vi.mock('../../middleware/requestLogger.js', () => ({
+vi.mock('../../middleware/request-logger.js', () => ({
   requestLogger: (_: any, __: any, next: any) => next(),
 }));
 vi.mock('../../events/index.js', () => ({ registerEventHandlers: vi.fn() }));
-vi.mock('../../config/rateLimiter.js', () => ({
+vi.mock('../../config/rate-limiter.js', () => ({
   moderateAuthRateLimiter: (_: any, __: any, next: any) => next(),
   strictAuthRateLimiter: (_: any, __: any, next: any) => next(),
 }));
-vi.mock('../../middleware/versionRateLimit.js', () => ({
+vi.mock('../../middleware/version-rate-limit.js', () => ({
   versionRateLimit: () => (_: any, __: any, next: any) => next(),
   getRateLimitStatus: (_: any, res: any) => res.json({ status: 'ok' }),
 }));
-vi.mock('../../middleware/userRateLimit.js', () => ({
+vi.mock('../../middleware/user-rate-limit.js', () => ({
   contactRateLimit: (_: any, __: any, next: any) => next(),
   generalRateLimit: (_: any, __: any, next: any) => next(),
   userRateLimit: () => (_: any, __: any, next: any) => next(),

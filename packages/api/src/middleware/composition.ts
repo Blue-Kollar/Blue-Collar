@@ -1,6 +1,6 @@
-import type { RequestHandler } from "express";
 import { authenticate, authorize } from "./auth.js";
 import { validate } from "./validate.js";
+import type { RequestHandler } from "express";
 import type { ZodSchema } from "zod";
 
 /**

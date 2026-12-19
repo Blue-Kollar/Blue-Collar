@@ -1,13 +1,13 @@
-import type { Prisma } from '@prisma/client'
-import { AppError } from '@/utils/app-error.js'
-import { formatWorker } from '@/models/worker.model.js'
-import type { CreateWorkerBody, UpdateWorkerBody } from '@/interfaces/index.js'
-import { publishEvent } from './webhook.service.js'
 import { appEvents } from '@/events/app-events.js'
+import type { CreateWorkerBody, UpdateWorkerBody } from '@/interfaces/index.js'
+import { formatWorker } from '@/models/worker.model.js'
+import { workerRepository } from '@/repositories/worker.repository.js'
+import { AppError } from '@/utils/app-error.js'
+import { nowUtc } from '@/utils/date.js'
 import { createServiceLogger } from '@/utils/logger.js'
 import { sanitizeFreeText } from '@/utils/sanitize.js'
-import { nowUtc } from '@/utils/date.js'
-import { workerRepository } from '@/repositories/worker.repository.js'
+import { publishEvent } from './webhook.service.js'
+import type { Prisma } from '@prisma/client'
 
 const logger = createServiceLogger('WorkerService')
 const workerInclude = { category: true, curator: true } as const

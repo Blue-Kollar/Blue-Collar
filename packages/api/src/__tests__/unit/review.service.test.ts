@@ -24,7 +24,7 @@ import { sanitizeText } from '../../utils/sanitize.js';
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-type Review = {
+interface Review {
   id: string;
   workerId: string;
   authorId: string;
@@ -36,7 +36,7 @@ type Review = {
   status: string;
   flagged?: boolean;
   flagReason?: string | null;
-};
+}
 
 function makeReview(overrides: Partial<Review> = {}): Review {
   return {

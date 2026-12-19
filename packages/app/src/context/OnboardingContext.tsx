@@ -38,6 +38,7 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
         sessionStorage.setItem("onboarding-dismissed", "true");
       }
     } catch (error) {
+      // eslint-disable-next-line no-console -- diagnostic output: packages/app has no shared logger yet (see eslint-base-rules.js)
       console.error("Failed to complete onboarding:", error);
     }
   };

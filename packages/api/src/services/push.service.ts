@@ -1,8 +1,8 @@
 import webpush from 'web-push'
-import { db } from '@/db.js'
-import { logger } from '@/config/logger.js'
-import { nowUtc, parseUtcDate, addUtcMs, formatUtcIso } from '@/utils/date.js'
 import { config } from '@/config/config.js'
+import { logger } from '@/config/logger.js'
+import { db } from '@/db.js'
+import { nowUtc, parseUtcDate, addUtcMs, formatUtcIso } from '@/utils/date.js'
 
 const vapidPublicKey = config.push.vapidPublicKey
 const vapidPrivateKey = config.push.vapidPrivateKey

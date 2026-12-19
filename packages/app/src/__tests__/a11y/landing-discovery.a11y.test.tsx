@@ -7,7 +7,7 @@
  * (serious/critical WCAG 2.1 AA) violations.
  */
 import { screen, waitFor } from '@testing-library/react';
-import { renderWithIntl as render } from '@/__tests__/renderWithIntl';
+import { renderWithIntl as render } from '@/__tests__/render-with-intl';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { expectNoA11yViolations } from './axe-helper';
 

@@ -1,16 +1,17 @@
-import multer from 'multer'
-import path from 'node:path'
-import fs from 'node:fs'
 import { randomBytes } from 'node:crypto'
-import type { Request, Response, NextFunction } from 'express'
-import type { MediaAsset } from '@prisma/client'
-import { AppError } from '@/utils/app-error.js'
-import { uploadFile, getSignedDownloadUrl } from '@/services/storage.service.js'
-import { processImage } from '@/utils/imageProcessor.js'
-import { db } from '@/db.js'
+import fs from 'node:fs'
+import path from 'node:path'
+import multer from 'multer'
 import { config } from '@/config/config.js'
+import { db } from '@/db.js'
+import { uploadFile, getSignedDownloadUrl } from '@/services/storage.service.js'
+import { AppError } from '@/utils/app-error.js'
+import { processImage } from '@/utils/image-processor.js'
+import type { MediaAsset } from '@prisma/client'
+import type { Request, Response, NextFunction } from 'express'
 
 declare global {
+  // eslint-disable-next-line @typescript-eslint/no-namespace -- global Express augmentation / TS namespace merging requires a namespace declaration
   namespace Express {
     interface Request {
       mediaAsset?: MediaAsset

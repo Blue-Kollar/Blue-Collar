@@ -23,7 +23,9 @@ const {
 /** @type {import('eslint').Linter.Config} */
 module.exports = {
   extends: ['next/core-web-vitals', 'next/typescript'],
-  plugins: ['unicorn', 'i18next'],
+  // i18next plugin removed: no i18next rules are enabled in this package yet
+  // (i18nRules is not spread below) and the plugin was never installed.
+  plugins: ['unicorn'],
   parserOptions: {
     // Required by @typescript-eslint/no-deprecated (#1688).
     project: './tsconfig.json',
@@ -54,4 +56,14 @@ module.exports = {
     // ── App-specific rules ─────────────────────────────────────────────────
     'jsx-a11y/control-has-associated-label': 'warn',
   },
+  overrides: [
+    {
+      // Test files: `any` in mocks and fixtures is a warning (same convention as
+      // packages/sdk and packages/types); application code must not use `any`.
+      files: ['**/__tests__/**/*.{ts,tsx}', '**/*.test.{ts,tsx}', 'e2e/**/*.{ts,tsx}'],
+      rules: {
+        '@typescript-eslint/no-explicit-any': 'warn',
+      },
+    },
+  ],
 };

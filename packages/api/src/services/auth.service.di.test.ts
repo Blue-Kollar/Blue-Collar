@@ -5,8 +5,8 @@
  * See docs/DI_PATTERN.md for the full guide.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { createAuthService } from './auth.service.js'
 import { AppError } from '../utils/app-error.js'
+import { createAuthService } from './auth.service.js'
 
 // ── Stub heavy dependencies ───────────────────────────────────────────────────
 
@@ -38,7 +38,7 @@ vi.mock('../utils/logger.js', () => ({
 
 vi.mock('../models/user.model.js', () => ({
   sanitizeUser: (u: Record<string, unknown>) => {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+     
     const { password: _pw, ...safe } = u
     return safe
   },

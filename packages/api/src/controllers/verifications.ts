@@ -1,8 +1,8 @@
-import type { Request, Response } from 'express'
-import * as verificationService from '@/services/verification.service.js'
-import { catchAsync } from '@/utils/catchAsync.js'
-import { AppError, ErrorCode } from '@/utils/app-error.js'
 import { ErrorMessages, HttpStatus } from '@/constants/index.js'
+import * as verificationService from '@/services/verification.service.js'
+import { AppError, ErrorCode } from '@/utils/app-error.js'
+import { catchAsync } from '@/utils/catch-async.js'
+import type { Request, Response } from 'express'
 
 /** POST /api/verifications — submit a verification request */
 export const requestVerification = catchAsync(async (req: Request, res: Response) => {

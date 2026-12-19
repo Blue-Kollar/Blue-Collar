@@ -11,8 +11,8 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { createEscrowService, resolveDispute } from './escrow.service.js'
 import { AppError } from '../utils/app-error.js'
+import { createEscrowService, resolveDispute } from './escrow.service.js'
 
 vi.mock('../db.js', () => ({
   db: {

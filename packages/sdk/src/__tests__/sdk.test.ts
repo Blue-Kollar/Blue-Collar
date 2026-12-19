@@ -6,9 +6,9 @@
  * `makeMockHorizonFetch()` so every package uses identical, consistent fixtures.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { makeMockHorizonFetch, MOCK_STELLAR_ADDRESS } from '@bluecollar/test-utils/stellar-mocks';
 import { HorizonClient, SdkError } from '../horizon.client.js';
 import { createSdk } from '../index.js';
-import { makeMockHorizonFetch, MOCK_STELLAR_ADDRESS } from '@bluecollar/test-utils/stellar-mocks';
 
 const TESTNET_URL = 'https://horizon-testnet.stellar.org';
 

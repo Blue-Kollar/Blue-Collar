@@ -1,12 +1,12 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import * as responseTimeService from './response-time.service'
 import { db } from '@/db'
 import { AppError } from '@/utils/app-error.js'
+import * as responseTimeService from './response-time.service'
 
 vi.mock('@/db.js')
 vi.mock('@/utils/app-error.js')
 
-type MockedDb = {
+interface MockedDb {
   contactRequest: {
     findUnique: ReturnType<typeof vi.fn>
     update: ReturnType<typeof vi.fn>

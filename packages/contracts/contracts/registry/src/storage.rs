@@ -351,11 +351,6 @@ pub fn set_delegates(env: &Env, worker_id: &Symbol, delegates: &Vec<Delegate>) {
         .set(&DataKey::Delegates(worker_id.clone()), delegates);
 }
 
-/// Fetch a worker record by id.
-pub fn get_worker(env: &Env, id: &Symbol) -> Option<Worker> {
-    env.storage().persistent().get(&DataKey::Worker(id.clone()))
-}
-
 /// Persist a worker record and extend its TTL.
 pub fn set_worker(env: &Env, worker: &Worker) {
     let key = DataKey::Worker(worker.id.clone());

@@ -30,7 +30,7 @@ describe('tip – zero amount', () => {
 
   it('does not return a result for a zero-amount tip', () => {
     let result: unknown
-    try { result = tip({ from: 'wallet-a', to: 'wallet-b', amount: 0 }) } catch {}
+    try { result = tip({ from: 'wallet-a', to: 'wallet-b', amount: 0 }) } catch { /* expected: the assertion below checks the thrown state */ }
     expect(result).toBeUndefined()
   })
 })
@@ -155,7 +155,7 @@ describe('updateFeeBps – role guard', () => {
 
   it('fee does not change when a non-admin attempts an update', () => {
     const before = getFeeBps()
-    try { updateFeeBps('user', 999) } catch {}
+    try { updateFeeBps('user', 999) } catch { /* expected: out-of-range fee must throw; asserted below */ }
     expect(getFeeBps()).toBe(before)
   })
 

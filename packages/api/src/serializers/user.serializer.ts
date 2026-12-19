@@ -1,5 +1,5 @@
-import type { User } from '@prisma/client'
 import { BaseSerializer } from './base.serializer.js'
+import type { User } from '@prisma/client'
 
 export type SerializedUser = Omit<User, 'password' | 'verificationToken' | 'verificationTokenExpiry' | 'resetToken' | 'resetTokenExpiry' | 'twoFactorSecret' | 'twoFactorBackupCodes'>
 

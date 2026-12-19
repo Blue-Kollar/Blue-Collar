@@ -1,7 +1,7 @@
-import type { NotificationChannel, NotificationMessage, DeliveryResult } from './NotificationChannel.js'
-import { notificationRepository } from '@/repositories/notification.repository.js'
 import { logger } from '@/config/logger.js'
+import { notificationRepository } from '@/repositories/notification.repository.js'
 import { nowUtc } from '@/utils/date.js'
+import type { NotificationChannel, NotificationMessage, DeliveryResult } from './notification-channel.js'
 import type { NotificationType } from '@prisma/client'
 
 /**

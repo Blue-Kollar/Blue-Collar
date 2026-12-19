@@ -16,9 +16,9 @@ vi.mock('../services/reminder.service.js', () => ({
   runVerificationReminderJob: vi.fn(),
 }));
 
+import { logger } from '../config/logger.js';
 import { runVerificationReminderJob } from '../services/reminder.service.js';
 import { reminderJobRunner } from './reminder.job.js';
-import { logger } from '../config/logger.js';
 
 const mockRun = runVerificationReminderJob as ReturnType<typeof vi.fn>;
 

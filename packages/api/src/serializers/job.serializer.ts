@@ -1,8 +1,8 @@
-import type { Job, Category, User } from '@prisma/client'
 import type { JobStatus } from '@bluecollar/types'
 import { BaseSerializer } from './base.serializer.js'
 import { categorySerializer, type SerializedCategory } from './category.serializer.js'
 import { userSerializer, type SerializedUser } from './user.serializer.js'
+import type { Job, Category, User } from '@prisma/client'
 
 type JobWithRelations = Job & {
   category?: Category | null

@@ -64,6 +64,8 @@ proptest! {
         });
         client.set_fee_recipients(&admin, &recipients);
 
+        // The contract pulls the fee with `transfer_from`, so the payer must approve it.
+        token.approve(&payer, &contract_id, &amount, &200_000);
         client.collect_fees(&payer, &token_addr, &amount);
         let collection = client.get_fee_collection(&token_addr);
         assert_eq!(collection.total_amount, amount);

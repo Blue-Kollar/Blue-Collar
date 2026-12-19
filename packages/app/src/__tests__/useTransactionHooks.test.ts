@@ -7,7 +7,8 @@
  *   - useTransactionList (composition)
  */
 
-import { renderHook, act, waitFor } from "@testing-library/react";
+import { renderHook, waitFor } from "@testing-library/react";
+import { act } from "react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { useTransactionFilters } from "@/hooks/useTransactionFilters";
 import { useTransactionPolling } from "@/hooks/useTransactionPolling";
@@ -15,7 +16,7 @@ import { useTransactionList } from "@/hooks/useTransactionList";
 
 // ── helpers ──────────────────────────────────────────────────────────────────
 
-type Item = { from: string; assetType: string };
+interface Item { from: string; assetType: string }
 const getFrom = (i: Item) => i.from;
 const getAssetType = (i: Item) => i.assetType;
 

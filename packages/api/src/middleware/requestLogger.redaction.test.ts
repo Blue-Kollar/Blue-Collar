@@ -4,9 +4,9 @@
  * Verifies that tokens and PII never reach log output, using the same
  * REDACT_PATHS list the shared logger is configured with.
  */
-import { describe, it, expect } from 'vitest'
-import pino from 'pino'
 import { Writable } from 'node:stream'
+import pino from 'pino'
+import { describe, it, expect } from 'vitest'
 import { REDACT_PATHS } from '@/config/logger.js'
 
 function capture() {

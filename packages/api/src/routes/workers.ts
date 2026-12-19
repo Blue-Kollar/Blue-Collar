@@ -3,6 +3,13 @@
  * Execution Order: Rate Limit -> Auth -> Validation -> Cache -> Controller
  */
 import { Router, type Request, type Response } from 'express'
+import { getAnalytics, trackView, getViewTrends, getWorkerPersonalDashboard, exportWorkerPersonalCsv } from '@/controllers/analytics.js'
+import { getAvailability, upsertAvailability, addAvailabilitySlot, deleteAvailabilitySlot } from '@/controllers/availability.js'
+import { toggleBookmark } from '@/controllers/bookmarks.js'
+import { createContactRequest, getContactRequests, updateContactRequestStatus } from '@/controllers/contact-request.js'
+import { createWorkerReview, deleteReview, listWorkerReviews } from '@/controllers/reviews.js'
+import { registerOnChain } from '@/controllers/stellar.js'
+import { getWorkerVerifications } from '@/controllers/verifications.js'
 import {
   listWorkers,
   listMyWorkers,
@@ -15,23 +22,16 @@ import {
   getReputation,
   syncReputation,
 } from '@/controllers/workers.js'
-import { toggleBookmark } from '@/controllers/bookmarks.js'
-import { createWorkerReview, deleteReview, listWorkerReviews } from '@/controllers/reviews.js'
-import { getAvailability, upsertAvailability, addAvailabilitySlot, deleteAvailabilitySlot } from '@/controllers/availability.js'
-import { registerOnChain } from '@/controllers/stellar.js'
-import { createContactRequest, getContactRequests, updateContactRequestStatus } from '@/controllers/contact-request.js'
-import { getWorkerVerifications } from '@/controllers/verifications.js'
-import { getAnalytics, trackView, getViewTrends, getWorkerPersonalDashboard, exportWorkerPersonalCsv } from '@/controllers/analytics.js'
 import { authenticate } from '@/middleware/auth.js'
-import { validate } from '@/middleware/validate.js'
-import { withAuth, withAuthAndValidation } from '@/middleware/composition.js'
-import { upload, handleMulterError } from '@/middleware/upload.js'
-import { createWorkerRules, listWorkersQuerySchema, searchWorkersQuerySchema, advancedSearchRules } from '@/validations/index.js'
 import { cacheMiddleware, CacheTTL } from '@/middleware/cache.js'
-import { contactRateLimit, generalRateLimit } from '@/middleware/rateLimit.js'
-import { getWorkerWithRatings } from '@/services/worker.service.js'
-
+import { withAuth, withAuthAndValidation } from '@/middleware/composition.js'
 import { idempotency } from '@/middleware/idempotency.js'
+import { contactRateLimit, generalRateLimit } from '@/middleware/rate-limit.js'
+import { upload, handleMulterError } from '@/middleware/upload.js'
+import { validate } from '@/middleware/validate.js'
+import { getWorkerWithRatings } from '@/services/worker.service.js'
+import { createWorkerRules, listWorkersQuerySchema, searchWorkersQuerySchema, advancedSearchRules } from '@/validations/index.js'
+
 
 const router = Router()
 

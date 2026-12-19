@@ -13,7 +13,6 @@ mod common;
 
 use soroban_sdk::{testutils::{Address as _, Ledger as _}, token, Address, Env, String, Symbol};
 
-use bluecollar_insurance_pool::InsurancePoolContractClient;
 
 use bluecollar_dispute::DisputeOutcome;
 use bluecollar_types::ContractError;

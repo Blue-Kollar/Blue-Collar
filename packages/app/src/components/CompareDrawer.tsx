@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import * as Dialog from "@radix-ui/react-dialog";
 import Image from "next/image";
 import { X, BadgeCheck, MapPin, Star } from "lucide-react";
 import { useCompare } from "@/context/CompareContext";
@@ -43,7 +44,7 @@ export default function CompareDrawer() {
   ];
 
   return (
-    <>
+    <Dialog.Root open={open} onOpenChange={setOpen}>
       <div className="fixed bottom-0 inset-x-0 z-40 bg-white border-t shadow-lg px-4 py-3 flex items-center gap-3">
         <div className="flex items-center gap-2 flex-1 flex-wrap">
           {selected.map((w) => (
@@ -136,7 +137,8 @@ export default function CompareDrawer() {
               </tbody>
             </table>
           </div>
-      </Modal>
-    </>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }
