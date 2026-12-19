@@ -13,7 +13,7 @@
 
 #![cfg(test)]
 
-use soroban_sdk::{testutils::Address as _, token, Address, Env, String, Symbol};
+use soroban_sdk::{testutils::Address as _, Address, Env, String, Symbol};
 
 use bluecollar_registry::RegistryContractClient;
 
