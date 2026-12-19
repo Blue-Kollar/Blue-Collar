@@ -1,5 +1,5 @@
 [package]
-name = "bluecollar_insurance_pool"
+name = "bluecollar-insurance-pool"
 version = "0.1.0"
 edition = "2021"
 
