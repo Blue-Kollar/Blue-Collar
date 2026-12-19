@@ -38,6 +38,18 @@ export interface WalletConnectionScreenProps {
   onDisconnected?: () => void
 }
 
+/** How long to wait for the wallet to respond before giving up. */
+export const CONNECT_TIMEOUT_MS = 30_000
+
+/** Reject if `promise` has not settled within `ms`; the timer is always cleared. */
+function withTimeout<T>(promise: Promise<T>, ms: number, message: string): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error(message)), ms)
+  })
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer))
+}
+
 /** Default no-op provider shown when no real wallet SDK is injected */
 const defaultProvider: WalletProvider = {
   requestAccess: async () => {
@@ -60,7 +72,11 @@ export default function WalletConnectionScreen({
     setStatus('connecting')
     setErrorMessage('')
     try {
-      const result = await walletProvider.requestAccess()
+      const result = await withTimeout(
+        walletProvider.requestAccess(),
+        CONNECT_TIMEOUT_MS,
+        'Wallet connection timed out',
+      )
       setPublicKey(result.publicKey)
       setStatus('connected')
       onConnected?.(result.publicKey)
