@@ -18,7 +18,7 @@ vi.mock('jsonwebtoken', () => ({
 
 vi.mock('../models/user.model.js', () => ({
   sanitizeUser: (u: Record<string, unknown>) => {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars -- destructuring removes `password` from the returned object; the binding is intentionally unused
     const { password: _pw, ...safe } = u
     return safe
   },

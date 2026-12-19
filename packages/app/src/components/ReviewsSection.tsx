@@ -96,7 +96,7 @@ export default function ReviewsSection({
     } else if (filteredQuery.isError) {
       setAnnouncement(t("filteredReviewsError"));
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- effect intentionally depends on a subset of values; listing the rest would re-run it unexpectedly
   }, [filteredQuery.isSuccess, filteredQuery.isError, filteredQuery.data, ratingFilter]);
 
   const source = filteredReviews ?? reviews;

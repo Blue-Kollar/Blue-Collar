@@ -231,7 +231,7 @@ export default function ImageLightbox({ src, alt, onClose }: Props) {
         onTouchEnd={onTouchEnd}
         style={{ cursor: scale > 1 ? "grab" : "default" }}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {/* eslint-disable-next-line @next/next/no-img-element -- plain <img> is required for this dynamic, full-size source; next/image sizing does not apply */}
         <img
           src={src}
           alt={alt}

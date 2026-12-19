@@ -20,7 +20,7 @@ function faker() {
   if (!_faker) {
     // Dynamic require so this module can be imported in environments where
     // faker isn't installed (e.g. a package that only uses makeRequest()).
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    // eslint-disable-next-line @typescript-eslint/no-var-requires -- @faker-js/faker is required lazily so importing factories stays cheap
     _faker = require('@faker-js/faker').faker
   }
   return _faker!

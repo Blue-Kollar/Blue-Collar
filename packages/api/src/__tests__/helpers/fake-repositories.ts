@@ -19,7 +19,7 @@ function nextId(prefix: string): string {
 
 // ── FakeUserRepository ──────────────────────────────────────────────────────
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- in-memory test double; loose typing keeps fake signatures flexible for partial test data
 export class FakeUserRepository implements IUserRepository {
   private users = new Map<string, any>();
 
@@ -88,7 +88,7 @@ export class FakeUserRepository implements IUserRepository {
 
 // ── FakeJobRepository ────────────────────────────────────────────────────────
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- in-memory test double; loose typing keeps fake signatures flexible for partial test data
 export class FakeJobRepository implements IJobRepository {
   jobs = new Map<string, any>();
   applications = new Map<string, any>();
@@ -219,7 +219,7 @@ export class FakeJobRepository implements IJobRepository {
 
 // ── FakeBookingRepository ────────────────────────────────────────────────────
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- in-memory test double; loose typing keeps fake signatures flexible for partial test data
 export class FakeBookingRepository implements IBookingRepository {
   bookings = new Map<string, any>();
   workers = new Map<string, { id: string; userId: string }>();

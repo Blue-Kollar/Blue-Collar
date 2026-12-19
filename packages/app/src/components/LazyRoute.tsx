@@ -66,7 +66,7 @@ class LazyRouteErrorBoundary extends React.Component<
 
   componentDidCatch(error: Error): void {
     // Surface the failure for observability without breaking the app.
-    // eslint-disable-next-line no-console
+    // eslint-disable-next-line no-console -- chunk-load failures are surfaced to the console so they show up in the browser during debugging
     console.error('LazyRoute failed to load component:', error);
   }
 
