@@ -128,20 +128,6 @@ const i18nRules = {
   ],
 };
 
-const importRules = {
-  'no-restricted-imports': [
-    'warn',
-    {
-      patterns: [
-        {
-          group: ['../../**'],
-          message: 'Use the "@/..." path alias instead of a deep relative import (issue #1888).',
-        },
-      ],
-    },
-  ],
-};
-
 /**
  * Import ordering and cycle detection rules (#1893).
  *
@@ -163,6 +149,17 @@ const importRules = {
  *   // eslint-disable-next-line import/no-cycle -- <reason>
  */
 const importRules = {
+  'no-restricted-imports': [
+    'warn',
+    {
+      patterns: [
+        {
+          group: ['../../**'],
+          message: 'Use the "@/..." path alias instead of a deep relative import (issue #1888).',
+        },
+      ],
+    },
+  ],
   'import/no-cycle': ['error', { maxDepth: 5, ignoreExternal: true }],
   'import/order': [
     'warn',
