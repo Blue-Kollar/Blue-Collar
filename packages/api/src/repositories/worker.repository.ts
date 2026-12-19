@@ -169,6 +169,7 @@ export class WorkerRepository extends BaseRepository<Worker, Prisma.WorkerCreate
     return map
   }
 
+  // eslint-disable-next-line complexity -- pre-existing offender; split tracked in docs/complexity-offenders.md
   async advancedSearch(filters: AdvancedSearchFilters): Promise<AdvancedSearchResult> {
     const {
       query,

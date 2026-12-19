@@ -156,6 +156,7 @@ const RATE_LIMIT_PATTERNS = [
   "too many requests",
 ];
 
+// eslint-disable-next-line complexity -- pre-existing offender; split tracked in docs/complexity-offenders.md
 export function parseApiError(error: unknown, fallback?: string): ParsedApiError {
   // Typed errors carry structured metadata; prefer it over message sniffing.
   if (error instanceof ApiError) {

@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- pre-existing offender; split tracked in docs/complexity-offenders.md */
 /**
  * Integration tests for jobs endpoints (#1002)
  *

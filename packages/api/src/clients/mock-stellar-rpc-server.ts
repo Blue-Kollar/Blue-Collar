@@ -151,6 +151,7 @@ export class MockStellarRpcServer {
   private friendbotOpts: FriendbotResponse
   private txHistoryOpts: Array<{ hash: string; created_at: string }>
 
+  // eslint-disable-next-line complexity -- pre-existing offender; split tracked in docs/complexity-offenders.md
   constructor(opts: MockStellarRpcServerOptions = {}) {
     this.opts = opts
     this.accountOpts = {
@@ -236,6 +237,7 @@ export class MockStellarRpcServer {
    * time (useful inside `beforeEach` when the constructor options serve as
    * per-suite defaults).
    */
+  // eslint-disable-next-line complexity -- pre-existing offender; split tracked in docs/complexity-offenders.md
   reset(): void {
     this.accountOpts = {
       balance: this.opts.account?.balance ?? MOCK_HORIZON_BALANCE,
@@ -275,6 +277,7 @@ export class MockStellarRpcServer {
     return Promise.resolve(this._route(urlStr, method))
   }
 
+  // eslint-disable-next-line complexity -- pre-existing offender; split tracked in docs/complexity-offenders.md
   private _route(url: string, method: string): Response {
     // ── Friendbot ────────────────────────────────────────────────────────────
     if (url.includes('friendbot')) {

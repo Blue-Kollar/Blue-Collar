@@ -18,6 +18,7 @@ const {
   filenameRules,
   deprecationRules,
   importRules,
+  complexityRules,
 } = require('../../eslint-base-rules.js');
 
 /** @type {import('eslint').Linter.Config} */
@@ -42,6 +43,9 @@ module.exports = {
 
     // ── Deprecation detection (#1688) ──────────────────────────────────────
     ...deprecationRules,
+
+    // ── File and function size limits (#2098) ──────────────────────────────
+    ...complexityRules,
 
     // ── Type safety (#1795) ────────────────────────────────────────────────
     // Disallow explicit `any` in app components; use the types package

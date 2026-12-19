@@ -18,6 +18,7 @@ import { useToast } from "@/hooks/useToast";
 import { getWorker, updateWorker, getCategories } from "@/lib/api";
 import type { Worker, Category } from "@/types";
 
+// eslint-disable-next-line complexity -- pre-existing offender; split tracked in docs/complexity-offenders.md
 export default function EditWorkerPage({ params }: { params: { id: string } }) {
   const router = useRouter();
   const { toast } = useToast();

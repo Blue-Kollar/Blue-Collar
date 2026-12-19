@@ -201,6 +201,20 @@ const importRules = {
 }
 
 /**
+ * File and function size limits (#2098).
+ *
+ * Blank lines and comments do not count toward `max-lines`. Offenders that
+ * are kept as they are must carry an inline justification on the same line or
+ * block, for example:
+ *   /* eslint-disable max-lines -- <reason> *\/          (top of file)
+ *   // eslint-disable-next-line complexity -- <reason>   (above the function)
+ */
+const complexityRules = {
+  'max-lines': ['error', { max: 500, skipBlankLines: true, skipComments: true }],
+  complexity: ['error', 15],
+};
+
+/**
  * Consistent type definitions (#1895).
  *
  * Enforces `interface` for object shapes and disallows `type Foo = { ... }`
@@ -224,4 +238,5 @@ module.exports = {
   restrictedImportRules,
   importRules,
   typeDefinitionRules,
+  complexityRules,
 }

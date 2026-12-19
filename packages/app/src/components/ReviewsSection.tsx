@@ -21,6 +21,7 @@ interface ReviewsSectionProps {
   distribution: RatingDistributionEntry[];
 }
 
+// eslint-disable-next-line complexity -- pre-existing offender; split tracked in docs/complexity-offenders.md
 export default function ReviewsSection({
   workerId,
   initialReviews,

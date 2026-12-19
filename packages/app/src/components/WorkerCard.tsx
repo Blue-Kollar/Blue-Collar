@@ -14,6 +14,7 @@ interface WorkerCardProps {
   variant?: "standard" | "compact" | "featured";
 }
 
+// eslint-disable-next-line complexity -- pre-existing offender; split tracked in docs/complexity-offenders.md
 export default function WorkerCard({ worker, variant = "standard" }: WorkerCardProps) {
   const t = useTranslations("workerCard");
   const { toggle, isSelected, isFull } = useCompare();

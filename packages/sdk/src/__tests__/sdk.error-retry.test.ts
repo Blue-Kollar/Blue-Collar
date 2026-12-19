@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- pre-existing offender; split tracked in docs/complexity-offenders.md */
 /**
  * packages/sdk — Integration tests for error/retry behavior (issue #1465)
  *
