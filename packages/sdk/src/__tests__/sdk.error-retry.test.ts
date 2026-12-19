@@ -35,19 +35,6 @@ const TESTNET_URL = 'https://horizon-testnet.stellar.org';
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
-/** Build a fetch stub that rejects with a network-level AbortError (timeout). */
-function makeTimeoutFetch(delayMs = 5000) {
-  return vi.fn().mockImplementation(
-    () =>
-      new Promise<never>((_, reject) =>
-        setTimeout(() => {
-          const err = new DOMException('The operation was aborted.', 'AbortError');
-          reject(err);
-        }, delayMs),
-      ),
-  );
-}
-
 /** Build a fetch stub that returns a response with a malformed JSON body. */
 function makeMalformedJsonFetch(status = 200) {
   return vi.fn().mockResolvedValue({
@@ -141,7 +128,11 @@ describe('HorizonClient.getAccountInfo — error paths', () => {
   });
 
   it('propagates AbortError (request timeout)', async () => {
-    vi.stubGlobal('fetch', makeTimeoutFetch(0));
+    // Reject directly instead of arming a real timer, keeping the test deterministic.
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockRejectedValue(new DOMException('The operation was aborted.', 'AbortError')),
+    );
     const err = await client.getAccountInfo(MOCK_STELLAR_ADDRESS).catch((e) => e);
     expect(err).toBeDefined();
     expect(err.name).toBe('AbortError');

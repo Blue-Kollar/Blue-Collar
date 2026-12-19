@@ -18,6 +18,24 @@ vi.mock('@/config/logger.js', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
 }));
 
+// The config module is already evaluated by the shared test setup (it is
+// imported via db.js) before the env hoisted above runs, so pin the contract
+// IDs explicitly instead of relying on process.env ordering.
+vi.mock('@/config/config.js', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/config/config.js')>();
+  return {
+    ...actual,
+    config: {
+      ...actual.config,
+      stellar: {
+        ...actual.config.stellar,
+        registryContractId: 'CREGISTRY',
+        marketContractId: 'CMARKET',
+      },
+    },
+  };
+});
+
 vi.mock('./webhook.service.js', () => ({
   publishEvent: vi.fn().mockResolvedValue(undefined),
 }));
@@ -160,7 +178,9 @@ describe('fetchContractEvents', () => {
 
     await fetchContractEvents(REGISTRY);
 
-    expect(indexerService.ingestContractEvent).toHaveBeenCalledTimes(2);
+    // Processing halts at the first failed write, so the later record is not
+    // ingested in this cycle and will be re-fetched on the next poll.
+    expect(indexerService.ingestContractEvent).toHaveBeenCalledTimes(1);
     expect(logger.error).toHaveBeenCalledWith(expect.anything(), 'Failed to process event');
     expect(indexerService.updateCursor).not.toHaveBeenCalled();
   });

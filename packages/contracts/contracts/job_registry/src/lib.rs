@@ -26,6 +26,9 @@ use storage::{
     save_role_members, set_paused, Job,
 };
 
+/// Public job types, re-exported so integration tests can assert job status.
+pub use storage::JobStatus;
+
 pub const VERSION: u32 = 1;
 
 #[contract]

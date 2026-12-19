@@ -253,12 +253,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "bluecollar-fee-distribution"
+version = "0.1.0"
+dependencies = [
+ "bluecollar-shared",
+ "bluecollar-types",
+ "proptest",
+ "soroban-sdk",
+]
+
+[[package]]
 name = "bluecollar-fuzz"
 version = "0.1.0"
 dependencies = [
  "arbitrary",
  "bluecollar-dispute",
  "bluecollar-escrow",
+ "bluecollar-fee-distribution",
+ "bluecollar-insurance-pool",
  "bluecollar-market",
  "bluecollar-payment",
  "bluecollar-registry",
@@ -268,17 +280,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "bluecollar-insurance-pool"
+version = "0.1.0"
+dependencies = [
+ "bluecollar-shared",
+ "bluecollar-types",
+ "soroban-sdk",
+]
+
+[[package]]
 name = "bluecollar-integration"
 version = "0.1.0"
 dependencies = [
  "bluecollar-dispute",
  "bluecollar-escrow",
+ "bluecollar-insurance-pool",
  "bluecollar-job-registry",
  "bluecollar-market",
  "bluecollar-registry",
  "bluecollar-reputation",
  "bluecollar-types",
- "bluecollar_insurance_pool",
  "soroban-sdk",
 ]
 
@@ -337,25 +358,7 @@ dependencies = [
 name = "bluecollar-types"
 version = "0.1.0"
 dependencies = [
- "soroban-sdk",
-]
-
-[[package]]
-name = "bluecollar_fee_distribution"
-version = "0.1.0"
-dependencies = [
- "bluecollar-shared",
- "bluecollar-types",
  "proptest",
- "soroban-sdk",
-]
-
-[[package]]
-name = "bluecollar_insurance_pool"
-version = "0.1.0"
-dependencies = [
- "bluecollar-shared",
- "bluecollar-types",
  "soroban-sdk",
 ]
 

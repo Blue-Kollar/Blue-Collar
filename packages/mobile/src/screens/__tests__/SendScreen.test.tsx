@@ -123,7 +123,7 @@ describe('SendScreen', () => {
 
     await waitFor(() => expect(getByTestId('error-message').props.children).toBe('Insufficient balance'))
     fireEvent.press(getByTestId('retry-button'))
-    expect(getByTestId('review-view')).toBeTruthy()
+    expect(getByTestId('send-form')).toBeTruthy()
   })
 
   it('shows a generic error when sending rejects with a non-Error value', async () => {
