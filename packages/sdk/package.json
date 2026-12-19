@@ -10,7 +10,8 @@
   "scripts": {
     "lint": "eslint \"src/**/*.ts\"",
     "test": "vitest run",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "generate:bindings": "bash scripts/generate-bindings.sh"
   },
   "dependencies": {
     "@bluecollar/types": "workspace:*",
