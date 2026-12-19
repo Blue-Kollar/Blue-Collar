@@ -128,7 +128,7 @@ const i18nRules = {
   ],
 };
 
-const importRules = {
+const restrictedImportRules = {
   'no-restricted-imports': [
     'warn',
     {
@@ -218,5 +218,6 @@ module.exports = {
   deprecationRules,
   i18nRules,
   importRules,
+  restrictedImportRules,
   typeDefinitionRules,
 }
