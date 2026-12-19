@@ -32,6 +32,7 @@ import type { Response } from 'express'
  * @param curatorId The curator's user ID
  * @returns Promise resolving to the number of rows written
  */
+// eslint-disable-next-line complexity -- pre-existing offender; split tracked in docs/complexity-offenders.md
 export async function exportWorkerAnalyticsCsv(response: Response, curatorId: string): Promise<number> {
   const writer = new CsvWriter(response, 'worker-analytics.csv')
   writer.initialize()
@@ -111,6 +112,7 @@ export async function exportWorkerAnalyticsCsv(response: Response, curatorId: st
  * @param response Express response object for streaming
  * @returns Promise resolving to the number of rows written
  */
+// eslint-disable-next-line complexity -- pre-existing offender; split tracked in docs/complexity-offenders.md
 export async function exportPlatformAnalyticsCsv(response: Response): Promise<number> {
   const writer = new CsvWriter(response, 'platform-analytics.csv')
   writer.initialize()

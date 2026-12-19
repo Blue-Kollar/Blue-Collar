@@ -50,6 +50,7 @@ export interface SearchResult {
 /**
  * Full-text search with ranked results, geo filtering, and analytics logging.
  */
+// eslint-disable-next-line complexity -- pre-existing offender; split tracked in docs/complexity-offenders.md
 export async function searchWorkers(filters: SearchFilters, ipAddress?: string): Promise<SearchResult> {
   const {
     query,

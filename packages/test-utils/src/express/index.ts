@@ -106,7 +106,7 @@ export function makeJwt(
   secret = process.env.JWT_SECRET ?? 'test-secret',
   options: { expiresIn?: string } = { expiresIn: '1h' },
 ): string {
-  // eslint-disable-next-line @typescript-eslint/no-var-requires
+  // eslint-disable-next-line @typescript-eslint/no-var-requires -- jsonwebtoken is required lazily so this helper loads without it
   const jwt = require('jsonwebtoken')
   return jwt.sign(payload, secret, options)
 }

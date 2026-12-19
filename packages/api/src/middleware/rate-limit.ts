@@ -79,6 +79,7 @@ async function getViolationCount(identifier: string, windowSec: number): Promise
 export function createRateLimiter(config: RateLimitConfig) {
   const { windowSec, anonLimit, authLimit, adminLimit, burstAllowance } = config
 
+  // eslint-disable-next-line complexity -- pre-existing offender; split tracked in docs/complexity-offenders.md
   return async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     const ip = (req.ip ?? req.socket.remoteAddress ?? 'unknown').replace('::ffff:', '')
 

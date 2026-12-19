@@ -155,19 +155,19 @@ export interface IMailer {
  */
 export interface IDbClient {
   refreshToken: {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped Prisma-style delegate surface; callers narrow the returned value
     create(args: any): Promise<any>
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped Prisma-style delegate surface; callers narrow the returned value
     findUnique(args: any): Promise<any>
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped Prisma-style delegate surface; callers narrow the returned value
     update(args: any): Promise<any>
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped Prisma-style delegate surface; callers narrow the returned value
     updateMany(args: any): Promise<any>
   }
   device: {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped Prisma-style delegate surface; callers narrow the returned value
     create(args: any): Promise<any>
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped Prisma-style delegate surface; callers narrow the returned value
     updateMany(args: any): Promise<any>
   }
 }

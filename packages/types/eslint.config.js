@@ -13,6 +13,7 @@ const {
   baseRules,
   productionOnlyRules,
   filenameRules,
+  complexityRules,
 } = require('../../eslint-base-rules.js');
 
 export default [
@@ -46,6 +47,7 @@ export default [
       ...baseRules,
       ...productionOnlyRules,
       ...filenameRules,
+      ...complexityRules,
       'no-redeclare': 'off',
     },
   },

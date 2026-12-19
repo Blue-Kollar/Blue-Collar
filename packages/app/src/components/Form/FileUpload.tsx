@@ -19,6 +19,7 @@ export interface FileUploadProps {
   className?: string;
 }
 
+// eslint-disable-next-line complexity -- pre-existing offender; split tracked in docs/complexity-offenders.md
 function FileUpload({
   label,
   accept,

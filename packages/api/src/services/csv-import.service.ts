@@ -52,6 +52,7 @@ function parseCsv(text: string): { headers: string[]; rows: string[][] } {
  * Validate and import workers from CSV content.
  * Uses a transaction for batch insert; invalid rows are skipped and reported.
  */
+// eslint-disable-next-line complexity -- pre-existing offender; split tracked in docs/complexity-offenders.md
 export async function importWorkersFromCsv(csvText: string, curatorId: string): Promise<ImportResult> {
   const { headers, rows } = parseCsv(csvText)
 

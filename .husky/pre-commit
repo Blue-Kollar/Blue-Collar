@@ -1,6 +1,7 @@
-pnpm format:check
+# Staged-file checks only (issue #2099). lint-staged runs ESLint --fix and
+# Prettier on the files in this commit; see "lint-staged" in package.json.
+# Repo-wide checks (type-check, format:check, tests) run in CI, not here.
 pnpm lint-staged
-pnpm type-check
 
 # Enforce rustfmt across contract crates when Rust files are staged (issue #1679)
 if git diff --cached --name-only --diff-filter=ACMR | grep -qE '^packages/contracts/.*\.rs$'; then

@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- pre-existing offender; split tracked in docs/complexity-offenders.md */
 /**
  * Error-path tests for the main API controllers (issue #1872).
  *

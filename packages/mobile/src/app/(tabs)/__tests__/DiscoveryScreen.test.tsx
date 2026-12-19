@@ -50,7 +50,7 @@ function mockHook(overrides: Partial<ReturnType<typeof useStaleWhileRevalidate>>
 // Import after mocks are set up
 let DiscoveryScreen: React.ComponentType;
 beforeAll(() => {
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  // eslint-disable-next-line @typescript-eslint/no-require-imports -- require() defers loading until after jest mocks are registered
   DiscoveryScreen = require('../index').default;
 });
 

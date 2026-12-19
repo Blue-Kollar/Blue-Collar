@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- pre-existing offender; split tracked in docs/complexity-offenders.md */
 /**
  * Unit tests for the notifications flow (closes #1050).
  *

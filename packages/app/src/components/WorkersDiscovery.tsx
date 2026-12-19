@@ -44,6 +44,7 @@ function paramsFromState(
   return p;
 }
 
+// eslint-disable-next-line complexity -- pre-existing offender; split tracked in docs/complexity-offenders.md
 export default function WorkersDiscovery() {
   const router = useRouter();
   const searchParams = useSearchParams();

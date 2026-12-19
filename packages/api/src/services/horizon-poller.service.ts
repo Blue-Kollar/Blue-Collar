@@ -37,6 +37,7 @@ function resolveEventName(contractId: string, topic: string | string[]): string 
 }
 
 /** @internal — exported for use by the jobs/horizon-poller.job.ts module */
+// eslint-disable-next-line complexity -- pre-existing offender; split tracked in docs/complexity-offenders.md
 export async function fetchContractEvents(contractId: string): Promise<void> {
   if (!contractId) return
 

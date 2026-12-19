@@ -22,6 +22,7 @@ function safeLang(lang?: string): string {
  * with ts_rank ordering and ts_headline highlighting.
  * Supports multi-language via `lang` (PostgreSQL regconfig, default: 'simple').
  */
+// eslint-disable-next-line complexity -- pre-existing offender; split tracked in docs/complexity-offenders.md
 export async function listWorkers(opts: {
   category?: string
   categories?: string[]  // multi-category filter
@@ -122,6 +123,7 @@ function haversine(lat1: number, lon1: number, lat2: number, lon2: number): numb
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
 }
 
+// eslint-disable-next-line complexity -- pre-existing offender; split tracked in docs/complexity-offenders.md
 export async function listWorkersCursor(opts: {
   category?: string
   categories?: string[]

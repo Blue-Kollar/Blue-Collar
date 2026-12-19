@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- pre-existing offender; split tracked in docs/complexity-offenders.md */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { AppError } from '../utils/app-error.js'
 import * as workerService from './worker.service.js'

@@ -25,6 +25,7 @@ interface Props {
   trigger?: ReactNode;
 }
 
+// eslint-disable-next-line complexity -- pre-existing offender; split tracked in docs/complexity-offenders.md
 export default function TipModal({ workerName: workerNameProp, walletAddress: walletAddressProp, trigger }: Props) {
   const t = useTranslations("tip");
   const paymentFlow = usePaymentFlow();

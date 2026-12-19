@@ -23,6 +23,7 @@ export async function trackInteraction(userId: string, workerId: string, type: s
  * 4. Boost workers in the same location as the user
  * 5. Exclude workers the user already interacted with
  */
+// eslint-disable-next-line complexity -- pre-existing offender; split tracked in docs/complexity-offenders.md
 export async function getRecommendations(userId: string, limit = 10) {
   const cacheKey = CacheKeys.recommendations(userId)
 
