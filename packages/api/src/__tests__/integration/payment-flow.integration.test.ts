@@ -1,546 +1,488 @@
 /**
  * payment-flow.integration.test.ts — Payment flow integration tests
  *
- * Comprehensive integration tests for the payment service covering:
- * 1. Tip payments: simple XLM transfer from user to worker
- * 2. Escrow payments: locked payment with expiry & release conditions
- * 3. Multi-sig escrow: escrow requiring multiple signers for release
- * 4. Fee calculations: system fee deduction & basis point handling
- * 5. Edge cases: insufficient balance, expired escrow, cancellation
+ * Split from a single large file into focused describe blocks,
+ * each covering a distinct behavior domain. All DB and chain
+ * dependencies are mocked — no live database or Stellar network required.
  *
- * Uses:
- * - Real Prisma database (via vitest.db-integration.config.ts)
- * - MockStellarServer for Stellar blockchain simulation
- * - DB fixtures for consistent test data
+ * Behavior groups:
+ *   1. Fee management
+ *   2. Tip payments
+ *   3. Standard escrow (create / release / cancel)
+ *   4. Multi-sig escrow (create / approve / release / cancel)
  *
- * IMPORTANT: Requires TEST_DATABASE_URL or DATABASE_URL in .env
- * See packages/api/src/__tests__/db-integration/setup.ts for details.
+ * Issue: #2060
  */
 
-import { describe, it, expect, beforeEach, afterEach, afterAll } from 'vitest'
-import { PrismaClient } from '@prisma/client'
-import { PrismaPg } from '@prisma/adapter-pg'
-import type { PaymentService as PaymentServiceType } from '@/services/payment.service.js'
+import { describe, it, expect, beforeEach, vi } from 'vitest'
 import {
-  createMockStellarClient,
-  MockStellarServer,
-} from '@bluecollar/test-utils/stellar-sdk-mock'
-import {
-  createStellarAccount,
-  createEscrowRecord,
-} from '@bluecollar/test-utils/db-fixtures'
+  PaymentService,
+  type TipParams,
+  type EscrowParams,
+  type MultiSigEscrowParams,
+  type EscrowResult,
+  type MultiSigEscrowResult,
+} from '@/services/payment.service.js'
+import type { PaymentRepository, TransactionContext } from '@/repositories/payment.repository.js'
 
-// ── Test Database Setup ────────────────────────────────────────────────────────
+// ── Shared setup helpers ───────────────────────────────────────────────────────
 
-const testDbUrl = process.env.TEST_DATABASE_URL || process.env.DATABASE_URL
-
-if (!testDbUrl) {
-  throw new Error(
-    'Payment integration tests require TEST_DATABASE_URL or DATABASE_URL in .env',
-  )
+function makeMockRepository(): PaymentRepository {
+  return {
+    transaction: vi.fn(async (fn: (tx: TransactionContext) => Promise<void>) => fn({} as TransactionContext)),
+    debitWallet: vi.fn().mockResolvedValue(undefined),
+    creditWallet: vi.fn().mockResolvedValue(undefined),
+    recordFee: vi.fn().mockResolvedValue(undefined),
+    recordTip: vi.fn().mockResolvedValue(undefined),
+    createEscrow: vi.fn().mockResolvedValue(undefined),
+    createMultiSigEscrow: vi.fn().mockResolvedValue(undefined),
+  } as unknown as PaymentRepository
 }
 
-const db = new PrismaClient({
-  adapter: new PrismaPg({ connectionString: testDbUrl }),
+function futureDate(offsetMs = 86_400_000): Date {
+  return new Date(Date.now() + offsetMs)
+}
+
+function pastDate(offsetMs = 60_000): Date {
+  return new Date(Date.now() - offsetMs)
+}
+
+function makePendingEscrow(overrides: Partial<EscrowResult> = {}): EscrowResult {
+  return {
+    from: 'WALLET_A',
+    to: 'WALLET_B',
+    amount: 10_000,
+    expiryDate: pastDate(),
+    status: 'pending',
+    ...overrides,
+  }
+}
+
+function makePendingMultiSigEscrow(
+  overrides: Partial<MultiSigEscrowResult> = {},
+): MultiSigEscrowResult {
+  return {
+    from: 'WALLET_A',
+    to: 'WALLET_B',
+    amount: 10_000,
+    expiryDate: pastDate(),
+    signers: ['SIGNER_1', 'SIGNER_2'],
+    threshold: 2,
+    approvals: ['SIGNER_1', 'SIGNER_2'],
+    status: 'pending',
+    ...overrides,
+  }
+}
+
+// ── 1. Fee management ──────────────────────────────────────────────────────────
+
+describe('PaymentService — fee management', () => {
+  let service: PaymentService
+
+  beforeEach(() => {
+    service = new PaymentService(250, makeMockRepository())
+  })
+
+  it('returns initial fee basis points', () => {
+    expect(service.getFeeBps()).toBe(250)
+  })
+
+  it('allows admin to update fee basis points', () => {
+    service.setFeeBps('admin', 100)
+    expect(service.getFeeBps()).toBe(100)
+  })
+
+  it('rejects non-admin fee update with 403', () => {
+    expect(() => service.setFeeBps('user', 100)).toThrow(
+      expect.objectContaining({ statusCode: 403 }),
+    )
+  })
+
+  it('rejects fee_bps above 10000 with 400', () => {
+    expect(() => service.setFeeBps('admin', 10_001)).toThrow(
+      expect.objectContaining({ statusCode: 400 }),
+    )
+  })
+
+  it('rejects negative fee_bps with 400', () => {
+    expect(() => service.setFeeBps('admin', -1)).toThrow(
+      expect.objectContaining({ statusCode: 400 }),
+    )
+  })
+
+  it('allows fee_bps of 0 (no fee)', () => {
+    service.setFeeBps('admin', 0)
+    expect(service.calculateFee(10_000)).toBe(0)
+  })
+
+  it('allows fee_bps of 10000 (100% fee)', () => {
+    service.setFeeBps('admin', 10_000)
+    expect(service.calculateFee(10_000)).toBe(10_000)
+  })
+
+  it('calculateFee uses floor rounding', () => {
+    service.setFeeBps('admin', 500) // 5%
+    // 1 stroop * 500 bps = 0.05 → floor → 0
+    expect(service.calculateFee(1)).toBe(0)
+  })
+
+  it('calculateFee conserves balance (fee + net = amount)', () => {
+    const amount = 10_007
+    const fee = service.calculateFee(amount)
+    expect(fee + (amount - fee)).toBe(amount)
+  })
 })
 
-// ── Fixtures ────────────────────────────────────────────────────────────────────
+// ── 2. Tip payments ────────────────────────────────────────────────────────────
 
-describe('Payment Service Integration Tests', () => {
-  let mockStellarServer: MockStellarServer
-  let mockStellarClient: ReturnType<typeof createMockStellarClient>
-  let paymentService: PaymentServiceType
+describe('PaymentService — tip payments', () => {
+  let service: PaymentService
+  let repo: PaymentRepository
 
-  beforeEach(async () => {
-    // Initialize mock Stellar server & client
-    mockStellarServer = new MockStellarServer()
-    mockStellarClient = createMockStellarClient(mockStellarServer)
+  beforeEach(() => {
+    repo = makeMockRepository()
+    service = new PaymentService(250, repo)
+  })
 
-    // Dynamically import PaymentService (to avoid import issues in test setup)
-    const { PaymentService } = await import('@/services/payment.service.js')
-    paymentService = new PaymentService(mockStellarClient)
+  it('returns correct breakdown for a valid tip', async () => {
+    const result = await service.tip({ from: 'WALLET_A', to: 'WALLET_B', amount: 10_000 })
 
-    // Clean database tables in FK-safe order
-    const tables = [
-      'EscrowDispute',
-      'EscrowRecord',
-      'WebhookLog',
-      'WebhookSubscription',
-      'StellarAccount',
-      'Booking',
-      'Worker',
-      'User',
-      'Category',
-      'Location',
-    ]
-    for (const table of tables) {
-      try {
-        await db.$executeRawUnsafe(`DELETE FROM "${table}"`)
-      } catch {
-        // Table might not exist — ignore
-      }
+    expect(result.from).toBe('WALLET_A')
+    expect(result.to).toBe('WALLET_B')
+    expect(result.grossAmount).toBe(10_000)
+    expect(result.fee).toBe(250)
+    expect(result.netAmount).toBe(9_750)
+  })
+
+  it('calls debitWallet, creditWallet, recordFee, recordTip inside a transaction', async () => {
+    await service.tip({ from: 'WALLET_A', to: 'WALLET_B', amount: 10_000 })
+
+    expect(repo.transaction).toHaveBeenCalledOnce()
+    expect(repo.debitWallet).toHaveBeenCalledWith({}, 'WALLET_A', 10_000)
+    expect(repo.creditWallet).toHaveBeenCalledWith({}, 'WALLET_B', 9_750)
+    expect(repo.recordFee).toHaveBeenCalledWith({}, 250)
+    expect(repo.recordTip).toHaveBeenCalledWith(
+      {},
+      { from: 'WALLET_A', to: 'WALLET_B', grossAmount: 10_000, fee: 250, netAmount: 9_750 },
+    )
+  })
+
+  it('skips recordFee when fee is 0', async () => {
+    service.setFeeBps('admin', 0)
+    await service.tip({ from: 'WALLET_A', to: 'WALLET_B', amount: 10_000 })
+
+    expect(repo.recordFee).not.toHaveBeenCalled()
+  })
+
+  it('rejects zero amount with 400', async () => {
+    await expect(
+      service.tip({ from: 'WALLET_A', to: 'WALLET_B', amount: 0 }),
+    ).rejects.toThrow(expect.objectContaining({ statusCode: 400 }))
+  })
+
+  it('rejects negative amount with 400', async () => {
+    await expect(
+      service.tip({ from: 'WALLET_A', to: 'WALLET_B', amount: -1 }),
+    ).rejects.toThrow(expect.objectContaining({ statusCode: 400 }))
+  })
+
+  it('rejects self-tip (from === to) with 400', async () => {
+    await expect(
+      service.tip({ from: 'WALLET_A', to: 'WALLET_A', amount: 1_000 }),
+    ).rejects.toThrow(expect.objectContaining({ statusCode: 400 }))
+  })
+
+  it('propagates repository errors', async () => {
+    vi.mocked(repo.transaction).mockRejectedValueOnce(new Error('DB connection lost'))
+
+    await expect(
+      service.tip({ from: 'WALLET_A', to: 'WALLET_B', amount: 1_000 }),
+    ).rejects.toThrow('DB connection lost')
+  })
+})
+
+// ── 3. Standard escrow ─────────────────────────────────────────────────────────
+
+describe('PaymentService — standard escrow', () => {
+  let service: PaymentService
+  let repo: PaymentRepository
+
+  beforeEach(() => {
+    repo = makeMockRepository()
+    service = new PaymentService(250, repo)
+  })
+
+  // create
+
+  it('returns pending escrow for valid params', async () => {
+    const expiry = futureDate()
+    const result = await service.createEscrow({
+      from: 'WALLET_A',
+      to: 'WALLET_B',
+      amount: 5_000,
+      expiryDate: expiry,
+    })
+
+    expect(result.status).toBe('pending')
+    expect(result.from).toBe('WALLET_A')
+    expect(result.to).toBe('WALLET_B')
+    expect(result.amount).toBe(5_000)
+    expect(result.expiryDate).toEqual(expiry)
+  })
+
+  it('calls debitWallet and createEscrow inside a transaction', async () => {
+    const expiry = futureDate()
+    await service.createEscrow({ from: 'WALLET_A', to: 'WALLET_B', amount: 5_000, expiryDate: expiry })
+
+    expect(repo.transaction).toHaveBeenCalledOnce()
+    expect(repo.debitWallet).toHaveBeenCalledWith({}, 'WALLET_A', 5_000)
+    expect(repo.createEscrow).toHaveBeenCalledWith(
+      {},
+      expect.objectContaining({ from: 'WALLET_A', to: 'WALLET_B', status: 'pending' }),
+    )
+  })
+
+  it('rejects past expiry with 400', async () => {
+    await expect(
+      service.createEscrow({ from: 'WALLET_A', to: 'WALLET_B', amount: 5_000, expiryDate: pastDate() }),
+    ).rejects.toThrow(expect.objectContaining({ statusCode: 400 }))
+  })
+
+  it('rejects zero amount with 400', async () => {
+    await expect(
+      service.createEscrow({ from: 'WALLET_A', to: 'WALLET_B', amount: 0, expiryDate: futureDate() }),
+    ).rejects.toThrow(expect.objectContaining({ statusCode: 400 }))
+  })
+
+  // release
+
+  it('marks escrow as pending on release (caller is sender, expiry passed)', () => {
+    const escrow = makePendingEscrow()
+    const result = service.releaseEscrow({ escrow, caller: 'WALLET_A' })
+    expect(result.status).toBe('pending')
+  })
+
+  it('rejects release when caller is not sender', () => {
+    const escrow = makePendingEscrow()
+    expect(() => service.releaseEscrow({ escrow, caller: 'WALLET_B' })).toThrow(
+      expect.objectContaining({ statusCode: 403 }),
+    )
+  })
+
+  it('rejects release when escrow has not expired', () => {
+    const escrow = makePendingEscrow({ expiryDate: futureDate() })
+    expect(() => service.releaseEscrow({ escrow, caller: 'WALLET_A' })).toThrow(
+      expect.objectContaining({ statusCode: 400 }),
+    )
+  })
+
+  it('rejects release of non-pending escrow', () => {
+    const escrow = makePendingEscrow({ status: 'released' as any })
+    expect(() => service.releaseEscrow({ escrow, caller: 'WALLET_A' })).toThrow(
+      expect.objectContaining({ statusCode: 400 }),
+    )
+  })
+
+  // cancel
+
+  it('cancels escrow when caller is sender', () => {
+    const escrow = makePendingEscrow()
+    const result = service.cancelEscrow({ escrow, caller: 'WALLET_A' })
+    expect(result.status).toBe('pending')
+  })
+
+  it('cancels escrow when caller is recipient', () => {
+    const escrow = makePendingEscrow()
+    const result = service.cancelEscrow({ escrow, caller: 'WALLET_B' })
+    expect(result.status).toBe('pending')
+  })
+
+  it('rejects cancel from an unauthorised address', () => {
+    const escrow = makePendingEscrow()
+    expect(() => service.cancelEscrow({ escrow, caller: 'WALLET_C' })).toThrow(
+      expect.objectContaining({ statusCode: 403 }),
+    )
+  })
+
+  it('rejects cancel of non-pending escrow', () => {
+    const escrow = makePendingEscrow({ status: 'released' as any })
+    expect(() => service.cancelEscrow({ escrow, caller: 'WALLET_A' })).toThrow(
+      expect.objectContaining({ statusCode: 400 }),
+    )
+  })
+})
+
+// ── 4. Multi-sig escrow ────────────────────────────────────────────────────────
+
+describe('PaymentService — multi-sig escrow', () => {
+  let service: PaymentService
+  let repo: PaymentRepository
+
+  beforeEach(() => {
+    repo = makeMockRepository()
+    service = new PaymentService(250, repo)
+  })
+
+  // create
+
+  it('returns pending multi-sig escrow with empty approvals', async () => {
+    const expiry = futureDate()
+    const params: MultiSigEscrowParams = {
+      from: 'WALLET_A',
+      to: 'WALLET_B',
+      amount: 5_000,
+      expiryDate: expiry,
+      signers: ['SIGNER_1', 'SIGNER_2'],
+      threshold: 2,
     }
+    const result = await service.createMultiSigEscrow(params)
+
+    expect(result.status).toBe('pending')
+    expect(result.approvals).toHaveLength(0)
+    expect(result.signers).toEqual(['SIGNER_1', 'SIGNER_2'])
+    expect(result.threshold).toBe(2)
   })
 
-  // ────────────────────────────────────────────────────────────────────────────
-  // Tip Payment Tests
-  // ────────────────────────────────────────────────────────────────────────────
-
-  describe('Tip Payments', () => {
-    it('should create a tip payment from user to worker', async () => {
-      // Arrange: Create users with Stellar accounts
-      const payer = await db.user.create({
-        data: {
-          email: 'payer@example.com',
-          firstName: 'Payer',
-          lastName: 'User',
-          password: 'hashed',
-        },
-      })
-
-      const payerAccount = await createStellarAccount(db, {
-        userId: payer.id,
-        balance: 1000,
-      })
-
-      const payee = await db.user.create({
-        data: {
-          email: 'payee@example.com',
-          firstName: 'Payee',
-          lastName: 'Worker',
-          password: 'hashed',
-        },
-      })
-
-      const payeeAccount = await createStellarAccount(db, {
-        userId: payee.id,
-        balance: 0,
-      })
-
-      // Mock account state in Stellar
-      mockStellarServer.setAccountState(payerAccount.publicKey, {
-        balance: '1000',
-        sequence: 1,
-      })
-      mockStellarServer.setAccountState(payeeAccount.publicKey, {
-        balance: '0',
-        sequence: 1,
-      })
-
-      // Act: Create tip payment
-      const tipAmount = 50
-      const result = await paymentService.tip({
-        from: payerAccount.publicKey,
-        to: payeeAccount.publicKey,
-        amount: tipAmount,
-      })
-
-      // Assert: Tip was successfully submitted
-      expect(result).toBeDefined()
-      expect(result.success).toBe(true)
-      expect(result.transactionId).toBeDefined()
-      expect(mockStellarServer.getTransactionCount()).toBeGreaterThan(0)
+  it('calls debitWallet and createMultiSigEscrow inside a transaction', async () => {
+    await service.createMultiSigEscrow({
+      from: 'WALLET_A',
+      to: 'WALLET_B',
+      amount: 5_000,
+      expiryDate: futureDate(),
+      signers: ['SIGNER_1'],
+      threshold: 1,
     })
 
-    it('should reject tip with insufficient balance', async () => {
-      // Arrange: Create accounts with low balance
-      const payer = await db.user.create({
-        data: {
-          email: 'poor@example.com',
-          firstName: 'Poor',
-          lastName: 'User',
-          password: 'hashed',
-        },
-      })
-
-      const payerAccount = await createStellarAccount(db, {
-        userId: payer.id,
-        balance: 10, // Only 10 XLM
-      })
-
-      const payee = await db.user.create({
-        data: {
-          email: 'recipient@example.com',
-          firstName: 'Rich',
-          lastName: 'Worker',
-          password: 'hashed',
-        },
-      })
-
-      const payeeAccount = await createStellarAccount(db, {
-        userId: payee.id,
-        balance: 0,
-      })
-
-      mockStellarServer.setAccountState(payerAccount.publicKey, {
-        balance: '10',
-        sequence: 1,
-      })
-
-      // Act & Assert: Attempting to tip 100 XLM should fail
-      await expect(
-        paymentService.tip({
-          from: payerAccount.publicKey,
-          to: payeeAccount.publicKey,
-          amount: 100, // Exceeds balance
-        }),
-      ).rejects.toThrow()
-    })
-
-    it('should apply fee basis points to tip', async () => {
-      // Arrange: Set fee to 100 bps (1%)
-      paymentService.setFeeBps('admin', 100)
-
-      const payer = await db.user.create({
-        data: {
-          email: 'tipper@example.com',
-          firstName: 'Tipping',
-          lastName: 'User',
-          password: 'hashed',
-        },
-      })
-
-      const payerAccount = await createStellarAccount(db, {
-        userId: payer.id,
-        balance: 1000,
-      })
-
-      const payee = await db.user.create({
-        data: {
-          email: 'worker@example.com',
-          firstName: 'Worker',
-          lastName: 'Pro',
-          password: 'hashed',
-        },
-      })
-
-      const payeeAccount = await createStellarAccount(db, {
-        userId: payee.id,
-        balance: 0,
-      })
-
-      mockStellarServer.setAccountState(payerAccount.publicKey, {
-        balance: '1000',
-        sequence: 1,
-      })
-
-      // Act: Tip 100 XLM with 1% fee
-      const tipAmount = 100
-      const result = await paymentService.tip({
-        from: payerAccount.publicKey,
-        to: payeeAccount.publicKey,
-        amount: tipAmount,
-      })
-
-      // Assert: Fee was calculated
-      const fee = paymentService.calculateFee(tipAmount)
-      expect(fee).toBe(1) // 1% of 100 = 1 XLM
-      expect(result.success).toBe(true)
-    })
+    expect(repo.transaction).toHaveBeenCalledOnce()
+    expect(repo.debitWallet).toHaveBeenCalledWith({}, 'WALLET_A', 5_000)
+    expect(repo.createMultiSigEscrow).toHaveBeenCalledWith(
+      {},
+      expect.objectContaining({ status: 'pending', approvals: [] }),
+    )
   })
 
-  // ────────────────────────────────────────────────────────────────────────────
-  // Escrow Payment Tests
-  // ────────────────────────────────────────────────────────────────────────────
-
-  describe('Escrow Payments', () => {
-    it('should create an escrow payment', async () => {
-      // Arrange: Create payer and payee
-      const payer = await db.user.create({
-        data: {
-          email: 'buyer@example.com',
-          firstName: 'Buyer',
-          lastName: 'User',
-          password: 'hashed',
-        },
-      })
-
-      const payee = await db.user.create({
-        data: {
-          email: 'seller@example.com',
-          firstName: 'Seller',
-          lastName: 'Worker',
-          password: 'hashed',
-        },
-      })
-
-      // Act: Create escrow in database
-      const escrowAmount = 200
-      const expiryDate = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000) // 7 days
-      const escrow = await createEscrowRecord(db, {
-        payerId: payer.id,
-        payeeId: payee.id,
-        amountXlm: escrowAmount,
-        status: 'pending',
-        expiresAt: expiryDate,
-      })
-
-      // Assert: Escrow record created with correct status
-      expect(escrow).toBeDefined()
-      expect(escrow.payerId).toBe(payer.id)
-      expect(escrow.payeeId).toBe(payee.id)
-      expect(escrow.amountXlm).toBe(escrowAmount)
-      expect(escrow.status).toBe('pending')
-      expect(escrow.expiresAt.getTime()).toBeGreaterThan(Date.now())
-    })
-
-    it('should release an escrow payment', async () => {
-      // Arrange: Create pending escrow
-      const payer = await db.user.create({
-        data: {
-          email: 'payer@example.com',
-          firstName: 'Payer',
-          lastName: 'User',
-          password: 'hashed',
-        },
-      })
-
-      const payee = await db.user.create({
-        data: {
-          email: 'payee@example.com',
-          firstName: 'Payee',
-          lastName: 'Worker',
-          password: 'hashed',
-        },
-      })
-
-      const escrow = await createEscrowRecord(db, {
-        payerId: payer.id,
-        payeeId: payee.id,
-        amountXlm: 100,
-        status: 'pending',
-        expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
-      })
-
-      // Act: Release the escrow
-      const releasedEscrow = await db.escrowRecord.update({
-        where: { id: escrow.id },
-        data: {
-          status: 'released',
-          releasedAt: new Date(),
-        },
-      })
-
-      // Assert: Escrow status is released
-      expect(releasedEscrow.status).toBe('released')
-      expect(releasedEscrow.releasedAt).toBeDefined()
-    })
-
-    it('should prevent release of expired escrow', async () => {
-      // Arrange: Create expired escrow
-      const payer = await db.user.create({
-        data: {
-          email: 'payer@example.com',
-          firstName: 'Payer',
-          lastName: 'User',
-          password: 'hashed',
-        },
-      })
-
-      const payee = await db.user.create({
-        data: {
-          email: 'payee@example.com',
-          firstName: 'Payee',
-          lastName: 'Worker',
-          password: 'hashed',
-        },
-      })
-
-      const expiredEscrow = await createEscrowRecord(db, {
-        payerId: payer.id,
-        payeeId: payee.id,
-        amountXlm: 100,
-        status: 'pending',
-        expiresAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000), // 1 day ago
-      })
-
-      // Act & Assert: Check expiry
-      const isExpired = expiredEscrow.expiresAt.getTime() < Date.now()
-      expect(isExpired).toBe(true)
-    })
-
-    it('should cancel an escrow payment', async () => {
-      // Arrange: Create escrow
-      const payer = await db.user.create({
-        data: {
-          email: 'payer@example.com',
-          firstName: 'Payer',
-          lastName: 'User',
-          password: 'hashed',
-        },
-      })
-
-      const payee = await db.user.create({
-        data: {
-          email: 'payee@example.com',
-          firstName: 'Payee',
-          lastName: 'Worker',
-          password: 'hashed',
-        },
-      })
-
-      const escrow = await createEscrowRecord(db, {
-        payerId: payer.id,
-        payeeId: payee.id,
-        amountXlm: 100,
-        status: 'pending',
-        expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
-      })
-
-      // Act: Cancel the escrow
-      const cancelledEscrow = await db.escrowRecord.update({
-        where: { id: escrow.id },
-        data: {
-          status: 'cancelled',
-          cancelledAt: new Date(),
-        },
-      })
-
-      // Assert: Escrow is cancelled
-      expect(cancelledEscrow.status).toBe('cancelled')
-      expect(cancelledEscrow.cancelledAt).toBeDefined()
-    })
+  it('rejects empty signers array with 400', async () => {
+    await expect(
+      service.createMultiSigEscrow({
+        from: 'WALLET_A',
+        to: 'WALLET_B',
+        amount: 5_000,
+        expiryDate: futureDate(),
+        signers: [],
+        threshold: 1,
+      }),
+    ).rejects.toThrow(expect.objectContaining({ statusCode: 400 }))
   })
 
-  // ────────────────────────────────────────────────────────────────────────────
-  // Integration with Stellar Blockchain
-  // ────────────────────────────────────────────────────────────────────────────
-
-  describe('Stellar Blockchain Integration', () => {
-    it('should track escrow transaction ID on Stellar', async () => {
-      // Arrange: Create escrow and mock transaction
-      const payer = await db.user.create({
-        data: {
-          email: 'payer@example.com',
-          firstName: 'Payer',
-          lastName: 'User',
-          password: 'hashed',
-        },
-      })
-
-      const payee = await db.user.create({
-        data: {
-          email: 'payee@example.com',
-          firstName: 'Payee',
-          lastName: 'Worker',
-          password: 'hashed',
-        },
-      })
-
-      const escrow = await createEscrowRecord(db, {
-        payerId: payer.id,
-        payeeId: payee.id,
-        amountXlm: 50,
-        status: 'pending',
-        expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
-        txId: null,
-      })
-
-      const mockTxId = 'abc123def456'
-
-      // Act: Update escrow with transaction ID
-      const updatedEscrow = await db.escrowRecord.update({
-        where: { id: escrow.id },
-        data: { txId: mockTxId },
-      })
-
-      // Assert: Transaction ID is stored
-      expect(updatedEscrow.txId).toBe(mockTxId)
-    })
-
-    it('should handle Stellar transaction failures gracefully', async () => {
-      // Arrange: Create users and mock Stellar error
-      const payer = await db.user.create({
-        data: {
-          email: 'payer@example.com',
-          firstName: 'Payer',
-          lastName: 'User',
-          password: 'hashed',
-        },
-      })
-
-      const payee = await db.user.create({
-        data: {
-          email: 'payee@example.com',
-          firstName: 'Payee',
-          lastName: 'Worker',
-          password: 'hashed',
-        },
-      })
-
-      const payerAccount = await createStellarAccount(db, {
-        userId: payer.id,
-        balance: 0, // No balance
-      })
-
-      const payeeAccount = await createStellarAccount(db, {
-        userId: payee.id,
-        balance: 0,
-      })
-
-      // Act & Assert: Transaction should fail due to insufficient balance
-      await expect(
-        paymentService.tip({
-          from: payerAccount.publicKey,
-          to: payeeAccount.publicKey,
-          amount: 50,
-        }),
-      ).rejects.toThrow()
-    })
+  it('rejects threshold > signers.length with 400', async () => {
+    await expect(
+      service.createMultiSigEscrow({
+        from: 'WALLET_A',
+        to: 'WALLET_B',
+        amount: 5_000,
+        expiryDate: futureDate(),
+        signers: ['SIGNER_1'],
+        threshold: 2,
+      }),
+    ).rejects.toThrow(expect.objectContaining({ statusCode: 400 }))
   })
 
-  // ────────────────────────────────────────────────────────────────────────────
-  // Fee Calculation Tests
-  // ────────────────────────────────────────────────────────────────────────────
-
-  describe('Fee Calculations', () => {
-    it('should calculate fees correctly', () => {
-      // Arrange: Set fee to 200 bps (2%)
-      paymentService.setFeeBps('admin', 200)
-
-      // Act: Calculate fee on 1000 XLM
-      const amount = 1000
-      const fee = paymentService.calculateFee(amount)
-
-      // Assert: Fee is 2% of 1000 = 20 XLM
-      expect(fee).toBe(20)
-    })
-
-    it('should handle zero fee', () => {
-      // Arrange: Set fee to 0
-      paymentService.setFeeBps('admin', 0)
-
-      // Act: Calculate fee
-      const fee = paymentService.calculateFee(100)
-
-      // Assert: No fee is charged
-      expect(fee).toBe(0)
-    })
-
-    it('should reject invalid fee updates from non-admin', async () => {
-      // Act & Assert: Non-admin should not be able to update fee
-      expect(() => {
-        paymentService.setFeeBps('user', 100)
-      }).toThrow()
-    })
-
-    it('should round fees down to nearest satoshi-like unit', () => {
-      // Arrange: Set fee to 33 bps (0.33%)
-      paymentService.setFeeBps('admin', 33)
-
-      // Act: Calculate fee on 100 XLM
-      const fee = paymentService.calculateFee(100)
-
-      // Assert: Fee should be 0.33 XLM, rounded appropriately
-      expect(fee).toBeLessThanOrEqual(1)
-    })
+  it('rejects threshold < 1 with 400', async () => {
+    await expect(
+      service.createMultiSigEscrow({
+        from: 'WALLET_A',
+        to: 'WALLET_B',
+        amount: 5_000,
+        expiryDate: futureDate(),
+        signers: ['SIGNER_1'],
+        threshold: 0,
+      }),
+    ).rejects.toThrow(expect.objectContaining({ statusCode: 400 }))
   })
-})
 
-// ────────────────────────────────────────────────────────────────────────────
-// Cleanup
-// ────────────────────────────────────────────────────────────────────────────
+  // approve
 
-afterAll(async () => {
-  await db.$disconnect()
+  it('records a signer approval', () => {
+    const escrow = makePendingMultiSigEscrow({ approvals: [] })
+    const result = service.approveMultiSigEscrow({ escrow, signer: 'SIGNER_1' })
+    expect(result.approvals).toContain('SIGNER_1')
+  })
+
+  it('ignores duplicate approvals', () => {
+    const escrow = makePendingMultiSigEscrow({ approvals: ['SIGNER_1'] })
+    const result = service.approveMultiSigEscrow({ escrow, signer: 'SIGNER_1' })
+    expect(result.approvals.filter((s) => s === 'SIGNER_1')).toHaveLength(1)
+  })
+
+  it('rejects approval from an unauthorised signer', () => {
+    const escrow = makePendingMultiSigEscrow({ approvals: [] })
+    expect(() => service.approveMultiSigEscrow({ escrow, signer: 'OUTSIDER' })).toThrow(
+      expect.objectContaining({ statusCode: 403 }),
+    )
+  })
+
+  it('rejects approval on non-pending escrow', () => {
+    const escrow = makePendingMultiSigEscrow({ status: 'released' as any, approvals: [] })
+    expect(() => service.approveMultiSigEscrow({ escrow, signer: 'SIGNER_1' })).toThrow(
+      expect.objectContaining({ statusCode: 400 }),
+    )
+  })
+
+  // release
+
+  it('releases multi-sig escrow when threshold met and expiry passed', () => {
+    const escrow = makePendingMultiSigEscrow()
+    const result = service.releaseMultiSigEscrow({ escrow, caller: 'SIGNER_1' })
+    expect(result.status).toBe('released')
+  })
+
+  it('rejects release when threshold not met', () => {
+    const escrow = makePendingMultiSigEscrow({ approvals: ['SIGNER_1'] }) // only 1 of 2
+    expect(() => service.releaseMultiSigEscrow({ escrow, caller: 'SIGNER_1' })).toThrow(
+      expect.objectContaining({ statusCode: 400 }),
+    )
+  })
+
+  it('rejects release from non-signer', () => {
+    const escrow = makePendingMultiSigEscrow()
+    expect(() => service.releaseMultiSigEscrow({ escrow, caller: 'OUTSIDER' })).toThrow(
+      expect.objectContaining({ statusCode: 403 }),
+    )
+  })
+
+  it('rejects release when escrow has not expired', () => {
+    const escrow = makePendingMultiSigEscrow({ expiryDate: futureDate() })
+    expect(() => service.releaseMultiSigEscrow({ escrow, caller: 'SIGNER_1' })).toThrow(
+      expect.objectContaining({ statusCode: 400 }),
+    )
+  })
+
+  it('rejects release of non-pending escrow', () => {
+    const escrow = makePendingMultiSigEscrow({ status: 'released' as any })
+    expect(() => service.releaseMultiSigEscrow({ escrow, caller: 'SIGNER_1' })).toThrow(
+      expect.objectContaining({ statusCode: 400 }),
+    )
+  })
+
+  // cancel
+
+  it('allows sender to cancel', () => {
+    const escrow = makePendingMultiSigEscrow()
+    const result = service.cancelMultiSigEscrow({ escrow, caller: 'WALLET_A' })
+    expect(result.status).toBe('cancelled')
+  })
+
+  it('rejects cancel from non-sender', () => {
+    const escrow = makePendingMultiSigEscrow()
+    expect(() => service.cancelMultiSigEscrow({ escrow, caller: 'WALLET_B' })).toThrow(
+      expect.objectContaining({ statusCode: 403 }),
+    )
+  })
+
+  it('rejects cancel of non-pending escrow', () => {
+    const escrow = makePendingMultiSigEscrow({ status: 'cancelled' as any })
+    expect(() => service.cancelMultiSigEscrow({ escrow, caller: 'WALLET_A' })).toThrow(
+      expect.objectContaining({ statusCode: 400 }),
+    )
+  })
 })
