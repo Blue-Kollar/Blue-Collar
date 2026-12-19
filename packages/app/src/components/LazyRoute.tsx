@@ -4,7 +4,7 @@ export interface LazyRouteProps {
   /**
    * A lazily-loaded component, typically created with `React.lazy(() => import(...))`.
    */
-  component: ComponentType<any>;
+  component: ComponentType<Record<string, unknown>>;
   /**
    * Optional custom fallback to render while the lazy component is loading.
    * Defaults to a simple accessible loading indicator.
@@ -17,7 +17,7 @@ export interface LazyRouteProps {
   /**
    * Any props to forward to the lazily-loaded component.
    */
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 const DefaultFallback: React.FC = () => (
