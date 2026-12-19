@@ -10,9 +10,9 @@
  * - Process exits with code 0 on success
  */
 
-import { describe, it, expect, beforeAll, afterAll, vi, beforeEach, afterEach } from 'vitest'
 import { createServer } from 'http'
 import express, { Request, Response } from 'express'
+import { describe, it, expect, beforeAll, afterAll, vi, beforeEach, afterEach } from 'vitest'
 import { createGracefulShutdownHandler } from '@/utils/shutdown.js'
 
 describe('Graceful Shutdown', () => {

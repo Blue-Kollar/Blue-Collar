@@ -7,7 +7,7 @@ import { DashboardTableSkeleton } from "@/components/Skeleton";
 import { useDashboardWorkers } from "@/hooks/useDashboardWorkers";
 import type { ViewTrend } from "@/types";
 import { MetricCard } from "./MetricCard";
-import { useWorkerColumns } from "./workerTableColumns";
+import { useWorkerColumns } from "./worker-table-columns";
 import { WorkerTrendsPanel } from "./WorkerTrendsPanel";
 import { useTranslations } from "next-intl";
 

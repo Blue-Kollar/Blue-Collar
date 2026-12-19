@@ -1,7 +1,7 @@
 import passport from 'passport';
 import { Strategy as GoogleStrategy } from 'passport-google-oauth20';
-import { db } from '@/db.js';
 import { config } from '@/config.js';
+import { db } from '@/db.js';
 
 passport.use(
   new GoogleStrategy(

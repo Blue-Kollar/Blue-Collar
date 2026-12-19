@@ -9,11 +9,11 @@
  *  - handleMulterError forwards non-Multer errors untouched
  *  - processAndStore skips processing when no file is attached
  */
-import { describe, it, expect, vi, beforeEach } from 'vitest'
 import multer from 'multer'
-import type { Request, Response, NextFunction } from 'express'
-import { handleMulterError, processAndStore } from './upload.js'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { AppError } from '../utils/app-error.js'
+import { handleMulterError, processAndStore } from './upload.js'
+import type { Request, Response, NextFunction } from 'express'
 
 // ── Minimal mock factories ────────────────────────────────────────────────────
 

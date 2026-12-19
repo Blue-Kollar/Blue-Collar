@@ -1,4 +1,4 @@
-import { isNotificationEnabled, seedDefaultPreferences } from "../services/notificationPreferences.service";
+import { isNotificationEnabled, seedDefaultPreferences } from "../services/notification-preferences.service.js";
 
 jest.mock("@prisma/client", () => {
   const mockFind = jest.fn();
@@ -17,6 +17,7 @@ jest.mock("@prisma/client", () => {
   };
 });
 
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- lazy require keeps this module-mock setup from being hoisted above vi.mock
 const { __mockFind, __mockUpsert } = require("@prisma/client");
 
 beforeEach(() => jest.clearAllMocks());

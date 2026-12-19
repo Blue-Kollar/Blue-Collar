@@ -2,9 +2,9 @@
  * Unit tests for the authentication and account management flow.
  */
 
-import { describe, it, expect, vi, beforeEach } from 'vitest'
 import crypto from 'node:crypto'
 import jwt from 'jsonwebtoken'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
 
 // ─── Env setup ───────────────────────────────────────────────────────────────
 process.env.JWT_SECRET = 'test-secret'

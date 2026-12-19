@@ -1,8 +1,8 @@
-import type { Worker, Category, User } from '@prisma/client'
+import { sanitizeText } from '../utils/sanitize.js'
 import { BaseSerializer } from './base.serializer.js'
 import { categorySerializer, type SerializedCategory } from './category.serializer.js'
 import { userSerializer, type SerializedUser } from './user.serializer.js'
-import { sanitizeText } from '../utils/sanitize.js'
+import type { Worker, Category, User } from '@prisma/client'
 
 type WorkerWithRelations = Worker & {
   category?: Category | null

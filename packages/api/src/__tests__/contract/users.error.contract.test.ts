@@ -38,8 +38,8 @@ vi.mock('../../config/logger.js', () => ({
 }));
 
 import * as usersController from '@/controllers/users.ts';
-import * as userService from '@/services/user.service.js';
 import { db } from '@/db.js';
+import * as userService from '@/services/user.service.js';
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 

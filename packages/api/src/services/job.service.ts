@@ -1,3 +1,4 @@
+import { z } from 'zod'
 import { JobStatus } from '@bluecollar/types'
 import type {
   CreateJobRequest,
@@ -5,14 +6,13 @@ import type {
   ListJobsQuery,
   UpdateApplicationStatusRequest,
 } from '@bluecollar/types'
-import { z } from 'zod'
+import type { JobServiceDeps } from '@/container/types.js'
 import { jobRepository as defaultJobRepository } from '@/repositories/job.repository.js'
+import { dispatchNotification } from '@/services/notification.service.js'
 import { AppError } from '@/utils/app-error.js'
 import { nowUtc, parseUtcDate, addUtcMs } from '@/utils/date.js'
-import { dispatchNotification } from '@/services/notification.service.js'
 import { buildPaginationMeta } from '@/utils/pagination.js'
 import { sanitizeText } from '@/utils/sanitize.js'
-import type { JobServiceDeps } from '@/container/types.js'
 
 // ── Query validation / normalization (moved out of the route) ─────────────────
 

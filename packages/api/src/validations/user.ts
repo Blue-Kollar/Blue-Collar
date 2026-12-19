@@ -25,6 +25,7 @@ export const sanitisedTextField = (min: number, max: number, label: string) =>
         // Remove any remaining HTML tags
         .replace(/<[^>]*>/g, '')
         // Decode nothing; strip control characters
+        // eslint-disable-next-line no-control-regex -- intentionally matches ASCII control characters to strip them from untrusted input
         .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '')
         .trim(),
     )

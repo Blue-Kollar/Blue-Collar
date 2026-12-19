@@ -10,8 +10,8 @@
 
 import { AppError, ErrorCode } from '@/utils/app-error.js'
 import { parseUtcDate } from '@/utils/date.js'
-import * as escrowService from './escrow.service.js'
 import * as disputeService from './dispute.service.js'
+import * as escrowService from './escrow.service.js'
 import { paymentService, type TipParams, type EscrowParams } from './payment.service.js'
 
 // ── Re-exported types (so controllers only import from this module) ────────────

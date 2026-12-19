@@ -7,7 +7,6 @@ import { useTranslations } from "next-intl";
 import { useContactForm } from "@/hooks/useContactForm";
 import { useSubmitGuard } from "@/hooks/useSubmitGuard";
 import { useDebouncedCallback } from "@/hooks/useDebouncedCallback";
-import Modal from "@/components/ui/Modal";
 
 interface Props {
   workerId: string;
@@ -52,10 +51,8 @@ export default function ContactModal({ workerId, workerName }: Props) {
   const isSubmitting = status === "loading" || isActive;
 
   return (
-    <Modal
-      open={open}
-      onOpenChange={handleOpenChange}
-      trigger={
+    <Dialog.Root open={open} onOpenChange={handleOpenChange}>
+      <Dialog.Trigger asChild>
         <button className="flex items-center gap-2 rounded-lg border border-blue-600 px-4 py-2 text-sm font-medium text-blue-600 hover:bg-blue-50 transition-colors" aria-label={t("title", { name: workerName })}>
           <MessageSquare size={15} aria-hidden="true" />
           {t("trigger")}

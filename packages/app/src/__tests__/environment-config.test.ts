@@ -246,7 +246,7 @@ describe("Configuration consistency", () => {
   it("detects environment changes when process.env is modified", () => {
     process.env.NEXT_PUBLIC_STELLAR_NETWORK = "testnet";
 
-    let network1 =
+    const network1 =
       (process.env.NEXT_PUBLIC_STELLAR_NETWORK?.toUpperCase() as "MAINNET" | "TESTNET") ===
       "MAINNET"
         ? "MAINNET"
@@ -255,7 +255,7 @@ describe("Configuration consistency", () => {
 
     process.env.NEXT_PUBLIC_STELLAR_NETWORK = "mainnet";
 
-    let network2 =
+    const network2 =
       (process.env.NEXT_PUBLIC_STELLAR_NETWORK?.toUpperCase() as "MAINNET" | "TESTNET") ===
       "MAINNET"
         ? "MAINNET"

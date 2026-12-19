@@ -21,8 +21,8 @@ vi.mock('../../db.js', () => ({
   },
 }));
 
-import { getRevenueMetrics, getDisputeMetrics } from './revenue.service.js';
 import { db } from '@/db.js';
+import { getRevenueMetrics, getDisputeMetrics } from './revenue.service.js';
 
 // ── getRevenueMetrics ────────────────────────────────────────────────────────
 

@@ -1,8 +1,8 @@
 import crypto from 'node:crypto'
-import { db as defaultDb } from '@/db.js'
 import { logger } from '@/config/logger.js'
-import { getErrorMessage } from '@/utils/getErrorMessage.js'
+import { db as defaultDb } from '@/db.js'
 import { nowUtc } from '@/utils/date.js'
+import { getErrorMessage } from '@/utils/get-error-message.js'
 import type { PrismaClient } from '@prisma/client'
 
 interface WebhookServiceDeps {

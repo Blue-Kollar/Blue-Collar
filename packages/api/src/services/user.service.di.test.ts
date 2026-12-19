@@ -5,8 +5,8 @@
  * See docs/DI_PATTERN.md for the full guide.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { createUserService } from './user.service.js'
 import { AppError } from '../utils/app-error.js'
+import { createUserService } from './user.service.js'
 
 // Stub JWT sign so no real secret is needed
 vi.mock('jsonwebtoken', () => ({
@@ -18,7 +18,7 @@ vi.mock('jsonwebtoken', () => ({
 
 vi.mock('../models/user.model.js', () => ({
   sanitizeUser: (u: Record<string, unknown>) => {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+     
     const { password: _pw, ...safe } = u
     return safe
   },

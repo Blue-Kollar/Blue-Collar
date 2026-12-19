@@ -49,9 +49,9 @@
  */
 
 import pinoHttp from 'pino-http'
+import { logger } from '@/config/logger.js'
 import type { Request } from 'express'
 import type { IncomingMessage } from 'node:http'
-import { logger } from '@/config/logger.js'
 
 /** Request augmented with the authenticated user attached by auth middleware. */
 type LoggedRequest = IncomingMessage & { user?: { id?: string }; id?: string }
@@ -97,7 +97,7 @@ export const requestLogger = pinoHttp({
  * automatically correlated with the originating HTTP request:
  *
  * ```ts
- * import { childLogger } from '@/middleware/requestLogger.js'
+ * import { childLogger } from '@/middleware/request-logger.js'
  *
  * function handleRequest(req: Request) {
  *   const log = childLogger(req)

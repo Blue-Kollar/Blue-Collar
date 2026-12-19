@@ -47,10 +47,10 @@ export * from './generated/index.js';
 export { createCacheKey, isCacheEntryExpired, DEFAULT_CACHE_TTL_MS } from './utils/cache.js';
 export type { CacheEntry, CacheOptions, QueueJob, QueueOptions } from './types.js';
 
+import { HORIZON_URLS } from './constants.js';
 import { HorizonClient } from './horizon.client.js';
 import { RegistryClient } from './registry.client.js';
 import type { SdkConfig } from './types.js';
-import { HORIZON_URLS } from './constants.js';
 
 /**
  * Create a configured SDK instance.

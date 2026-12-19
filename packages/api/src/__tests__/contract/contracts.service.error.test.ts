@@ -5,7 +5,6 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { AppError, ErrorCode } from '@/utils/app-error.js';
 import {
   createEscrowRecord,
   activateEscrowRecord,
@@ -16,6 +15,7 @@ import {
   createPaymentEscrow,
   updatePaymentFee,
 } from '@/services/contracts.service.js';
+import { AppError, ErrorCode } from '@/utils/app-error.js';
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 

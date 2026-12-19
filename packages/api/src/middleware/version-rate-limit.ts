@@ -1,8 +1,8 @@
-import type { Request, Response, NextFunction } from 'express'
 import { rateLimit } from 'express-rate-limit'
 import { RedisStore } from 'rate-limit-redis'
 import { redis } from '@/config/redis.js'
 import { VERSION_CONFIG } from './version.js'
+import type { Request, Response, NextFunction } from 'express'
 
 /**
  * Get dynamic rate limit config based on user and version

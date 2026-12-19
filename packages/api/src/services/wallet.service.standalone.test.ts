@@ -33,6 +33,9 @@ vi.mock('../repositories/wallet.repository.js', () => ({
 
 // ── Import module under test (after mocks are set up) ────────────────────────
 
+import { stellarClient } from '../clients/stellar.client.js'
+import { walletRepository } from '../repositories/wallet.repository.js'
+import { AppError, ErrorCode } from '../utils/app-error.js'
 import {
   getAccountInfo,
   broadcastTransaction,
@@ -44,9 +47,6 @@ import {
   buildUnsignedTx,
   linkStellarAccount,
 } from './wallet.service.js'
-import { stellarClient } from '../clients/stellar.client.js'
-import { walletRepository } from '../repositories/wallet.repository.js'
-import { AppError, ErrorCode } from '../utils/app-error.js'
 
 // ── Type helpers ──────────────────────────────────────────────────────────────
 

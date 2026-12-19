@@ -12,8 +12,8 @@
  * scheduling concerns (start, stop, logging, concurrency guard).
  */
 
-import { JobRunner } from './job-runner.js'
 import { logger } from '@/config/logger.js'
+import { JobRunner } from './job-runner.js'
 
 const POLL_INTERVAL_MS = 30_000
 

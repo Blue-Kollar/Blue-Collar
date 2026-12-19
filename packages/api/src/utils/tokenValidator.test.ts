@@ -1,6 +1,6 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
 import jwt from 'jsonwebtoken'
-import { verifyToken } from './tokenValidator.js'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { verifyToken } from './token-validator.js'
 
 vi.mock('jsonwebtoken', () => ({
   default: { verify: vi.fn() },

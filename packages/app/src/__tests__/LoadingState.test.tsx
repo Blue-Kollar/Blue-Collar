@@ -17,7 +17,7 @@
  * snapshot the part that changes. Assert behaviour and semantics instead.
  */
 import { screen } from "@testing-library/react";
-import { renderWithIntl as render } from "@/__tests__/renderWithIntl";
+import { renderWithIntl as render } from "@/__tests__/render-with-intl";
 import { describe, it, expect, vi } from "vitest";
 import LoadingState from "@/components/LoadingState";
 

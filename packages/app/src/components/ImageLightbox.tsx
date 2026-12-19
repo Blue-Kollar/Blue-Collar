@@ -83,7 +83,6 @@ export default function ImageLightbox({ src, alt, onClose }: Props) {
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [onClose]);
-=======
 
   // Prevent body scroll while open
   useEffect(() => {

@@ -33,14 +33,14 @@ vi.mock('./stellar-rpc.client.js', () => ({
 }));
 
 import { logger } from '@/config/logger.js';
-import { publishEvent } from './webhook.service.js';
-import * as indexerService from './indexer.service.js';
-import { stellarRpcClient } from './stellar-rpc.client.js';
 import {
   fetchContractEvents,
   startHorizonPoller,
   stopHorizonPoller,
 } from './horizon-poller.service.js';
+import * as indexerService from './indexer.service.js';
+import { stellarRpcClient } from './stellar-rpc.client.js';
+import { publishEvent } from './webhook.service.js';
 
 const REGISTRY = 'CREGISTRY';
 

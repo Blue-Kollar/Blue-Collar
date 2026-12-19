@@ -1,13 +1,13 @@
-import type { NotificationType } from '@prisma/client'
-import { notificationRepository as defaultNotificationRepository } from '@/repositories/notification.repository.js'
 import { logger } from '@/config/logger.js'
+import type { NotificationServiceDeps } from '@/container/types.js'
+import { notificationRepository as defaultNotificationRepository } from '@/repositories/notification.repository.js'
 import { nowUtc } from '@/utils/date.js'
 import {
   type ChannelRegistry,
   type NotificationMessage,
   defaultChannelRegistry,
 } from './channels/index.js'
-import type { NotificationServiceDeps } from '@/container/types.js'
+import type { NotificationType } from '@prisma/client'
 
 interface NotificationPayload {
   userId: string

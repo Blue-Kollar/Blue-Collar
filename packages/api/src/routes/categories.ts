@@ -1,8 +1,8 @@
 import { Router } from 'express'
+import { publicReadRateLimiter } from '@/config/rate-limiter.js'
 import { listCategories, getCategory, createCategory, updateCategory, deleteCategory } from '@/controllers/categories.js'
-import { cacheMiddleware, CacheTTL } from '@/middleware/cache.js'
 import { authenticate, authorize } from '@/middleware/auth.js'
-import { publicReadRateLimiter } from '@/config/rateLimiter.js'
+import { cacheMiddleware, CacheTTL } from '@/middleware/cache.js'
 
 const router = Router()
 

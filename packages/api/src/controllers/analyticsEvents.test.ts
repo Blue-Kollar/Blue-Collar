@@ -6,7 +6,7 @@ vi.mock('@/utils/logger.js', () => ({
   createServiceLogger: () => ({ debug: debugMock, info: vi.fn(), warn: vi.fn(), error: vi.fn() }),
 }))
 
-import { recordEvents } from './analyticsEvents.js'
+import { recordEvents } from './analytics-events.js'
 
 describe('recordEvents', () => {
   const originalEnv = process.env.NODE_ENV

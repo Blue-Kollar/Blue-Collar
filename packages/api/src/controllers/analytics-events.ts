@@ -1,7 +1,7 @@
-import type { Request, Response } from 'express'
-import { catchAsync } from '@/utils/catchAsync.js'
 import { AppError, ErrorCode } from '@/utils/app-error.js'
+import { catchAsync } from '@/utils/catch-async.js'
 import { createServiceLogger } from '@/utils/logger.js'
+import type { Request, Response } from 'express'
 
 const logger = createServiceLogger('AnalyticsEvents')
 

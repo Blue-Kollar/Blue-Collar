@@ -10,7 +10,7 @@ import {
   getAdminDashboard,
   exportAdminCsv,
 } from '@/controllers/analytics.js'
-import { recordEvents } from '@/controllers/analyticsEvents.js'
+import { recordEvents } from '@/controllers/analytics-events.js'
 import { authenticate, authorize } from '@/middleware/auth.js'
 import { cacheMiddleware, CacheTTL } from '@/middleware/cache.js'
 

@@ -8,6 +8,12 @@
  * See docs/DI_PATTERN.md for the full pattern guide.
  */
 
+import type { StellarClient } from '@/clients/stellar.client.js'
+// Repositories consumed by more than one service (userRepository is shared by
+// auth.service, auth-2fa.service, and user.service) are typed via the
+// centralized interfaces/ module rather than imported directly from their
+// Prisma-backed implementation, so service constructors depend on contracts.
+import type { IUserRepository, IJobRepository, IBookingRepository } from '@/interfaces/repository.interface.js'
 import type { IAvailabilityRepository } from '@/repositories/availability.repository.js'
 import type { IBookmarkRepository } from '@/repositories/bookmark.repository.js'
 import type { ICategoryRepository } from '@/repositories/category.repository.js'
@@ -22,12 +28,6 @@ import type { IReferralRepository } from '@/repositories/referral.repository.js'
 import type { IReviewRepository } from '@/repositories/review.repository.js'
 import type { IVerificationRepository } from '@/repositories/verification.repository.js'
 import type { IWalletRepository } from '@/repositories/wallet.repository.js'
-import type { StellarClient } from '@/clients/stellar.client.js'
-// Repositories consumed by more than one service (userRepository is shared by
-// auth.service, auth-2fa.service, and user.service) are typed via the
-// centralized interfaces/ module rather than imported directly from their
-// Prisma-backed implementation, so service constructors depend on contracts.
-import type { IUserRepository, IJobRepository, IBookingRepository } from '@/interfaces/repository.interface.js'
 
 // ── Service dependency bags ───────────────────────────────────────────────────
 

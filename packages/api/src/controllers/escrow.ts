@@ -3,9 +3,9 @@
  * Parses request input, delegates to the contracts service, and formats responses.
  * All business logic and validation lives in contracts.service / escrow.service.
  */
-import type { Request, Response } from 'express'
-import { catchAsync } from '@/utils/catchAsync.js'
 import * as contractsService from '@/services/contracts.service.js'
+import { catchAsync } from '@/utils/catch-async.js'
+import type { Request, Response } from 'express'
 
 export const listEscrows = catchAsync(async (req: Request, res: Response) => {
   const { page, limit } = req.query as Record<string, string | undefined>

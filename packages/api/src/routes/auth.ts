@@ -1,4 +1,6 @@
 import { Router } from 'express'
+import passport from '@/config/passport.js'
+import { moderateAuthRateLimiter, strictAuthRateLimiter } from '@/config/rate-limiter.js'
 import {
   login,
   register,
@@ -19,11 +21,10 @@ import {
   verifyBackupCode,
   disable2FA,
   regenerateBackupCodes,
-} from '@/controllers/twoFactor.js'
+} from '@/controllers/two-factor.js'
 import { authenticate } from '@/middleware/auth.js'
+import { idempotency } from '@/middleware/idempotency.js'
 import { validate } from '@/middleware/validate.js'
-import { moderateAuthRateLimiter, strictAuthRateLimiter } from '@/config/rateLimiter.js'
-import passport from '@/config/passport.js'
 import {
   registerRules,
   loginRules,
@@ -33,7 +34,6 @@ import {
   resendVerificationRules,
 } from '@/validations/index.js'
 
-import { idempotency } from '@/middleware/idempotency.js'
 
 const router = Router()
 

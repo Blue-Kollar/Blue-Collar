@@ -1,8 +1,8 @@
-import type { Prisma } from '@prisma/client'
+import { Gauge, Counter, Histogram } from 'prom-client'
 import { db } from '@/db.js'
 import { AppError } from '@/utils/app-error.js'
 import { nowUtc, addUtcMs } from '@/utils/date.js'
-import { Gauge, Counter, Histogram } from 'prom-client'
+import type { Prisma } from '@prisma/client'
 
 // ── Prometheus metrics ────────────────────────────────────────────────────────
 

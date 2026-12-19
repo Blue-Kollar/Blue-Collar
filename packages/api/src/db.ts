@@ -25,8 +25,8 @@
  *   DB_READ_POOL_SIZE  — max connections for replica  (default: 20)
  */
 
-import { Prisma, PrismaClient } from '@prisma/client'
 import { PrismaPg } from '@prisma/adapter-pg'
+import { Prisma, PrismaClient } from '@prisma/client'
 import { config } from './config/config.js'
 
 // ── Configuration ─────────────────────────────────────────────────────────────

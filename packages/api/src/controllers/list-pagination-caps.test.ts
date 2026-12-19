@@ -20,12 +20,12 @@ vi.mock('@/services/booking.service.js', () => ({
   getWorkerBookings: vi.fn().mockResolvedValue({ data: [], meta: {} }),
 }))
 
-import * as messagingService from '@/services/messaging.service.js'
-import * as bookmarkService from '@/services/bookmark.service.js'
 import * as bookingService from '@/services/booking.service.js'
-import { getConversations } from './messages.js'
-import { listMyBookmarks } from './bookmarks.js'
+import * as bookmarkService from '@/services/bookmark.service.js'
+import * as messagingService from '@/services/messaging.service.js'
 import { getMyBookings } from './bookings.js'
+import { listMyBookmarks } from './bookmarks.js'
+import { getConversations } from './messages.js'
 
 function call(handler: (req: any, res: any, next: any) => unknown, query: Record<string, string>) {
   const req = { query, user: { id: 'user-1' }, params: {} } as unknown as Request
