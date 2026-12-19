@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { logger } from '@/lib/logger';
 
 export default function ServiceWorkerRegister() {
   useEffect(() => {
@@ -13,7 +14,7 @@ export default function ServiceWorkerRegister() {
       .then((reg) => {
         registration = reg;
       })
-      .catch((error) => console.error('[ServiceWorkerRegister] error:', error));
+      .catch((error) => logger.error('[ServiceWorkerRegister] error:', error));
 
     return () => {
       if (registration) {

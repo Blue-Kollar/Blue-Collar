@@ -3,6 +3,7 @@
 import { useCallback } from 'react';
 import { queueOfflineAction } from '@/lib/offlineQueue';
 import { useToast } from './useToast';
+import { logger } from '@/lib/logger';
 
 export function useOfflineActions() {
   const { toast } = useToast();
@@ -23,7 +24,7 @@ export function useOfflineActions() {
 
         return actionId;
       } catch (error) {
-        console.error('[useOfflineActions] contact request error:', error);
+        logger.error('[useOfflineActions] contact request error:', error);
         toast('Error', 'error', { description: 'Failed to queue contact request' });
         throw error;
       }
@@ -48,7 +49,7 @@ export function useOfflineActions() {
 
         return actionId;
       } catch (error) {
-        console.error('[useOfflineActions] bookmark error:', error);
+        logger.error('[useOfflineActions] bookmark error:', error);
         toast('Error', 'error', { description: 'Failed to queue bookmark change' });
         throw error;
       }
@@ -72,7 +73,7 @@ export function useOfflineActions() {
 
         return actionId;
       } catch (error) {
-        console.error('[useOfflineActions] profile update error:', error);
+        logger.error('[useOfflineActions] profile update error:', error);
         toast('Error', 'error', { description: 'Failed to queue profile update' });
         throw error;
       }

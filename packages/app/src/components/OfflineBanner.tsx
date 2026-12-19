@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { WifiOff, Loader2 } from 'lucide-react';
 import { getOfflineQueue } from '@/lib/offlineQueue';
 import { useTranslations } from 'next-intl';
+import { logger } from '@/lib/logger';
 
 export default function OfflineBanner() {
   const t = useTranslations('offline');
@@ -41,7 +42,7 @@ export default function OfflineBanner() {
         const queue = await getOfflineQueue();
         setQueueCount(queue.length);
       } catch (error) {
-        console.warn('[OfflineBanner] Failed to check queue:', error);
+        logger.warn('[OfflineBanner] Failed to check queue:', error);
       }
     };
 

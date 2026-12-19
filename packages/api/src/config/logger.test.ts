@@ -307,6 +307,7 @@ describe('Structured Logging Consolidation (Issue #1407)', () => {
   });
 
   describe('No raw console usage', () => {
+    /* eslint-disable no-console -- this test intentionally exercises raw console capture */
     it('detects when console.log is used instead of logger', () => {
       const mockConsoleLog = vi.fn();
       const originalLog = console.log;
@@ -318,6 +319,7 @@ describe('Structured Logging Consolidation (Issue #1407)', () => {
 
       console.log = originalLog;
     });
+    /* eslint-enable no-console */
 
     it('demonstrates structured logger is the only logging mechanism', () => {
       const logger = testLogger;

@@ -54,6 +54,7 @@ const WalletContext = createContext<WalletContextValue>({
 });
 
 import { HORIZON_URL } from '@/config/stellar';
+import { logger } from '@/lib/logger';
 
 async function fetchBalance(address: string): Promise<string | null> {
   try {
@@ -118,7 +119,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       localStorage.setItem(STORAGE_KEY, address);
       return address;
     } catch (err) {
-      console.error('[WalletContext] connect error:', err);
+      logger.error('[WalletContext] connect error:', err);
       return null;
     } finally {
       setIsConnecting(false);

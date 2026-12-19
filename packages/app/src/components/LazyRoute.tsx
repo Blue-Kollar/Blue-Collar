@@ -1,4 +1,5 @@
 import React, { Suspense, ComponentType, ReactNode } from 'react';
+import { logger } from '@/lib/logger';
 
 export interface LazyRouteProps {
   /**
@@ -64,7 +65,7 @@ class LazyRouteErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBo
   componentDidCatch(error: Error): void {
     // Surface the failure for observability without breaking the app.
     // eslint-disable-next-line no-console
-    console.error('LazyRoute failed to load component:', error);
+    logger.error('LazyRoute failed to load component:', error);
   }
 
   render(): ReactNode {

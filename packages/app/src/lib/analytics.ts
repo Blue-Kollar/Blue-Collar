@@ -1,3 +1,4 @@
+import { logger } from '@/lib/logger';
 // Event Taxonomy & Analytics Instrumentation
 // Zero PII tracking with consent gating
 
@@ -91,7 +92,7 @@ class Analytics {
         body: JSON.stringify({ events: batch }),
       });
     } catch (err) {
-      console.error('Analytics flush failed', err);
+      logger.error('Analytics flush failed', err);
     }
   }
 

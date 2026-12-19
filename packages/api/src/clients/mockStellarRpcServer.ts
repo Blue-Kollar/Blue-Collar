@@ -39,6 +39,7 @@
  */
 
 import { vi } from 'vitest';
+import { logger } from '@/config/logger.js';
 
 // ─── Stable fixture constants ─────────────────────────────────────────────────
 
@@ -321,7 +322,7 @@ export class MockStellarRpcServer {
     }
 
     // ── Fallback ──────────────────────────────────────────────────────────────
-    console.warn(`[MockStellarRpcServer] Unhandled mock request: ${method} ${url}`);
+    logger.warn(`[MockStellarRpcServer] Unhandled mock request: ${method} ${url}`);
     return this._json({}, 200);
   }
 

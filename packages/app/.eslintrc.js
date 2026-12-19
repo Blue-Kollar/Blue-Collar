@@ -24,7 +24,7 @@ const {
 /** @type {import('eslint').Linter.Config} */
 module.exports = {
   extends: ['next/core-web-vitals', 'next/typescript'],
-  plugins: ['unicorn', 'i18next'],
+  plugins: ['unicorn'],
   parserOptions: {
     // Required by @typescript-eslint/no-deprecated (#1688).
     project: './tsconfig.json',
@@ -56,4 +56,11 @@ module.exports = {
     // ── App-specific rules ─────────────────────────────────────────────────
     'jsx-a11y/control-has-associated-label': 'warn',
   },
+  overrides: [
+    {
+      // The logger is the single sanctioned console sink in this package (#2090).
+      files: ['src/lib/logger.ts'],
+      rules: { 'no-console': 'off' },
+    },
+  ],
 };

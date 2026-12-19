@@ -62,6 +62,7 @@ describe('Property: Balance Conservation', () => {
       }
     }
 
+    // eslint-disable-next-line no-console -- test progress summary for CI output, not production logging
     console.log(`✓ Verified balance conservation for ${checked} input combinations`);
   });
 

@@ -1,3 +1,4 @@
+import { logger } from '@/lib/logger';
 // ─── Offline Action Queue Manager ────────────────────────────────────────────
 // Queues failed API requests for background sync when offline
 
@@ -78,7 +79,7 @@ export async function queueOfflineAction(
             ).sync;
             return sync?.register('sync-offline-queue');
           })
-          .catch((err) => console.warn('[Offline Queue] Sync registration failed:', err));
+          .catch((err) => logger.warn('[Offline Queue] Sync registration failed:', err));
       }
       resolve(id);
     };

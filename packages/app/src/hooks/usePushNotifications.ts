@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useToast } from './useToast';
 import { readLocalStorageValue } from './useLocalStorage';
+import { logger } from '@/lib/logger';
 
 export function usePushNotifications() {
   const { toast } = useToast();
@@ -38,7 +39,7 @@ export function usePushNotifications() {
       const subscription = await registration.pushManager.getSubscription();
       setIsSubscribed(!!subscription);
     } catch (error) {
-      console.error('[usePushNotifications] error checking subscription:', error);
+      logger.error('[usePushNotifications] error checking subscription:', error);
     }
   };
 
@@ -96,7 +97,7 @@ export function usePushNotifications() {
         description: "You'll receive updates about worker availability",
       });
     } catch (error) {
-      console.error('[usePushNotifications] subscribe error:', error);
+      logger.error('[usePushNotifications] subscribe error:', error);
       toast('Error', 'error', { description: 'Failed to enable notifications. Please try again.' });
     } finally {
       setIsLoading(false);
@@ -128,7 +129,7 @@ export function usePushNotifications() {
         description: 'You will no longer receive notifications',
       });
     } catch (error) {
-      console.error('[usePushNotifications] unsubscribe error:', error);
+      logger.error('[usePushNotifications] unsubscribe error:', error);
       toast('Error', 'error', { description: 'Failed to disable notifications' });
     } finally {
       setIsLoading(false);

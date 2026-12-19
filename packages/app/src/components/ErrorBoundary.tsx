@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { Component, type ErrorInfo, type ReactNode, useEffect, useState } from 'react';
 import ErrorState from '@/components/ErrorState';
 import { logger } from '@/lib/logger';
+import { logger } from '@/lib/logger';
 
 interface Props {
   error: Error & { digest?: string };
@@ -69,7 +70,7 @@ function ErrorFallback({ error, reset, title, description }: FallbackProps) {
 
 export default function ErrorBoundary({ error, reset, title, description }: Props) {
   useEffect(() => {
-    console.error(error);
+    logger.error(error);
   }, [error]);
 
   return <ErrorFallback error={error} reset={reset} title={title} description={description} />;
@@ -94,7 +95,7 @@ export class ErrorBoundaryWrapper extends Component<WrapperProps, WrapperState> 
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
-    console.error(error, info);
+    logger.error(error, info);
     this.props.onError?.(error, info);
   }
 

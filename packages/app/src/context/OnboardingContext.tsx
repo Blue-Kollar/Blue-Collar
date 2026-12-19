@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import OnboardingModal from '@/components/OnboardingModal';
+import { logger } from '@/lib/logger';
 
 interface OnboardingContextType {
   showOnboarding: boolean;
@@ -38,7 +39,7 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
         sessionStorage.setItem('onboarding-dismissed', 'true');
       }
     } catch (error) {
-      console.error('Failed to complete onboarding:', error);
+      logger.error('Failed to complete onboarding:', error);
     }
   };
 

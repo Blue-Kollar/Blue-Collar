@@ -71,6 +71,7 @@ export default [
       'src/commands/*.ts',
       'src/scripts/*.ts',
       'src/__tests__/**/*.ts',
+      'src/database/migration-test.ts',
     ],
     rules: {
       'no-console': 'off',
