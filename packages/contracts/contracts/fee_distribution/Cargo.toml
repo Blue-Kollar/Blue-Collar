@@ -4,7 +4,9 @@ version = "0.1.0"
 edition = "2021"
 
 [lib]
-crate-type = ["cdylib"]
+# "lib" (rlib) lets the fuzz crate link this contract as a Rust dependency
+# (issue #2053 fee fuzz target); "cdylib" is the wasm32 release artifact.
+crate-type = ["lib", "cdylib"]
 
 [dependencies]
 soroban-sdk = { workspace = true }

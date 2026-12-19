@@ -53,6 +53,12 @@ jobs:
       - name: cargo clippy -D warnings
         run: cargo clippy --workspace --all-targets -- -D warnings
 
+      # Issue #2055: fail CI on unused manifest dependencies.
+      - name: cargo machete (unused dependencies)
+        run: |
+          cargo install --locked cargo-machete
+          cargo machete
+
       - name: cargo test
         run: cargo test --workspace
 

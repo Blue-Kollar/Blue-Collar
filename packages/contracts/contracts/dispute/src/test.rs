@@ -147,6 +147,98 @@ mod auth_failures {
 }
 
 // =============================================================================
+// Role-guard tests (issue #2052 — standardized upgrade/pause pattern)
+// =============================================================================
+
+mod role_guards {
+    use super::*;
+
+    /// Fixture with `ROLE_PAUSER` / `ROLE_UPGRADER` granted to dedicated
+    /// holders, so the role lists are populated and the legacy admin
+    /// fallback no longer applies.
+    fn role_fixture() -> (AuthFixture, Address, Address) {
+        let f = AuthFixture::new();
+        let pauser = Address::generate(&f.env);
+        let upgrader = Address::generate(&f.env);
+        let client = f.client();
+        client.grant_role(&f.admin, &Symbol::new(&f.env, ROLE_PAUSER), &pauser);
+        client.grant_role(&f.admin, &Symbol::new(&f.env, ROLE_UPGRADER), &upgrader);
+        (f, pauser, upgrader)
+    }
+
+    #[test]
+    fn grant_role_requires_admin() {
+        let f = AuthFixture::new();
+        let account = Address::generate(&f.env);
+        assert_eq!(
+            f.client()
+                .try_grant_role(&f.stranger, &Symbol::new(&f.env, ROLE_PAUSER), &account),
+            Err(Ok(ContractError::MissingRole))
+        );
+    }
+
+    #[test]
+    fn has_role_reflects_grants() {
+        let (f, pauser, _) = role_fixture();
+        let role = Symbol::new(&f.env, ROLE_PAUSER);
+        assert!(f.client().has_role(&role, &pauser));
+        assert!(!f.client().has_role(&role, &f.stranger));
+    }
+
+    #[test]
+    fn pause_requires_pauser_role_once_granted() {
+        let (f, _, _) = role_fixture();
+        assert_eq!(
+            f.client().try_pause(&f.stranger),
+            Err(Ok(ContractError::MissingRole))
+        );
+    }
+
+    #[test]
+    fn unpause_requires_pauser_role_once_granted() {
+        let (f, pauser, _) = role_fixture();
+        f.client().pause(&pauser);
+        assert_eq!(
+            f.client().try_unpause(&f.stranger),
+            Err(Ok(ContractError::MissingRole))
+        );
+    }
+
+    #[test]
+    fn admin_blocked_from_pause_once_role_granted() {
+        let (f, _, _) = role_fixture();
+        assert_eq!(
+            f.client().try_pause(&f.admin),
+            Err(Ok(ContractError::MissingRole))
+        );
+    }
+
+    #[test]
+    fn pauser_can_pause_and_unpause() {
+        let (f, pauser, _) = role_fixture();
+        let client = f.client();
+        client.pause(&pauser);
+        client.unpause(&pauser);
+    }
+
+    #[test]
+    fn unauthorized_upgrade_rejected_with_roles_granted() {
+        let (f, _, _) = role_fixture();
+        let hash = BytesN::from_array(&f.env, &[1u8; 32]);
+        assert_eq!(
+            f.client().try_upgrade(&f.stranger, &hash),
+            Err(Ok(ContractError::MissingRole))
+        );
+        // The stored admin is not an upgrader either once the role is held by
+        // a dedicated holder.
+        assert_eq!(
+            f.client().try_upgrade(&f.admin, &hash),
+            Err(Ok(ContractError::MissingRole))
+        );
+    }
+}
+
+// =============================================================================
 // Paused-state tests
 // =============================================================================
 

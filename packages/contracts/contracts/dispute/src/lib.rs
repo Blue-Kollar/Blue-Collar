@@ -10,7 +10,12 @@
 //! 4. `settle`           — anyone calls to execute the token transfer per the decision.
 //!
 //! ## Access Control
-//! - **Admin**: Set once at `initialize`. Can add/remove arbitrators.
+//! - **Admin**: Set once at `initialize`. Can add/remove arbitrators and
+//!   manage roles (`grant_role` / `revoke_role`).
+//! - **Roles**: `ROLE_PAUSER` guards `pause`/`unpause` and `ROLE_UPGRADER`
+//!   guards `upgrade` — the same guarded pattern every BlueCollar contract
+//!   uses (issue #2052). Contracts initialized before this pattern keep the
+//!   stored admin as the privileged caller until roles are granted.
 //! - **Arbitrators**: Approved addresses that may call `decide`.
 //! - **Disputer / Respondent**: The two parties; only they submit evidence.
 //!
@@ -33,7 +38,10 @@ mod storage;
 use bluecollar_types::ContractError;
 use soroban_sdk::{contract, contractimpl, Address, BytesN, Env, String, Symbol, Vec};
 
-pub use storage::{DataKey, Dispute, DisputeOutcome, DisputeStatus, TTL_EXTEND_TO, TTL_THRESHOLD};
+pub use storage::{
+    DataKey, Dispute, DisputeOutcome, DisputeStatus, TTL_EXTEND_TO, TTL_THRESHOLD, ROLE_ADMIN,
+    ROLE_PAUSER, ROLE_UPGRADER,
+};
 
 /// Event schema version — bump when adding/removing/renaming events.
 pub const VERSION: u32 = 1;
@@ -70,15 +78,44 @@ impl DisputeContract {
     }
 
     // -------------------------------------------------------------------------
+    // Role management
+    // -------------------------------------------------------------------------
+
+    /// Grant a role to an address. Caller must hold `ROLE_ADMIN`.
+    pub fn grant_role(
+        env: Env,
+        caller: Address,
+        role: Symbol,
+        account: Address,
+    ) -> Result<(), ContractError> {
+        logic::grant_role(&env, &caller, role, account)
+    }
+
+    /// Revoke a role from an address. Caller must hold `ROLE_ADMIN`.
+    pub fn revoke_role(
+        env: Env,
+        caller: Address,
+        role: Symbol,
+        account: Address,
+    ) -> Result<(), ContractError> {
+        logic::revoke_role(&env, &caller, role, account)
+    }
+
+    /// Return `true` if `account` holds `role`.
+    pub fn has_role(env: Env, role: Symbol, account: Address) -> Result<bool, ContractError> {
+        Ok(logic::has_role(&env, role, account))
+    }
+
+    // -------------------------------------------------------------------------
     // Pause / Unpause
     // -------------------------------------------------------------------------
 
-    /// Pause the contract (admin only).
+    /// Pause the contract. Caller must hold `ROLE_PAUSER`.
     pub fn pause(env: Env, admin: Address) -> Result<(), ContractError> {
         logic::pause(&env, &admin)
     }
 
-    /// Unpause the contract (admin only).
+    /// Unpause the contract. Caller must hold `ROLE_PAUSER`.
     pub fn unpause(env: Env, admin: Address) -> Result<(), ContractError> {
         logic::unpause(&env, &admin)
     }
@@ -191,7 +228,7 @@ impl DisputeContract {
     // Upgrade
     // -------------------------------------------------------------------------
 
-    /// Upgrade the contract WASM. Admin only.
+    /// Upgrade the contract WASM. Caller must hold `ROLE_UPGRADER`.
     pub fn upgrade(
         env: Env,
         admin: Address,

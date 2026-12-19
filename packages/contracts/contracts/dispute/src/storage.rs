@@ -9,6 +9,46 @@ use soroban_sdk::{contracttype, Address, Env, String, Symbol, Vec};
 
 pub use bluecollar_types::storage::{TTL_EXTEND_TO, TTL_THRESHOLD};
 
+// =============================================================================
+// Roles (issue #2052 — standardized guard pattern)
+// =============================================================================
+
+pub const ROLE_ADMIN: &str = "admin";
+pub const ROLE_PAUSER: &str = "pauser";
+pub const ROLE_UPGRADER: &str = "upgrader";
+
+pub const ROLE_ADMIN_ID: u64 = 0;
+pub const ROLE_PAUSER_ID: u64 = 1;
+pub const ROLE_UPGRADER_ID: u64 = 2;
+
+/// Map a role `Symbol` to its compact storage id.
+pub fn role_to_id(env: &Env, role: &Symbol) -> u64 {
+    if *role == Symbol::new(env, ROLE_ADMIN) {
+        ROLE_ADMIN_ID
+    } else if *role == Symbol::new(env, ROLE_PAUSER) {
+        ROLE_PAUSER_ID
+    } else if *role == Symbol::new(env, ROLE_UPGRADER) {
+        ROLE_UPGRADER_ID
+    } else {
+        ROLE_ADMIN_ID
+    }
+}
+
+/// Read the role member list for `role_id`.
+pub fn load_role_members(env: &Env, role_id: u64) -> Vec<Address> {
+    env.storage()
+        .persistent()
+        .get(&DataKey::RoleMembers(role_id))
+        .unwrap_or_else(|| Vec::new(env))
+}
+
+/// Write the role member list for `role_id` and extend its TTL.
+pub fn save_role_members(env: &Env, role_id: u64, members: &Vec<Address>) {
+    let key = DataKey::RoleMembers(role_id);
+    env.storage().persistent().set(&key, members);
+    extend_ttl(env, &key);
+}
+
 /// Dispute lifecycle phase.
 #[contracttype]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -80,6 +120,8 @@ pub enum DataKey {
     Dispute(Symbol),
     /// Persistent storage — ordered list of all dispute ids.
     DisputeList,
+    /// Persistent storage — role member lists (issue #2052).
+    RoleMembers(u64),
 }
 
 // =============================================================================

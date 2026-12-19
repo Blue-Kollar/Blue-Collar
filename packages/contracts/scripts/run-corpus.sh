@@ -33,6 +33,8 @@ FUZZ_TARGETS=(
   fuzz_migrate
   fuzz_dispute
   fuzz_escrow_ops
+  fuzz_pool
+  fuzz_fee
 )
 
 # Locate the fuzz crate root (the directory that contains its Cargo.toml).

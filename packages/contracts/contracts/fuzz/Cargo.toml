@@ -56,12 +56,32 @@ bench = false
 doc = false
 required-features = ["fuzzing"]
 
+# Issue #2053 — pool (insurance) fund-handling target.
+[[bin]]
+name = "fuzz_pool"
+path = "fuzz_targets/fuzz_pool.rs"
+test = false
+bench = false
+doc = false
+required-features = ["fuzzing"]
+
+# Issue #2053 — fee distribution fund-handling target.
+[[bin]]
+name = "fuzz_fee"
+path = "fuzz_targets/fuzz_fee.rs"
+test = false
+bench = false
+doc = false
+required-features = ["fuzzing"]
+
 [dependencies]
 soroban-sdk = { workspace = true }
 bluecollar-registry = { path = "../registry" }
 bluecollar-market = { path = "../market" }
 bluecollar-dispute = { path = "../dispute" }
 bluecollar-escrow = { path = "../escrow" }
+bluecollar-insurance-pool = { path = "../insurance_pool" }
+bluecollar-fee-distribution = { path = "../fee_distribution" }
 libfuzzer-sys = { version = "0.4", optional = true }
 arbitrary = { version = "1.3", features = ["derive"], optional = true }
 

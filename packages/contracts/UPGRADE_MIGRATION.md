@@ -29,7 +29,7 @@ silent.
 | **job_registry** | `upgrade(caller, new_wasm_hash)` | caller holds `ROLE_UPGRADER` | ❌ | ✅ `migrate(admin, expected_version)` — `ROLE_ADMIN` | ✅ |
 | **market** | `upgrade(new_wasm_hash)` | stored admin holds `ROLE_UPGRADER` | ❌ | ✅ `migrate(admin, expected_version)` | ✅ |
 | **escrow** | `upgrade(caller, new_wasm_hash)` | caller holds `ROLE_UPGRADER` | ❌ | ✅ `migrate(admin, expected_version)` | ✅ |
-| **dispute** | `upgrade(env, admin, new_wasm_hash)` | `require_admin` | ❌ | ❌ | ❌ |
+| **dispute** | `upgrade(env, admin, new_wasm_hash)` | caller holds `ROLE_UPGRADER` (legacy stored admin while the role list is empty) | ❌ | ❌ | ❌ |
 | **reputation** | `upgrade(caller, new_wasm_hash)` | caller holds `ROLE_UPGRADER` | ❌ | ❌ (has `SchemaVersion` key) | ❌ |
 | **payment** | `upgrade(caller, new_wasm_hash)` | caller holds `ROLE_UPGRADER` | ❌ | ❌ (has `SchemaVersion` key) | ❌ |
 | **fee_distribution** | `upgrade(caller, new_wasm_hash)` | caller holds `ROLE_UPGRADER` | ❌ | ❌ | ❌ |
@@ -77,6 +77,19 @@ Notes:
 - `SchemaVersion` is written to `1` during `initialize`; reads default to `1`
   for deployments that predate the key.
 
+### dispute (`contracts/dispute/src/storage.rs`)
+
+| Domain | Keys |
+|---|---|
+| **instance** | `Admin`, `Paused` |
+| **persistent** | `Arbitrators`, `Dispute(Symbol)`, `DisputeList`, `RoleMembers(u64)` |
+
+- `RoleMembers(u64)` is **appended last** to `DataKey` (issue #2052): existing
+  variants keep their encoding, so pre-upgrade storage still decodes. The role
+  lists are empty for contracts initialized before the upgrade, and the
+  pause/unpause/upgrade guards fall back to the stored admin until the first
+  role grant — see R10.
+
 No contract in the workspace uses temporary storage, so archive/restore and
 TTL-expiry concerns apply only to the persistent entries above.
 
@@ -93,6 +106,7 @@ TTL-expiry concerns apply only to the persistent entries above.
 | R7 | **`upgrade()` signature asymmetry** across contracts (with/without `caller`) invites copy-paste ABI breaks. | registry, market vs rest | Documented in §1; changing a signature counts as a breaking client change and needs a coordinated release. |
 | R8 | **TTL decay around upgrades**: the WASM swap does not extend TTLs; persistent entries near expiry can be archived between proposal and execution. | registry (48 h timelock), job_registry | Refresh via `extend_worker_ttl` / normal writes before executing; `migrate` rewrites touched entries (extending their TTL as a side effect of `set`). |
 | R9 | **Replay/out-of-order migration** corrupting already-migrated state. | contracts with `migrate` | `expected_version` must equal current version; replay → `WrongSchemaVersion`. Tested for both registry and job_registry. |
+| R10 | **Inconsistent pause/upgrade guards** (#2052): `fee_distribution` and `insurance_pool` required `ROLE_ADMIN` to unpause while every other contract required `ROLE_PAUSER`, and `dispute` guarded pause/unpause/upgrade with a bare admin check. | fee_distribution, insurance_pool, dispute | Standardized on the role pattern (`ROLE_PAUSER` for pause/unpause, `ROLE_UPGRADER` for upgrade). `dispute` gained an append-only `RoleMembers(u64)` key plus `grant_role`/`revoke_role`/`has_role` entry points (additive ABI), and its guards fall back to the stored admin while a role list is empty so an upgrade cannot lock out the incumbent admin. |
 
 ## 4. Runbook: upgrading a contract
 
@@ -148,3 +162,25 @@ plus a testnet dry run, as described in
 - [x] Migration helper functions added — `registry::migrate`,
       `job_registry::migrate`, `job_registry::storage::get/set_schema_version`
 - [x] Related tests passing — `cargo test --workspace`
+
+## 7. Dead-code and fuzzing changes (issues #2053 / #2055)
+
+These changes are storage- and ABI-neutral; they are recorded here for upgrade
+reviewers:
+
+- **Removed unused crate `contracts/access_control`** — it was never a
+  workspace member and no crate, test, script, or workflow referenced it, so it
+  never produced a WASM artifact or storage layout. No migration needed.
+- **Removed the never-declared module `registry/src/certifications.rs`** —
+  `lib.rs` wires `skill_certification`, so the file was never compiled and its
+  types never reached an ABI or storage key.
+- **Removed unused TTL re-exports/constants** in `escrow`/`payment` storage
+  modules; the shared TTL values live in `bluecollar_types::storage`, which the
+  `extend_ttl` helper already uses. No contract storage key referenced them.
+- **`fee_distribution` `[lib]` crate-type now includes `lib` (rlib)** so the
+  fuzz crate can link it; `cdylib` is still emitted, so the deployed WASM and
+  its ABI are unchanged.
+- **Fuzz additions (#2053)** — `fuzz_pool` and `fuzz_fee` libFuzzer targets
+  plus `pool_fuzz` / `fee_fuzz` property suites and committed
+  `.proptest-regressions` seed files; all assertions are read-only checks on
+  test-host state and touch no contract storage layout.

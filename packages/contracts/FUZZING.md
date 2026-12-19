@@ -24,6 +24,9 @@ Run the existing property-based tests with `proptest`:
 cd packages/contracts
 cargo test --test registry_fuzz
 cargo test --test market_fuzz
+cargo test --test escrow_fuzz
+cargo test --test pool_fuzz
+cargo test --test fee_fuzz
 ```
 
 These tests are deterministic and fast, making them ideal for CI pipelines.
@@ -92,6 +95,46 @@ cargo +nightly fuzz run fuzz_register -- \
 - Token transfers are accurate
 
 **Input:** `TipInput { amount, fee_bps }`
+
+### `fuzz_escrow_ops`
+
+**What it tests:** Escrow contract fund-handling (`create_escrow`, `cancel_escrow`, duplicate creates).
+
+**Invariants checked:**
+- No entry-point panics; invalid states return `Err`
+- Locked funds are tracked per escrow id
+
+**Input:** `EscrowOpsInput { amount, id_suffix, expiry_offset, do_cancel }`
+
+### `fuzz_pool`
+
+**What it tests:** Insurance pool fund-handling (`initialize`, role bootstrap, `contribute`, `file_claim`, `approve_claim`, `pay_claim`).
+
+**Invariants checked:**
+- No entry-point panics; invalid states return `Err`
+- Pool statistics track contributions exactly
+- Member + pool token balances always equal the minted supply
+
+**Input:** `PoolInput { contribution, claim_amount, premium_bps, claim_suffix, do_claim }`
+
+### `fuzz_fee`
+
+**What it tests:** Fee distribution fund-handling (`initialize`, role bootstrap, `set_fee_recipients`, `collect_fees`, `distribute_fees`).
+
+**Invariants checked:**
+- No entry-point panics; invalid states return `Err`
+- Distributed shares sum exactly to the collected amount (dust credited to the first recipient)
+- The fee contract holds a zero token remainder after distribution
+
+**Input:** `FeeInput { amount, first_bps, do_distribute_twice }`
+
+## Regression Seeds
+
+Property failures append a seed line to the matching
+`contracts/fuzz/tests/<suite>.proptest-regressions` file (for example
+`escrow_fuzz.proptest-regressions`, `pool_fuzz.proptest-regressions`,
+`fee_fuzz.proptest-regressions`). These files are committed so that every
+known failing input is replayed before novel cases are generated.
 
 ## Interpreting Results
 
