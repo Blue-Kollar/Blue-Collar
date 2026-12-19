@@ -95,7 +95,13 @@
     "**/storybook-static/**",
     "**/public/**"
   ],
+  "ignoreBinaries": ["du", "make", "rustfmt", "wait-on"],
   "ignoreDependencies": [
+    "@tailwindcss/oxide-linux-x64-gnu",
+    "@babel/core",
+    "autocannon",
+    "pino-pretty",
+    "tsx",
     "@types/*",
     "eslint-*",
     "prettier",
