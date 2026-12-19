@@ -109,7 +109,24 @@ export interface UIPreferencesActions {
 
 export type UIPreferencesSlice = UIPreferencesState & UIPreferencesActions;
 
-export type AppStore = AuthSlice & WalletSlice & NotificationsSlice & UIPreferencesSlice;
+/**
+ * Each slice also defines a `reset`. Spreading four slices into one flat store
+ * would let the last spread win, so the composed store exposes one namespaced
+ * reset per slice instead (see useAppStore). `reset` on the flat store is
+ * therefore not defined; use these names, or resetAppStore() for everything.
+ */
+export interface SliceResets {
+  resetAuth: () => void;
+  resetWallet: () => void;
+  resetNotifications: () => void;
+  resetUIPreferences: () => void;
+}
+
+export type AppStore = Omit<AuthSlice, 'reset'> &
+  Omit<WalletSlice, 'reset'> &
+  Omit<NotificationsSlice, 'reset'> &
+  Omit<UIPreferencesSlice, 'reset'> &
+  SliceResets;
 
 /* -------------------------------------------------------------------------- */
 /*                              Initial states                                */
@@ -266,12 +283,23 @@ export const createUIPreferencesSlice = (
 export const useAppStore = create<AppStore>()(
   devtools(
     persist(
-      (set) => ({
-        ...createAuthSlice(set),
-        ...createWalletSlice(set),
-        ...createNotificationsSlice(set),
-        ...createUIPreferencesSlice(set),
-      }),
+      (set) => {
+        // Pull each slice's `reset` out so the four resets cannot shadow one another.
+        const { reset: resetAuth, ...auth } = createAuthSlice(set);
+        const { reset: resetWallet, ...wallet } = createWalletSlice(set);
+        const { reset: resetNotifications, ...notifications } = createNotificationsSlice(set);
+        const { reset: resetUIPreferences, ...uiPreferences } = createUIPreferencesSlice(set);
+        return {
+          ...auth,
+          ...wallet,
+          ...notifications,
+          ...uiPreferences,
+          resetAuth,
+          resetWallet,
+          resetNotifications,
+          resetUIPreferences,
+        };
+      },
       {
         name: 'blue-collar-app-store',
         storage: createJSONStorage(() => localStorage),
@@ -308,7 +336,7 @@ export const useAuthActions = () =>
     setError: state.setError,
     login: state.login,
     logout: state.logout,
-    reset: state.reset,
+    reset: state.resetAuth,
   }));
 
 // Wallet
@@ -326,7 +354,7 @@ export const useWalletActions = () =>
     setError: state.setError,
     connect: state.connect,
     disconnect: state.disconnect,
-    reset: state.reset,
+    reset: state.resetWallet,
   }));
 
 // Notifications
@@ -340,7 +368,7 @@ export const useNotificationActions = () =>
     markAsRead: state.markAsRead,
     markAllAsRead: state.markAllAsRead,
     clearNotifications: state.clearNotifications,
-    reset: state.reset,
+    reset: state.resetNotifications,
   }));
 
 // UI preferences
@@ -357,7 +385,7 @@ export const useUIPreferencesActions = () =>
     setSidebarCollapsed: state.setSidebarCollapsed,
     setLanguage: state.setLanguage,
     setReducedMotion: state.setReducedMotion,
-    reset: state.reset,
+    reset: state.resetUIPreferences,
   }));
 
 /* -------------------------------------------------------------------------- */
