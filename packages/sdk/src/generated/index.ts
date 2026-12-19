@@ -5,12 +5,13 @@
  *
  * ## How bindings are generated
  *
- * In a live environment, run `scripts/generate-bindings.sh` to invoke
- * `stellar contract bindings typescript` for each contract and overwrite
- * this directory with the generated output.  Because the CLI requires a live
- * Soroban RPC node and a deployed contract ID, these interfaces are produced
- * manually from the Rust source here and kept in sync by the
- * `bindings-drift.test.ts` suite.
+ * Regenerate with `pnpm --filter @bluecollar/sdk generate:bindings` (wraps
+ * `scripts/generate-bindings.sh`, which needs the Stellar CLI and deployed
+ * contract IDs). This directory is excluded from lint (see eslint.config.js).
+ * Prefer changing the Rust source and regenerating over hand edits: the
+ * `bindings-drift.test.ts` suite is the guard that catches a stale copy.
+ * Note: the checked-in files are currently maintained by hand, and the
+ * script's output layout does not yet match them (see the README).
  *
  * ## Drift detection (CI)
  *

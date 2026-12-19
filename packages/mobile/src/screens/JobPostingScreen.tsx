@@ -47,7 +47,7 @@ export default function JobPostingScreen({
     const newErrors: typeof errors = {}
     if (!workerId.trim()) newErrors.workerId = 'Worker ID is required'
     if (!message.trim()) newErrors.message = 'Message is required'
-    if (message.trim().length < 10) newErrors.message = 'Message must be at least 10 characters'
+    else if (message.trim().length < 10) newErrors.message = 'Message must be at least 10 characters'
     setErrors(newErrors)
     return Object.keys(newErrors).length === 0
   }
