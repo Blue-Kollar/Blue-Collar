@@ -1,6 +1,6 @@
 import type { Request, Response } from 'express'
 import * as bookmarkService from '@/services/bookmark.service.js'
-import { catchAsync } from '@/utils/catchAsync.js'
+import { catchAsync } from '@/utils/catch-async.js'
 import { parsePaginationParams } from '@/utils/pagination.js'
 
 /**

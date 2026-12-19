@@ -5,7 +5,7 @@ import { JsonWebTokenError, TokenExpiredError } from 'jsonwebtoken';
 
 // Mock tokenValidator before importing the middleware so the middleware picks
 // up the mocked version at module-load time.
-vi.mock('../../utils/tokenValidator.js', () => ({
+vi.mock('../../utils/token-validator.js', () => ({
   verifyToken: vi.fn(),
 }));
 
@@ -22,7 +22,7 @@ import {
   revokeToken,
   _getRevokedJtis,
 } from '@/middleware/auth.js';
-import { verifyToken } from '@/utils/tokenValidator.js';
+import { verifyToken } from '@/utils/token-validator.js';
 import type { Request, Response, NextFunction } from 'express';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────

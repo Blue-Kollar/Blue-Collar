@@ -8,7 +8,7 @@
  */
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { createUserService } from './user.service.js'
-import { FakeUserRepository } from '../__tests__/helpers/fakeRepositories.js'
+import { FakeUserRepository } from '../__tests__/helpers/fake-repositories.js'
 import { AppError } from '../utils/app-error.js'
 
 vi.mock('../utils/logger.js', () => ({

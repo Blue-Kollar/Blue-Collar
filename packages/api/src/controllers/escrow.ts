@@ -4,7 +4,7 @@
  * All business logic and validation lives in contracts.service / escrow.service.
  */
 import type { Request, Response } from 'express'
-import { catchAsync } from '@/utils/catchAsync.js'
+import { catchAsync } from '@/utils/catch-async.js'
 import * as contractsService from '@/services/contracts.service.js'
 
 export const listEscrows = catchAsync(async (req: Request, res: Response) => {

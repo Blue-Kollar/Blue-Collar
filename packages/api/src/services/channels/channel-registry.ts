@@ -1,7 +1,7 @@
-import type { NotificationChannel } from './NotificationChannel.js'
-import { emailChannel } from './EmailChannel.js'
-import { pushChannel } from './PushChannel.js'
-import { inAppChannel } from './InAppChannel.js'
+import type { NotificationChannel } from './notification-channel.js'
+import { emailChannel } from './email-channel.js'
+import { pushChannel } from './push-channel.js'
+import { inAppChannel } from './in-app-channel.js'
 
 /**
  * Channel registry that maintains all available notification channels.

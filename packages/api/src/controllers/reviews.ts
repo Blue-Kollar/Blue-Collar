@@ -3,7 +3,7 @@ import { db } from '@/db.js'
 import { sendModerationEmail } from '@/mailer/index.js'
 import * as reviewService from '@/services/review.service.js'
 import { AppError, ErrorCode } from '@/utils/app-error.js'
-import { catchAsync } from '@/utils/catchAsync.js'
+import { catchAsync } from '@/utils/catch-async.js'
 import { createPaginationHelper } from '@/utils/pagination.js'
 import { sanitizeText } from '@/utils/sanitize.js'
 

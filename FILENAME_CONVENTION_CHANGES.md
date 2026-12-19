@@ -194,6 +194,18 @@ Run: `pnpm install`
 
 ---
 
+## Follow-up: Standardize file naming (#2096)
+
+The #1691 rename pass left outliers behind. `unicorn/filename-case` (kebab-case) was reporting them in `packages/api` and `packages/app`, so this follow-up renames every remaining violation and rewrites the imports that point at them.
+
+- **Renamed (45 files):** 38 in `packages/api/src` (for example `utils/catchAsync.ts` → `utils/catch-async.ts`, `middleware/rateLimit.ts` → `middleware/rate-limit.ts`, `services/channels/EmailChannel.ts` → `services/channels/email-channel.ts`) and 7 in `packages/app/src` (for example `lib/queryClient.ts` → `lib/query-client.ts`, `components/Dashboard/workerTableColumns.tsx` → `components/Dashboard/worker-table-columns.tsx`). Run `git log --follow` on any renamed file to see its history.
+- **Imports:** 240 relative and `@/` specifiers across 161 files were updated to the new paths, including `vi.mock` targets in tests.
+- **Result:** `unicorn/filename-case` reports 0 errors in `packages/api` and `packages/app`.
+- **Lint config repaired:** the shared `eslint-base-rules.js` declared `importRules` twice, which made every ESLint 9 package config crash on load. The deep-relative-import rule that was shadowed is now exported as `restrictedImportRules`. `packages/types/eslint.config.js` now imports `eslint-plugin-import-x`, and `packages/app/.eslintrc.js` no longer lists the `i18next` plugin, which was never installed and no rule uses.
+- **Lockfile:** `pnpm-lock.yaml` now includes `eslint-plugin-import-x`, which `package.json` already declared. `pnpm install --frozen-lockfile` (the CI default) failed before this.
+
+Exceptions to the convention are the ones listed in **File Naming Rules** above, implemented as `ignore` patterns in `eslint-base-rules.js`. The `ignore` list is the only place an exception is recorded, so a new exception needs an entry there and a line in this section.
+
 ## Acceptance Criteria Status
 
 - ✅ **Filename rule passes**: ESLint configuration is in place

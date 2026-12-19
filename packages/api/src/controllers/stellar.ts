@@ -1,6 +1,6 @@
 import type { Request, Response } from 'express'
 import * as stellarService from '@/services/stellar.service.js'
-import { catchAsync } from '@/utils/catchAsync.js'
+import { catchAsync } from '@/utils/catch-async.js'
 import { AppError, ErrorCode } from '@/utils/app-error.js'
 import { WorkerResource } from '@/resources/index.js'
 

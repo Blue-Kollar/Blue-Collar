@@ -11,7 +11,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 
 // ── Mock offline queue ─────────────────────────────────────────────────────────
 
-vi.mock('@/lib/offlineQueue', () => ({
+vi.mock('@/lib/offline-queue', () => ({
   queueOfflineAction: vi.fn(),
 }))
 
@@ -23,7 +23,7 @@ vi.mock('@/hooks/useToast', () => ({
 }))
 
 import { useOfflineActions } from '@/hooks/useOfflineActions'
-import { queueOfflineAction } from '@/lib/offlineQueue'
+import { queueOfflineAction } from '@/lib/offline-queue'
 
 const mockQueue = queueOfflineAction as ReturnType<typeof vi.fn>
 

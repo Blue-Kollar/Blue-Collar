@@ -28,7 +28,7 @@ import { withAuth, withAuthAndValidation } from '@/middleware/composition.js'
 import { upload, handleMulterError } from '@/middleware/upload.js'
 import { createWorkerRules, listWorkersQuerySchema, searchWorkersQuerySchema, advancedSearchRules } from '@/validations/index.js'
 import { cacheMiddleware, CacheTTL } from '@/middleware/cache.js'
-import { contactRateLimit, generalRateLimit } from '@/middleware/rateLimit.js'
+import { contactRateLimit, generalRateLimit } from '@/middleware/rate-limit.js'
 import { getWorkerWithRatings } from '@/services/worker.service.js'
 
 import { idempotency } from '@/middleware/idempotency.js'

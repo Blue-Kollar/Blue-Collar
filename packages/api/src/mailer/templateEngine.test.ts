@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 vi.mock('node:fs', () => ({ readFileSync: vi.fn() }))
 
 import { readFileSync } from 'node:fs'
-import { render } from './templateEngine.js'
+import { render } from './template-engine.js'
 
 const mockReadFileSync = vi.mocked(readFileSync)
 

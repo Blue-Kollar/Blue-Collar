@@ -23,7 +23,7 @@ const {
 /** @type {import('eslint').Linter.Config} */
 module.exports = {
   extends: ['next/core-web-vitals', 'next/typescript'],
-  plugins: ['unicorn', 'i18next'],
+  plugins: ['unicorn'],
   parserOptions: {
     // Required by @typescript-eslint/no-deprecated (#1688).
     project: './tsconfig.json',

@@ -41,7 +41,7 @@ vi.mock('../config/env.js', () => ({
 }))
 
 vi.mock('../config/passport.js', () => ({ default: { initialize: () => (_: any, __: any, next: any) => next() } }))
-vi.mock('../middleware/requestLogger.js', () => ({ requestLogger: (_: any, __: any, next: any) => next() }))
+vi.mock('../middleware/request-logger.js', () => ({ requestLogger: (_: any, __: any, next: any) => next() }))
 vi.mock('../events/index.js', () => ({ registerEventHandlers: vi.fn() }))
 vi.mock('../mailer/transport.js', () => ({ transporter: { sendMail: vi.fn() } }))
 

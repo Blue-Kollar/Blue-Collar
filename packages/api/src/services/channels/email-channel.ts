@@ -1,4 +1,4 @@
-import type { NotificationChannel, NotificationMessage, DeliveryResult } from './NotificationChannel.js'
+import type { NotificationChannel, NotificationMessage, DeliveryResult } from './notification-channel.js'
 import { transporter } from '@/mailer/transport.js'
 import { notificationRepository } from '@/repositories/notification.repository.js'
 import { logger } from '@/config/logger.js'

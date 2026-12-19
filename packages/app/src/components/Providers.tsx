@@ -5,7 +5,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { NextIntlClientProvider, type AbstractIntlMessages } from "next-intl";
 import { ThemeProvider } from "next-themes";
 import { Toaster } from "sonner";
-import { queryClient } from "@/lib/queryClient";
+import { queryClient } from "@/lib/query-client";
 
 interface ProvidersProps {
   children: ReactNode;

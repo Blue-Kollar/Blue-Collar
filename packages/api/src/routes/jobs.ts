@@ -10,8 +10,8 @@ import {
   validateAppStatus, validateSendMessage, validateListQuery,
 } from '@/services/job.service.js'
 import { authenticate } from '@/middleware/auth.js'
-import { publicReadRateLimiter } from '@/config/rateLimiter.js'
-import { jobsWriteRateLimiter } from '@/middleware/rateLimit.js'
+import { publicReadRateLimiter } from '@/config/rate-limiter.js'
+import { jobsWriteRateLimiter } from '@/middleware/rate-limit.js'
 
 const router = Router()
 

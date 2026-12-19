@@ -16,7 +16,7 @@
  *
  * ─── Usage ───────────────────────────────────────────────────────────────────
  *
- *   import { MockStellarRpcServer } from '../clients/mockStellarRpcServer.js'
+ *   import { MockStellarRpcServer } from './mock-stellar-rpc-server.js'
  *
  *   describe('StellarClient', () => {
  *     const server = new MockStellarRpcServer()

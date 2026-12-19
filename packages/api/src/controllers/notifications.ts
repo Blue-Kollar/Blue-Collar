@@ -1,6 +1,6 @@
 import type { Request, Response } from 'express'
 import * as notificationService from '@/services/notification.service.js'
-import { catchAsync } from '@/utils/catchAsync.js'
+import { catchAsync } from '@/utils/catch-async.js'
 import { AppError, ErrorCode } from '@/utils/app-error.js'
 import { db } from '@/db.js'
 

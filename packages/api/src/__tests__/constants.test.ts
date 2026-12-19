@@ -9,7 +9,7 @@
  */
 
 import { describe, it, expect } from 'vitest'
-import { HttpStatus, HttpStatusCode } from '../constants/httpStatus.js'
+import { HttpStatus, HttpStatusCode } from '../constants/http-status.js'
 import { ErrorMessages } from '../constants/errors.js'
 import * as ConstantsIndex from '../constants/index.js'
 

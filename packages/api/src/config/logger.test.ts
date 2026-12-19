@@ -7,9 +7,9 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import type { Logger } from 'pino'
 import { z } from 'zod'
 import { AppError } from '../errors/AppError'
-import { errorHandler } from '../middleware/errorHandler'
+import { errorHandler } from '../middleware/error-handler'
 import { validate } from '../middleware/validate'
-import { requestIdMiddleware } from '../middleware/requestId'
+import { requestIdMiddleware } from '../middleware/request-id'
 import { logger as appLogger } from './logger'
 
 /**

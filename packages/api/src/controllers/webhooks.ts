@@ -1,6 +1,6 @@
 import type { Request, Response } from 'express'
 import * as webhookService from '@/services/webhook.service.js'
-import { catchAsync } from '@/utils/catchAsync.js'
+import { catchAsync } from '@/utils/catch-async.js'
 import { AppError, ErrorCode } from '@/utils/app-error.js'
 
 const VALID_EVENTS = [

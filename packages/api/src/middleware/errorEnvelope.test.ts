@@ -6,9 +6,9 @@
 import { describe, it, expect } from 'vitest'
 import express from 'express'
 import request from 'supertest'
-import { errorHandler, notFoundHandler } from './errorHandler.js'
+import { errorHandler, notFoundHandler } from './error-handler.js'
 import { AppError, ErrorCode } from '@/utils/app-error.js'
-import { catchAsync } from '@/utils/catchAsync.js'
+import { catchAsync } from '@/utils/catch-async.js'
 
 function buildApp() {
   const app = express()

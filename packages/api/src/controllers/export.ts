@@ -12,7 +12,7 @@
 import type { Request, Response } from 'express'
 import { db } from '@/db.js'
 import { log } from '@/services/audit.service.js'
-import { catchAsync } from '@/utils/catchAsync.js'
+import { catchAsync } from '@/utils/catch-async.js'
 import { CsvWriter } from '@/utils/csv-writer.js'
 
 export const exportWorkers = catchAsync(async (req: Request, res: Response) => {

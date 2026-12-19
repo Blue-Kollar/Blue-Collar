@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
 import * as messagingService from '@/services/messaging.service.js';
-import { catchAsync } from '@/utils/catchAsync.js';
+import { catchAsync } from '@/utils/catch-async.js';
 import { AppError, ErrorCode } from '@/utils/app-error.js';
 import { sanitizeString } from '@/utils/sanitize.js';
 import { parsePaginationParams } from '@/utils/pagination.js';

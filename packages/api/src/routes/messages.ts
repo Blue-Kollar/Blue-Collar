@@ -1,7 +1,7 @@
 import express from 'express'
 import { authenticate } from '@/middleware/auth.js'
 import * as messagesController from '@/controllers/messages.js'
-import { generalRateLimit } from '@/middleware/rateLimit.js'
+import { generalRateLimit } from '@/middleware/rate-limit.js'
 
 const router = express.Router()
 

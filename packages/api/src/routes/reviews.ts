@@ -1,6 +1,6 @@
 import { Router } from 'express'
 import { authenticate, authorize } from '@/middleware/auth.js'
-import { publicReadRateLimiter } from '@/config/rateLimiter.js'
+import { publicReadRateLimiter } from '@/config/rate-limiter.js'
 import {
   listReviews,
   createReview,

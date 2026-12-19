@@ -1,4 +1,4 @@
-import type { NotificationChannel, NotificationMessage, DeliveryResult } from './NotificationChannel.js'
+import type { NotificationChannel, NotificationMessage, DeliveryResult } from './notification-channel.js'
 import { sendPushNotification } from '../push.service.js'
 import { logger } from '@/config/logger.js'
 import { nowUtc } from '@/utils/date.js'

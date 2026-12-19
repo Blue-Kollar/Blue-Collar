@@ -20,7 +20,7 @@
  * Issue: [Testing] Add mock Stellar/Soroban RPC service for deterministic backend tests
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { MockStellarRpcServer } from '@/clients/mockStellarRpcServer.js';
+import { MockStellarRpcServer } from '@/clients/mock-stellar-rpc-server.js';
 
 // ─── Env (read at module-load time by horizon-poller.service.ts) ─────────────
 // `vi.hoisted` runs before the hoisted imports below, so the poller module sees

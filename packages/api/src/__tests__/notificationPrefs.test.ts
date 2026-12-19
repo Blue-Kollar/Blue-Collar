@@ -1,4 +1,4 @@
-import { isNotificationEnabled, seedDefaultPreferences } from "../services/notificationPreferences.service";
+import { isNotificationEnabled, seedDefaultPreferences } from "../services/notification-preferences.service";
 
 jest.mock("@prisma/client", () => {
   const mockFind = jest.fn();

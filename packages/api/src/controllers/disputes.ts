@@ -5,7 +5,7 @@
  */
 import type { Request, Response } from 'express'
 import { z } from 'zod'
-import { catchAsync } from '@/utils/catchAsync.js'
+import { catchAsync } from '@/utils/catch-async.js'
 import { validate } from '@/middleware/validate.js'
 import { sanitizeText } from '@/utils/sanitize.js'
 import * as contractsService from '@/services/contracts.service.js'

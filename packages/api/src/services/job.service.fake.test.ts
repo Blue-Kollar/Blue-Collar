@@ -7,7 +7,7 @@
  */
 import { describe, it, expect, beforeEach } from 'vitest'
 import { createJobService } from './job.service.js'
-import { FakeJobRepository } from '../__tests__/helpers/fakeRepositories.js'
+import { FakeJobRepository } from '../__tests__/helpers/fake-repositories.js'
 import { AppError } from '../utils/app-error.js'
 
 describe('createJobService (fake repository)', () => {

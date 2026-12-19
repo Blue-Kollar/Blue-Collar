@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { WifiOff, Loader2 } from "lucide-react";
-import { getOfflineQueue } from "@/lib/offlineQueue";
+import { getOfflineQueue } from "@/lib/offline-queue";
 import { useTranslations } from "next-intl";
 
 export default function OfflineBanner() {

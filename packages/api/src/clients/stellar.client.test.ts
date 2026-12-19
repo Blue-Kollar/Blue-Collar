@@ -17,7 +17,7 @@ import {
   MOCK_HORIZON_TX_HASH,
   MOCK_HORIZON_BALANCE,
   MOCK_HORIZON_SEQUENCE,
-} from './mockStellarRpcServer.js'
+} from './mock-stellar-rpc-server.js'
 
 // ─── Shared server instance ───────────────────────────────────────────────────
 //

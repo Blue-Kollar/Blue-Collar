@@ -8,9 +8,9 @@
  */
 import { expect, vi } from 'vitest';
 import type { NextFunction, Request, Response } from 'express';
-import { errorHandler } from '../../middleware/errorHandler.js';
-import type { ErrorEnvelope } from '../../middleware/errorHandler.js';
-import { makeNext, makeReq, makeRes } from './testHarness.js';
+import { errorHandler } from '../../middleware/error-handler.js';
+import type { ErrorEnvelope } from '../../middleware/error-handler.js';
+import { makeNext, makeReq, makeRes } from './test-harness.js';
 
 export const ERROR_TRACE_ID = 'req-error-path-test';
 

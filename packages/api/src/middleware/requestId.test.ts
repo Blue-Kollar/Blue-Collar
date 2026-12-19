@@ -11,7 +11,7 @@
  */
 import { describe, it, expect, vi } from 'vitest'
 import type { Request, Response, NextFunction } from 'express'
-import { requestId } from './requestId.js'
+import { requestId } from './request-id.js'
 
 // ── Minimal mock factories ────────────────────────────────────────────────────
 

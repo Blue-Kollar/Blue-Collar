@@ -1,6 +1,6 @@
 import type { Request, Response } from 'express'
 import * as insuranceService from '@/services/insurance.service.js'
-import { catchAsync } from '@/utils/catchAsync.js'
+import { catchAsync } from '@/utils/catch-async.js'
 import { AppError, ErrorCode } from '@/utils/app-error.js'
 
 export const uploadInsurance = catchAsync(async (req: Request, res: Response) => {

@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fireEvent, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { renderWithIntl } from "./renderWithIntl";
+import { renderWithIntl } from "./render-with-intl";
 import ErrorBoundary from "@/components/ErrorBoundary";
 
 const appRoot = resolve(__dirname, "../app/[locale]");

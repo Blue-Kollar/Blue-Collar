@@ -6,7 +6,7 @@
  */
 import type { Request, Response } from 'express'
 import { db } from '@/db.js'
-import { catchAsync } from '@/utils/catchAsync.js'
+import { catchAsync } from '@/utils/catch-async.js'
 
 export const toggleHelpful = catchAsync(async (req: Request, res: Response) => {
   const { reviewId } = req.params

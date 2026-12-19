@@ -86,7 +86,7 @@ vi.mock('@/config/redis.js', () => ({
   redis: { options: { host: 'localhost', port: 6379 }, connect: vi.fn() },
 }))
 
-vi.mock('@/utils/gracefulShutdown.js', () => ({
+vi.mock('@/utils/graceful-shutdown.js', () => ({
   registerGracefulShutdown: vi.fn(),
 }))
 
@@ -103,9 +103,9 @@ import { createWalletService } from '@/services/wallet.service.js'
 import { walletRepository } from '@/repositories/wallet.repository.js'
 import * as contactRequestService from '@/services/contact-request.service.js'
 import { createContactRequest } from '@/controllers/contact-request.js'
-import { render } from '@/mailer/templateEngine.js'
+import { render } from '@/mailer/template-engine.js'
 import { sendVerificationStatusEmail } from '@/mailer/index.js'
-import { EmailChannel } from '@/services/channels/EmailChannel.js'
+import { EmailChannel } from '@/services/channels/email-channel.js'
 import { transporter } from '@/mailer/transport.js'
 import type { EmailJobData } from '@/queue/index.js'
 

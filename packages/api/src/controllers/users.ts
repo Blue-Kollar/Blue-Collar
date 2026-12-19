@@ -4,7 +4,7 @@
  * All error handling flows through the global errorHandler middleware via catchAsync.
  */
 import type { Request, Response } from 'express'
-import { catchAsync } from '@/utils/catchAsync.js'
+import { catchAsync } from '@/utils/catch-async.js'
 import { AppError, ErrorCode } from '@/utils/app-error.js'
 import { db } from '@/db.js'
 import { sanitizeUser } from '@/models/user.model.js'

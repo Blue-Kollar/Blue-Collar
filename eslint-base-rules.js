@@ -128,7 +128,11 @@ const i18nRules = {
   ],
 };
 
-const importRules = {
+/**
+ * Deep relative import restriction (#1888). Not spread into package configs
+ * yet; kept separate from `importRules` (#1893), which packages consume.
+ */
+const restrictedImportRules = {
   'no-restricted-imports': [
     'warn',
     {
@@ -217,6 +221,7 @@ module.exports = {
   filenameRules,
   deprecationRules,
   i18nRules,
+  restrictedImportRules,
   importRules,
   typeDefinitionRules,
 }

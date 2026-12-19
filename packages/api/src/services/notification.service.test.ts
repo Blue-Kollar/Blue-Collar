@@ -76,8 +76,8 @@ import {
   isInQuietHours,
   createNotificationService,
 } from './notification.service.js'
-import type { NotificationChannel } from './channels/NotificationChannel.js'
-import { ChannelRegistry } from './channels/ChannelRegistry.js'
+import type { NotificationChannel } from './channels/notification-channel.js'
+import { ChannelRegistry } from './channels/channel-registry.js'
 import { nowUtc } from '@/utils/date.js'
 
 const USER_ID = 'user-unit-001'

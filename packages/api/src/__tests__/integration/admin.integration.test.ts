@@ -46,7 +46,7 @@ vi.mock('../../openapi/docs.js', async () =>
 vi.mock('../../config/passport.js', async () =>
   (await import('../test-harness.js')).infraMocks.passport(),
 );
-vi.mock('../../middleware/requestLogger.js', async () =>
+vi.mock('../../middleware/request-logger.js', async () =>
   (await import('../test-harness.js')).infraMocks.requestLogger(),
 );
 vi.mock('../../queue/index.js', async () =>
@@ -55,13 +55,13 @@ vi.mock('../../queue/index.js', async () =>
 vi.mock('../../events/index.js', async () =>
   (await import('../test-harness.js')).infraMocks.events(),
 );
-vi.mock('../../config/rateLimiter.js', async () =>
+vi.mock('../../config/rate-limiter.js', async () =>
   (await import('../test-harness.js')).infraMocks.rateLimiter(),
 );
-vi.mock('../../middleware/versionRateLimit.js', async () =>
+vi.mock('../../middleware/version-rate-limit.js', async () =>
   (await import('../test-harness.js')).infraMocks.versionRateLimit(),
 );
-vi.mock('../../middleware/userRateLimit.js', async () =>
+vi.mock('../../middleware/user-rate-limit.js', async () =>
   (await import('../test-harness.js')).infraMocks.userRateLimit(),
 );
 vi.mock('../../mailer/transport.js', async () =>

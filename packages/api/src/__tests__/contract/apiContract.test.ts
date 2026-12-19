@@ -30,7 +30,7 @@ import {
   ReadinessResponseSchema,
   PaginatedSchema,
   AccountInfoSchema,
-} from './responseSchemas.js';
+} from './response-schemas.js';
 
 // ── Fixtures (representative Prisma-shaped records) ───────────────────────────
 

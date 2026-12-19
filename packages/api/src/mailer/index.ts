@@ -1,6 +1,6 @@
 import { transporter } from './transport.js'
 import { logger } from '@/config/logger.js'
-import { render } from './templateEngine.js'
+import { render } from './template-engine.js'
 import { config } from '@/config/config.js'
 import { escapeHtml } from '@/utils/sanitize.js'
 

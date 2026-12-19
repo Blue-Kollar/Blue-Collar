@@ -13,7 +13,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import * as api from "@/lib/api";
-import { queryKeys } from "@/lib/queryClient";
+import { queryKeys } from "@/lib/query-client";
 import type { Worker, ApiResponse, Meta } from "@/types";
 
 // ─── Queries ──────────────────────────────────────────────────────────────────

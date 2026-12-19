@@ -19,10 +19,10 @@ import {
   verifyBackupCode,
   disable2FA,
   regenerateBackupCodes,
-} from '@/controllers/twoFactor.js'
+} from '@/controllers/two-factor.js'
 import { authenticate } from '@/middleware/auth.js'
 import { validate } from '@/middleware/validate.js'
-import { moderateAuthRateLimiter, strictAuthRateLimiter } from '@/config/rateLimiter.js'
+import { moderateAuthRateLimiter, strictAuthRateLimiter } from '@/config/rate-limiter.js'
 import passport from '@/config/passport.js'
 import {
   registerRules,

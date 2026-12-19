@@ -5,7 +5,7 @@
 import { describe, it, expect } from 'vitest'
 import express from 'express'
 import request from 'supertest'
-import { publicWriteRateLimiter } from './rateLimiter'
+import { publicWriteRateLimiter } from './rate-limiter'
 
 describe('publicWriteRateLimiter (#1817)', () => {
   it('returns 429 with Retry-After after the window limit is reached', async () => {

@@ -97,7 +97,7 @@ export const requestLogger = pinoHttp({
  * automatically correlated with the originating HTTP request:
  *
  * ```ts
- * import { childLogger } from '@/middleware/requestLogger.js'
+ * import { childLogger } from '@/middleware/request-logger.js'
  *
  * function handleRequest(req: Request) {
  *   const log = childLogger(req)

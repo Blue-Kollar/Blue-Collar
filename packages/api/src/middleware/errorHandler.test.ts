@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { errorHandler, notFoundHandler } from './errorHandler.js'
+import { errorHandler, notFoundHandler } from './error-handler.js'
 import { AppError } from '../utils/app-error.js'
 import type { Request, Response, NextFunction } from 'express'
 

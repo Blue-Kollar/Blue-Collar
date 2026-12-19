@@ -1,5 +1,5 @@
 import type { Request, Response } from 'express'
-import { catchAsync } from '@/utils/catchAsync.js'
+import { catchAsync } from '@/utils/catch-async.js'
 import { AppError, ErrorCode } from '@/utils/app-error.js'
 import { createServiceLogger } from '@/utils/logger.js'
 

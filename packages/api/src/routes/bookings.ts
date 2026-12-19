@@ -3,7 +3,7 @@
  */
 import { Router } from 'express'
 import { authenticate } from '@/middleware/auth.js'
-import { bookingRateLimit } from '@/middleware/rateLimit.js'
+import { bookingRateLimit } from '@/middleware/rate-limit.js'
 import {
   createBooking,
   confirmBooking,

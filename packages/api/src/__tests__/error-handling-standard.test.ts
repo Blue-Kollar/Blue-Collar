@@ -13,7 +13,7 @@
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import type { Request, Response, NextFunction } from 'express'
-import { errorHandler } from '../middleware/errorHandler.js'
+import { errorHandler } from '../middleware/error-handler.js'
 import { AppError, ErrorCode } from '../utils/app-error.js'
 
 // ── helpers ───────────────────────────────────────────────────────────────────
@@ -124,7 +124,7 @@ describe('errorHandler — PII / stack-trace safety', () => {
 
 describe('catchAsync — forwards thrown errors to next()', () => {
   it('calls next() with the thrown error when a wrapped handler throws', async () => {
-    const { catchAsync } = await import('../utils/catchAsync.js')
+    const { catchAsync } = await import('../utils/catch-async.js')
     const thrownError = new AppError('oops', 400, true, ErrorCode.VALIDATION_ERROR)
     const handler = catchAsync(async () => { throw thrownError })
     const next = vi.fn()
@@ -133,7 +133,7 @@ describe('catchAsync — forwards thrown errors to next()', () => {
   })
 
   it('does not call next() when the handler resolves normally', async () => {
-    const { catchAsync } = await import('../utils/catchAsync.js')
+    const { catchAsync } = await import('../utils/catch-async.js')
     const handler = catchAsync(async (_req: any, res: any) => { res.json({ ok: true }) })
     const next = vi.fn()
     await handler(makeReq(), makeRes(), next)
