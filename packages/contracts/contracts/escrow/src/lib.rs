@@ -21,7 +21,7 @@
 
 use bluecollar_types::events::{ContractPaused, ContractUnpaused, RoleGranted, RoleRevoked};
 use bluecollar_types::ContractError;
-use soroban_sdk::{contract, contractimpl, symbol_short, Address, BytesN, Env, Symbol, Vec};
+use soroban_sdk::{contract, contractimpl, Address, BytesN, Env, Symbol, Vec};
 
 mod logic;
 mod storage;

@@ -600,7 +600,7 @@ mod upgrade_framework {
         init(&env, &contract, &admin, 0, &fee_recipient);
         let hash = BytesN::from_array(&env, &[1u8; 32]);
         assert_eq!(
-            MarketContractClient::new(&env, &contract).try_upgrade(&hash),
+            MarketContractClient::new(&env, &contract).try_upgrade(&admin, &hash),
             Err(Ok(ContractError::MissingRole))
         );
     }
