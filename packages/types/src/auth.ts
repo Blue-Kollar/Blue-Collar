@@ -40,7 +40,7 @@ export interface User {
 }
 
 /** Alias for backward compatibility */
-export type AuthUser = User
+export type AuthUser = User;
 
 export interface LoginForm {
   email: string;

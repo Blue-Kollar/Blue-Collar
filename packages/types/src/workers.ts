@@ -51,7 +51,7 @@ export interface CreateWorkerDTO {
   locationId?: string;
 }
 
-export type UpdateWorkerDTO = Partial<CreateWorkerDTO>
+export type UpdateWorkerDTO = Partial<CreateWorkerDTO>;
 
 export interface WorkerForm {
   name: string;

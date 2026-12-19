@@ -125,7 +125,9 @@ describe('[#2092] shared DTOs are not re-declared in other packages', () => {
       const source = readFileSync(join(PACKAGES_DIR, rel), 'utf8');
       const declared = [...source.matchAll(DECLARATION)].some((m) => m[1] === name);
       expect(declared, `Stale exception ${key}: declaration no longer exists`).toBe(true);
-      expect(shared.has(name), `Stale exception ${key}: name is no longer a shared type`).toBe(true);
+      expect(shared.has(name), `Stale exception ${key}: name is no longer a shared type`).toBe(
+        true,
+      );
     }
   });
 });

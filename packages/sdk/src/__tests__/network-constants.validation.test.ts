@@ -11,11 +11,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath, URL } from 'node:url';
 import { describe, it, expect } from 'vitest';
-import {
-  STELLAR_NETWORKS,
-  getStellarNetworkConfig,
-  parseStellarNetwork,
-} from '../constants.js';
+import { STELLAR_NETWORKS, getStellarNetworkConfig, parseStellarNetwork } from '../constants.js';
 import {
   explorerTxUrl,
   formatWalletAddress,
@@ -84,10 +80,9 @@ describe('[#2095] per-network endpoint validation', () => {
 describe('[#2095] no hardcoded Stellar URLs or contract IDs outside config modules', () => {
   // Modules that are allowed to contain the literals, because they are the
   // single place the app reads them from.
-  const ALLOWED = new Set([
-    'app/src/config/stellar.ts',
-  ]);
-  const URL_PATTERN = /https?:\/\/(?:horizon|soroban|friendbot)[\w.-]*\.stellar\.(?:org|gateway\.fm)|stellar\.expert\/explorer|sorobanrpc\.com/;
+  const ALLOWED = new Set(['app/src/config/stellar.ts']);
+  const URL_PATTERN =
+    /https?:\/\/(?:horizon|soroban|friendbot)[\w.-]*\.stellar\.(?:org|gateway\.fm)|stellar\.expert\/explorer|sorobanrpc\.com/;
   const CONTRACT_ID_PATTERN = /['"]C[A-Z2-7]{55}['"]/;
 
   function sourceFiles(dir: string): string[] {
@@ -116,7 +111,10 @@ describe('[#2095] no hardcoded Stellar URLs or contract IDs outside config modul
         if (URL_PATTERN.test(text) || CONTRACT_ID_PATTERN.test(text)) offenders.push(rel);
       }
     }
-    expect(offenders, 'Hardcoded Stellar URL or contract ID; use @bluecollar/sdk/constants').toEqual([]);
+    expect(
+      offenders,
+      'Hardcoded Stellar URL or contract ID; use @bluecollar/sdk/constants',
+    ).toEqual([]);
   });
 });
 
@@ -130,9 +128,9 @@ describe('[#2094] shared amount and address helpers', () => {
   it('never returns a longer string than the input', () => {
     for (let len = 0; len <= 12; len++) {
       const input = 'A'.repeat(len);
-      expect(formatWalletAddress(input, { prefixLength: 6, suffixLength: 4 }).length).toBeLessThanOrEqual(
-        Math.max(len, 0),
-      );
+      expect(
+        formatWalletAddress(input, { prefixLength: 6, suffixLength: 4 }).length,
+      ).toBeLessThanOrEqual(Math.max(len, 0));
     }
   });
 
