@@ -18,6 +18,7 @@ const {
   filenameRules,
   deprecationRules,
   importRules,
+  pathAliasRules,
 } = require('../../eslint-base-rules.js');
 
 /** @type {import('eslint').Linter.Config} */
@@ -38,6 +39,7 @@ module.exports = {
     // sanctioned place for console output; see the override below.
     'no-console': 'error',
     ...filenameRules,
+    ...pathAliasRules,
     ...importRules,
 
     // ── Deprecation detection (#1688) ──────────────────────────────────────

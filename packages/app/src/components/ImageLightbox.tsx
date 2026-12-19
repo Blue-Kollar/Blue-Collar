@@ -1,8 +1,8 @@
-"use client";
+'use client';
 
-import { useEffect, useRef, useState, useCallback } from "react";
-import { X, ZoomIn, ZoomOut, RotateCcw } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useEffect, useRef, useState, useCallback } from 'react';
+import { X, ZoomIn, ZoomOut, RotateCcw } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 interface Props {
   src: string;
@@ -15,7 +15,7 @@ const MAX_SCALE = 4;
 const ZOOM_STEP = 0.75;
 
 export default function ImageLightbox({ src, alt, onClose }: Props) {
-  const t = useTranslations("componentText");
+  const t = useTranslations('componentText');
   const [loaded, setLoaded] = useState(false);
   const [scale, setScale] = useState(1);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
@@ -34,8 +34,8 @@ export default function ImageLightbox({ src, alt, onClose }: Props) {
       dialog
         ? Array.from(
             dialog.querySelectorAll<HTMLElement>(
-              'button:not([disabled]), [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-            )
+              'button:not([disabled]), [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+            ),
           )
         : [];
     const first = focusables()[0];
@@ -50,17 +50,17 @@ export default function ImageLightbox({ src, alt, onClose }: Props) {
   // ESC to close + Tab focus trap
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
+      if (e.key === 'Escape') {
         onClose();
         return;
       }
-      if (e.key !== "Tab") return;
+      if (e.key !== 'Tab') return;
       const dialog = dialogRef.current;
       if (!dialog) return;
       const focusables = Array.from(
         dialog.querySelectorAll<HTMLElement>(
-          'button:not([disabled]), [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-        )
+          'button:not([disabled]), [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+        ),
       );
       if (focusables.length === 0) {
         e.preventDefault();
@@ -80,19 +80,23 @@ export default function ImageLightbox({ src, alt, onClose }: Props) {
         firstEl.focus();
       }
     };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
   }, [onClose]);
-=======
 
   // Prevent body scroll while open
   useEffect(() => {
     const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => { document.body.style.overflow = prev; };
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
   }, []);
 
-  const reset = useCallback(() => { setScale(1); setOffset({ x: 0, y: 0 }); }, []);
+  const reset = useCallback(() => {
+    setScale(1);
+    setOffset({ x: 0, y: 0 });
+  }, []);
 
   const zoom = useCallback((delta: number) => {
     setScale((s) => {
@@ -122,7 +126,9 @@ export default function ImageLightbox({ src, alt, onClose }: Props) {
       y: offsetAtDragStart.current.y + (e.clientY - dragStart.current.y),
     });
   };
-  const onMouseUp = () => { dragging.current = false; };
+  const onMouseUp = () => {
+    dragging.current = false;
+  };
 
   // Touch pinch-zoom + drag
   const lastTouchDist = useRef<number | null>(null);
@@ -130,7 +136,7 @@ export default function ImageLightbox({ src, alt, onClose }: Props) {
     if (e.touches.length === 2) {
       lastTouchDist.current = Math.hypot(
         e.touches[1]!.clientX - e.touches[0]!.clientX,
-        e.touches[1]!.clientY - e.touches[0]!.clientY
+        e.touches[1]!.clientY - e.touches[0]!.clientY,
       );
     } else if (e.touches.length === 1 && scale > 1) {
       dragging.current = true;
@@ -142,7 +148,7 @@ export default function ImageLightbox({ src, alt, onClose }: Props) {
     if (e.touches.length === 2 && lastTouchDist.current !== null) {
       const dist = Math.hypot(
         e.touches[1]!.clientX - e.touches[0]!.clientX,
-        e.touches[1]!.clientY - e.touches[0]!.clientY
+        e.touches[1]!.clientY - e.touches[0]!.clientY,
       );
       const delta = (dist - lastTouchDist.current) / 80;
       zoom(delta);
@@ -178,7 +184,7 @@ export default function ImageLightbox({ src, alt, onClose }: Props) {
           type="button"
           onClick={() => zoom(ZOOM_STEP)}
           disabled={scale >= MAX_SCALE}
-          aria-label={t("zoomIn")}
+          aria-label={t('zoomIn')}
           className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 disabled:opacity-40 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
         >
           <ZoomIn size={18} aria-hidden="true" />
@@ -187,7 +193,7 @@ export default function ImageLightbox({ src, alt, onClose }: Props) {
           type="button"
           onClick={() => zoom(-ZOOM_STEP)}
           disabled={scale <= MIN_SCALE}
-          aria-label={t("zoomOut")}
+          aria-label={t('zoomOut')}
           className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 disabled:opacity-40 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
         >
           <ZoomOut size={18} aria-hidden="true" />
@@ -195,7 +201,7 @@ export default function ImageLightbox({ src, alt, onClose }: Props) {
         <button
           type="button"
           onClick={reset}
-          aria-label={t("resetZoom")}
+          aria-label={t('resetZoom')}
           className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
         >
           <RotateCcw size={16} aria-hidden="true" />
@@ -203,7 +209,7 @@ export default function ImageLightbox({ src, alt, onClose }: Props) {
         <button
           type="button"
           onClick={onClose}
-          aria-label={t("closeImageViewer")}
+          aria-label={t('closeImageViewer')}
           className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
         >
           <X size={18} aria-hidden="true" />
@@ -229,7 +235,7 @@ export default function ImageLightbox({ src, alt, onClose }: Props) {
         onTouchStart={onTouchStart}
         onTouchMove={onTouchMove}
         onTouchEnd={onTouchEnd}
-        style={{ cursor: scale > 1 ? "grab" : "default" }}
+        style={{ cursor: scale > 1 ? 'grab' : 'default' }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -240,7 +246,7 @@ export default function ImageLightbox({ src, alt, onClose }: Props) {
           style={{
             opacity: loaded ? 1 : 0,
             transform: `scale(${scale}) translate(${offset.x / scale}px, ${offset.y / scale}px)`,
-            transition: dragging.current ? "none" : "transform 0.15s ease",
+            transition: dragging.current ? 'none' : 'transform 0.15s ease',
           }}
           draggable={false}
         />
@@ -249,7 +255,7 @@ export default function ImageLightbox({ src, alt, onClose }: Props) {
       {/* Hint */}
       {loaded && scale === 1 && (
         <p className="absolute bottom-4 left-1/2 -translate-x-1/2 text-xs text-white/50 select-none">
-          {t("imageZoomHint")}
+          {t('imageZoomHint')}
         </p>
       )}
     </div>
