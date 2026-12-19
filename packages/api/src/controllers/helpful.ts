@@ -4,9 +4,9 @@
  * Issue #1215: standardize error handling — wraps handler in `catchAsync` so
  * any rejection propagates to the global `errorHandler` middleware.
  */
-import type { Request, Response } from 'express';
 import { db } from '@/db.js';
-import { catchAsync } from '@/utils/catchAsync.js';
+import { catchAsync } from '@/utils/catch-async.js';
+import type { Request, Response } from 'express';
 
 export const toggleHelpful = catchAsync(async (req: Request, res: Response) => {
   const { reviewId } = req.params;

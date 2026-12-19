@@ -1,14 +1,14 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import * as recommendationService from './recommendation.service';
-import { db } from '@/db';
 import { redis } from '@/config/redis';
+import { db } from '@/db';
 import { formatWorker } from '@/models/worker.model';
+import * as recommendationService from './recommendation.service';
 
 vi.mock('@/db.js');
 vi.mock('@/config/redis.js');
 vi.mock('@/models/worker.model.js');
 
-type MockedDb = {
+interface MockedDb {
   userInteraction: {
     create: ReturnType<typeof vi.fn>;
     findMany: ReturnType<typeof vi.fn>;
@@ -20,13 +20,13 @@ type MockedDb = {
   worker: {
     findMany: ReturnType<typeof vi.fn>;
   };
-};
+}
 
-type MockedRedis = {
+interface MockedRedis {
   del: ReturnType<typeof vi.fn>;
   get: ReturnType<typeof vi.fn>;
   setex: ReturnType<typeof vi.fn>;
-};
+}
 
 const createMockWorker = (overrides = {}) => ({
   id: 'worker-1',

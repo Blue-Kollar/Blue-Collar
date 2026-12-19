@@ -5,7 +5,7 @@
 
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { screen, fireEvent, cleanup } from '@testing-library/react';
-import { renderWithIntl as render } from '@/__tests__/renderWithIntl';
+import { renderWithIntl as render } from '@/__tests__/render-with-intl';
 import SlotEditor from '@/components/AvailabilityCalendar/SlotEditor';
 
 afterEach(cleanup);

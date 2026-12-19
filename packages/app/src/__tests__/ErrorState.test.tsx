@@ -12,7 +12,7 @@
  * policy on when snapshots are and are not appropriate.
  */
 import { screen } from '@testing-library/react';
-import { renderWithIntl as render } from '@/__tests__/renderWithIntl';
+import { renderWithIntl as render } from '@/__tests__/render-with-intl';
 import { describe, it, expect, vi } from 'vitest';
 import ErrorState from '@/components/ErrorState';
 

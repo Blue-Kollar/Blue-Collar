@@ -148,7 +148,7 @@ describe('Dialog (Shared UI Primitive) - Accessibility', () => {
     });
 
     it('renders children content', () => {
-      render(<Dialog {...defaultProps} children={<div>Test content</div>} />);
+      render(<Dialog {...defaultProps}>{<div>Test content</div>}</Dialog>);
       expect(screen.getByText('Test content')).toBeInTheDocument();
     });
 
@@ -191,15 +191,14 @@ describe('Dialog (Shared UI Primitive) - Accessibility', () => {
   describe('Focus Trap', () => {
     it('traps focus within dialog', () => {
       const { rerender } = render(
-        <Dialog
-          {...defaultProps}
-          children={
+        <Dialog {...defaultProps}>
+          {
             <div>
               <button>First button</button>
               <button>Second button</button>
             </div>
           }
-        />,
+        </Dialog>,
       );
 
       const buttons = screen.getAllByRole('button');
@@ -230,15 +229,14 @@ describe('Dialog (Shared UI Primitive) - Accessibility', () => {
 
     it('focuses first focusable element when opened', async () => {
       render(
-        <Dialog
-          {...defaultProps}
-          children={
+        <Dialog {...defaultProps}>
+          {
             <div>
               <input type="text" placeholder="Text input" />
               <button>Submit</button>
             </div>
           }
-        />,
+        </Dialog>,
       );
 
       await waitFor(() => {
@@ -277,15 +275,14 @@ describe('Dialog (Shared UI Primitive) - Accessibility', () => {
 
     it('cycles focus on Tab key within dialog', async () => {
       render(
-        <Dialog
-          {...defaultProps}
-          children={
+        <Dialog {...defaultProps}>
+          {
             <div>
               <button data-testid="btn-1">Button 1</button>
               <button data-testid="btn-2">Button 2</button>
             </div>
           }
-        />,
+        </Dialog>,
       );
 
       const btn1 = screen.getByTestId('btn-1');
@@ -324,11 +321,9 @@ describe('Dialog (Shared UI Primitive) - Accessibility', () => {
     it('does not close dialog when clicking content area', async () => {
       const onClose = vi.fn();
       render(
-        <Dialog
-          {...defaultProps}
-          onClose={onClose}
-          children={<div data-testid="content">Content</div>}
-        />,
+        <Dialog {...defaultProps} onClose={onClose}>
+          {<div data-testid="content">Content</div>}
+        </Dialog>,
       );
 
       const content = screen.getByTestId('content');
@@ -368,17 +363,14 @@ describe('Dialog - Feature Integration', () => {
 
   it('works as Escrow dispute modal', () => {
     render(
-      <Dialog
-        isOpen={true}
-        onClose={vi.fn()}
-        title="File Dispute"
-        children={
+      <Dialog isOpen={true} onClose={vi.fn()} title="File Dispute">
+        {
           <div>
             <p>Dispute details...</p>
             <button>Submit Dispute</button>
           </div>
         }
-      />,
+      </Dialog>,
     );
 
     expect(screen.getByText('File Dispute')).toBeInTheDocument();
@@ -388,17 +380,14 @@ describe('Dialog - Feature Integration', () => {
 
   it('works as Payment confirmation modal', () => {
     render(
-      <Dialog
-        isOpen={true}
-        onClose={vi.fn()}
-        title="Confirm Payment"
-        children={
+      <Dialog isOpen={true} onClose={vi.fn()} title="Confirm Payment">
+        {
           <div>
             <p>Amount: $100</p>
             <button>Confirm</button>
           </div>
         }
-      />,
+      </Dialog>,
     );
 
     expect(screen.getByText('Confirm Payment')).toBeInTheDocument();
@@ -407,11 +396,8 @@ describe('Dialog - Feature Integration', () => {
 
   it('works as Curator selection modal', () => {
     render(
-      <Dialog
-        isOpen={true}
-        onClose={vi.fn()}
-        title="Select Curator"
-        children={
+      <Dialog isOpen={true} onClose={vi.fn()} title="Select Curator">
+        {
           <div>
             <ul>
               <li>Curator A</li>
@@ -419,7 +405,7 @@ describe('Dialog - Feature Integration', () => {
             </ul>
           </div>
         }
-      />,
+      </Dialog>,
     );
 
     expect(screen.getByText('Select Curator')).toBeInTheDocument();

@@ -9,8 +9,8 @@
  */
 
 import { describe, it, expect, vi } from 'vitest';
-import { createDisputeService } from './dispute.service.js';
 import { AppError } from '../utils/app-error.js';
+import { createDisputeService } from './dispute.service.js';
 
 // ── Mock repository ───────────────────────────────────────────────────────────
 

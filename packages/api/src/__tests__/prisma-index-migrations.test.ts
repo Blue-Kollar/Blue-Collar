@@ -5,9 +5,9 @@
  *
  * Prisma names an index `<Model>_<col1>_<col2>_idx`.
  */
-import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import { describe, it, expect } from 'vitest';
 
 const apiRoot = path.resolve(import.meta.dirname, '../..');
 const schema = readFileSync(path.join(apiRoot, 'prisma/schema.prisma'), 'utf8');

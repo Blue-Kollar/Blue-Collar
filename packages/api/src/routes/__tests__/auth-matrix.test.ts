@@ -18,8 +18,8 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import type { Request, Response, NextFunction } from 'express';
 import { makeRequest, makeResponse, makeNext } from '@bluecollar/test-utils/express';
+import type { Request, Response, NextFunction } from 'express';
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -186,12 +186,12 @@ describe('authorize middleware', () => {
 // Route authorization matrix — table tests
 // ─────────────────────────────────────────────────────────────────────────────
 
-type RouteCase = {
+interface RouteCase {
   label: string;
   /** `[role, expectedStatus]` pairs; expectedStatus undefined means "passes auth" */
   matrix: Array<[Role | null, 401 | 403 | undefined]>;
   middlewareFn: () => Array<(req: Request, res: Response, next: NextFunction) => unknown>;
-};
+}
 
 /**
  * Table of representative routes and their expected authorization outcomes.

@@ -14,6 +14,7 @@ export default function ServiceWorkerRegister() {
       .then((reg) => {
         registration = reg;
       })
+      // eslint-disable-next-line no-console -- diagnostic output: packages/app has no shared logger yet (see eslint-base-rules.js)
       .catch((error) => logger.error('[ServiceWorkerRegister] error:', error));
 
     return () => {

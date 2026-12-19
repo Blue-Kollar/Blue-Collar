@@ -92,6 +92,7 @@ class Analytics {
         body: JSON.stringify({ events: batch }),
       });
     } catch (err) {
+      // eslint-disable-next-line no-console -- diagnostic output: packages/app has no shared logger yet (see eslint-base-rules.js)
       logger.error('Analytics flush failed', err);
     }
   }

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { StellarRpcClient } from './stellar-rpc.client.js';
 import { AppError, ErrorCode } from '@/utils/app-error.js';
+import { StellarRpcClient } from './stellar-rpc.client.js';
 
 afterEach(() => {
   vi.useRealTimers();

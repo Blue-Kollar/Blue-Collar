@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { PrismaClient } from '@prisma/client';
 import { WebhookService } from './webhook.service.js';
+import type { PrismaClient } from '@prisma/client';
 
 const subscriptionCreate = vi.fn();
 const logCreate = vi.fn();

@@ -1,7 +1,7 @@
-import type { Prisma } from '@prisma/client';
 import { db } from '@/db.js';
+import type { Prisma } from '@prisma/client';
 
-export type PaginationMeta = {
+export interface PaginationMeta {
   total: number;
   page: number;
   limit: number;
@@ -10,15 +10,15 @@ export type PaginationMeta = {
   pages: number;
   hasNextPage: boolean;
   hasPrevPage: boolean;
-};
+}
 
-type PaginateArgs = {
+interface PaginateArgs {
   model: 'worker' | 'user';
   where?: Record<string, unknown>;
   include?: Record<string, unknown>;
   page: number;
   limit: number;
-};
+}
 
 /**
  * Minimal shape shared by the Prisma delegates this helper dispatches to at runtime

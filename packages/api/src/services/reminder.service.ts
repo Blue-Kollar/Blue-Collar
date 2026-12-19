@@ -1,11 +1,11 @@
 import crypto from 'node:crypto';
 import jwt from 'jsonwebtoken';
-import type { Prisma } from '@prisma/client';
-import { db } from '@/db.js';
+import { config } from '@/config/config.js';
 import { logger } from '@/config/logger.js';
+import { db } from '@/db.js';
 import { sendVerificationReminderEmail } from '@/mailer/index.js';
 import { nowUtc, addUtcMs } from '@/utils/date.js';
-import { config } from '@/config/config.js';
+import type { Prisma } from '@prisma/client';
 
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;

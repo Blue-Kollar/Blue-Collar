@@ -1,7 +1,7 @@
 import { Request, Response } from 'express';
 import * as deviceService from '@/services/device.service.js';
 import { AppError, ErrorCode } from '@/utils/app-error.js';
-import { catchAsync } from '@/utils/catchAsync.js';
+import { catchAsync } from '@/utils/catch-async.js';
 
 /**
  * List all active devices for the authenticated user

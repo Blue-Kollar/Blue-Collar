@@ -1,6 +1,15 @@
 import type { Meta, StoryObj } from '@storybook/react';
+import type { ReactNode } from 'react';
 
-const Button = ({ children, variant = 'primary', ...props }: any) => {
+const Button = ({
+  children,
+  variant = 'primary',
+  ...props
+}: {
+  children?: ReactNode;
+  variant?: string;
+  [key: string]: unknown;
+}) => {
   const baseStyles = 'px-4 py-2 rounded-md font-medium transition-colors';
   const variants: Record<string, string> = {
     primary: 'bg-blue-600 text-white hover:bg-blue-700',

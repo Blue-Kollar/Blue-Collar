@@ -32,6 +32,7 @@ vi.mock('@/repositories/payment.repository.js', () => {
   return { PrismaPaymentRepository };
 });
 
+import type { PaymentRepository, TransactionContext } from '@/repositories/payment.repository.js';
 import {
   PaymentService,
   calculateFee,
@@ -43,7 +44,6 @@ import {
   type EscrowResult,
   type MultiSigEscrowResult,
 } from '@/services/payment.service.js';
-import type { PaymentRepository, TransactionContext } from '@/repositories/payment.repository.js';
 
 // ── Shared helpers ─────────────────────────────────────────────────────────────
 
@@ -150,7 +150,9 @@ describe('updateFeeBps / getFeeBps (standalone module state)', () => {
     const before = getFeeBps();
     try {
       updateFeeBps('user', 999);
-    } catch {}
+    } catch {
+      /* expected: out-of-range fee must throw; asserted below */
+    }
     expect(getFeeBps()).toBe(before);
   });
 

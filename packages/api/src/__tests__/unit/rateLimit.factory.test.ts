@@ -60,8 +60,8 @@ vi.mock('../../config/logger.js', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), debug: vi.fn(), error: vi.fn() },
 }));
 
-import { createRateLimiter } from '../../middleware/rateLimit.js';
-import type { RateLimitConfig } from '../../config/rateLimits.js';
+import { createRateLimiter } from '../../middleware/rate-limit.js';
+import type { RateLimitConfig } from '../../config/rate-limits.js';
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 

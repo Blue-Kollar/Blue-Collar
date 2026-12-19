@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -77,9 +78,9 @@ export function QuickProfileEdit({ user, token, onSaved }: Props) {
           ) : null}
           {saved ? t('saved') : t('saveChanges')}
         </button>
-        <a href="/settings/profile" className="text-sm text-brand-600 hover:underline">
+        <Link href="/settings/profile" className="text-sm text-brand-600 hover:underline">
           {t('fullProfileSettings')}
-        </a>
+        </Link>
       </div>
     </form>
   );

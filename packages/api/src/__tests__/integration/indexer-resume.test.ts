@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import { PrismaClient } from '@prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
+import { PrismaClient } from '@prisma/client';
 import { afterEach, beforeEach, expect, it, describe, vi } from 'vitest';
 import { fetchContractEvents } from '@/services/horizon-poller.service.js';
 import { getOrCreateCursor, queryEvents } from '@/services/indexer.service.js';

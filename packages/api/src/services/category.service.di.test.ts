@@ -8,8 +8,8 @@
  * See docs/DI_PATTERN.md for the full guide.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { createCategoryService } from './category.service.js';
 import { AppError } from '../utils/app-error.js';
+import { createCategoryService } from './category.service.js';
 
 const makeMockRepo = () => ({
   findAll: vi.fn(),

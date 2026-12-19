@@ -15,6 +15,7 @@
  */
 
 import { describe, it, expect, beforeEach, vi } from 'vitest';
+import type { PaymentRepository, TransactionContext } from '@/repositories/payment.repository.js';
 import {
   PaymentService,
   type TipParams,
@@ -23,7 +24,6 @@ import {
   type EscrowResult,
   type MultiSigEscrowResult,
 } from '@/services/payment.service.js';
-import type { PaymentRepository, TransactionContext } from '@/repositories/payment.repository.js';
 
 // ── Shared setup helpers ───────────────────────────────────────────────────────
 

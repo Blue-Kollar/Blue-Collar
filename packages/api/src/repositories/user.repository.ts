@@ -1,7 +1,7 @@
-import type { User, Prisma, PrismaClient } from '@prisma/client';
-import type { IRepository } from './base.repository.js';
-import { BaseRepository } from './base.repository.js';
 import { db } from '@/db.js';
+import { BaseRepository } from './base.repository.js';
+import type { IRepository } from './base.repository.js';
+import type { User, Prisma, PrismaClient } from '@prisma/client';
 
 // A transaction client exposes the same model delegates as PrismaClient but
 // omits lifecycle methods ($connect/$disconnect/$transaction). Write methods

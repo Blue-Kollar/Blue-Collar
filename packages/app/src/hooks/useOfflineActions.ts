@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback } from 'react';
-import { queueOfflineAction } from '@/lib/offlineQueue';
+import { queueOfflineAction } from '@/lib/offline-queue';
 import { useToast } from './useToast';
 import { logger } from '@/lib/logger';
 
@@ -24,6 +24,7 @@ export function useOfflineActions() {
 
         return actionId;
       } catch (error) {
+        // eslint-disable-next-line no-console -- diagnostic output: packages/app has no shared logger yet (see eslint-base-rules.js)
         logger.error('[useOfflineActions] contact request error:', error);
         toast('Error', 'error', { description: 'Failed to queue contact request' });
         throw error;
@@ -49,6 +50,7 @@ export function useOfflineActions() {
 
         return actionId;
       } catch (error) {
+        // eslint-disable-next-line no-console -- diagnostic output: packages/app has no shared logger yet (see eslint-base-rules.js)
         logger.error('[useOfflineActions] bookmark error:', error);
         toast('Error', 'error', { description: 'Failed to queue bookmark change' });
         throw error;
@@ -73,6 +75,7 @@ export function useOfflineActions() {
 
         return actionId;
       } catch (error) {
+        // eslint-disable-next-line no-console -- diagnostic output: packages/app has no shared logger yet (see eslint-base-rules.js)
         logger.error('[useOfflineActions] profile update error:', error);
         toast('Error', 'error', { description: 'Failed to queue profile update' });
         throw error;

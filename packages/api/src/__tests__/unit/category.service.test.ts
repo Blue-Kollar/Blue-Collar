@@ -22,19 +22,19 @@ vi.mock('../../utils/date.js', () => ({
 
 // ── Imports (after mocks) ─────────────────────────────────────────────────────
 
-import { createCategoryService } from '../../services/category.service.js';
 import { db } from '../../db.js';
+import { createCategoryService } from '../../services/category.service.js';
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-type Category = {
+interface Category {
   id: string;
   name: string;
   icon?: string | null;
   description?: string | null;
   createdAt: Date;
   updatedAt: Date;
-};
+}
 
 function makeCategory(overrides: Partial<Category> = {}): Category {
   return {

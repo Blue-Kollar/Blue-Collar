@@ -19,8 +19,8 @@ vi.mock('../../config/logger.js', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), debug: vi.fn(), error: vi.fn() },
 }));
 
-import { createBookingService } from '../../services/booking.service.js';
 import { enqueueNotification } from '../../queue/index.js';
+import { createBookingService } from '../../services/booking.service.js';
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 

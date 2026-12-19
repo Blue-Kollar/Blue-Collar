@@ -12,7 +12,7 @@
  */
 import { db } from '@/db.js';
 import { AppError } from '@/utils/app-error.js';
-import { getErrorMessage } from '@/utils/getErrorMessage.js';
+import { getErrorMessage } from '@/utils/get-error-message.js';
 import {
   type DateRange,
   type TimeSeriesPoint,

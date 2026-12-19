@@ -12,8 +12,8 @@
  *   - Retry: up to MAX_ATTEMPTS on non-2xx; stops on success
  */
 
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import crypto from 'node:crypto';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { WebhookService, createWebhookService } from './webhook.service.js';
 import type { PrismaClient } from '@prisma/client';
 

@@ -69,6 +69,8 @@ vi.mock('../../config/logger.js', () => ({
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
+import { nowUtc } from '@/utils/date.js';
+import { ChannelRegistry } from './channels/channel-registry.js';
 import {
   dispatchNotification,
   getDeliveryLog,
@@ -76,9 +78,7 @@ import {
   isInQuietHours,
   createNotificationService,
 } from './notification.service.js';
-import type { NotificationChannel } from './channels/NotificationChannel.js';
-import { ChannelRegistry } from './channels/ChannelRegistry.js';
-import { nowUtc } from '@/utils/date.js';
+import type { NotificationChannel } from './channels/notification-channel.js';
 
 const USER_ID = 'user-unit-001';
 const NOTIF_ID = 'notif-unit-001';

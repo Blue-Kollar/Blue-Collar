@@ -11,7 +11,8 @@ export interface DatePickerProps extends Omit<React.InputHTMLAttributes<HTMLInpu
 
 const DatePicker = React.forwardRef<HTMLInputElement, DatePickerProps>(
   ({ label, error, hint, className, id, disabled, ...props }, ref) => {
-    const inputId = id ?? React.useId();
+    const generatedId = React.useId();
+    const inputId = id ?? generatedId;
     const hintId = `${inputId}-hint`;
     const errorId = `${inputId}-error`;
 

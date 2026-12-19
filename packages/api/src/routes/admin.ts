@@ -1,4 +1,6 @@
 import { Router } from 'express';
+import rateLimit from 'express-rate-limit';
+import multer from 'multer';
 import {
   listWorkers,
   listUsers,
@@ -17,6 +19,7 @@ import {
 import { importWorkersFromCsvController } from '@/controllers/csv-import.js';
 import { exportWorkers, exportUsers } from '@/controllers/export.js';
 import { authenticate, authorize } from '@/middleware/auth.js';
+import { handleMulterError } from '@/middleware/upload.js';
 import { validate } from '@/middleware/validate.js';
 import {
   bulkToggleWorkersSchema,
@@ -24,9 +27,6 @@ import {
   bulkSuspendUsersSchema,
   bulkUnsuspendUsersSchema,
 } from '@/schemas/admin.js';
-import multer from 'multer';
-import rateLimit from 'express-rate-limit';
-import { handleMulterError } from '@/middleware/upload.js';
 
 const router = Router();
 const csvUpload = multer({

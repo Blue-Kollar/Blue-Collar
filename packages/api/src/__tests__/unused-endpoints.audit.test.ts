@@ -9,10 +9,10 @@
  * test. Removing a reviewed endpoint means: deprecate it, drop it from the list
  * here, note it in packages/api/CHANGELOG.md, and only then delete the route.
  */
-import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { describe, it, expect } from 'vitest';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const apiRoot = path.resolve(here, '../..');

@@ -27,8 +27,8 @@
  */
 
 import { logger } from '@/config/logger.js';
-import { startReminderJob, stopReminderJob } from './reminder.job.js';
 import { startHorizonPollerJob, stopHorizonPollerJob } from './horizon-poller.job.js';
+import { startReminderJob, stopReminderJob } from './reminder.job.js';
 
 export { JobRunner } from './job-runner.js';
 export type { JobRunnerOptions } from './job-runner.js';

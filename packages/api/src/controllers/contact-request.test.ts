@@ -20,12 +20,12 @@ vi.mock('../mailer/index.js', () => ({
 }));
 
 import * as contactRequestService from '../services/contact-request.service.js';
+import { AppError } from '../utils/app-error.js';
 import {
   createContactRequest,
   getContactRequests,
   updateContactRequestStatus,
 } from './contact-request.js';
-import { AppError } from '../utils/app-error.js';
 
 function makeRes() {
   const res: any = {};

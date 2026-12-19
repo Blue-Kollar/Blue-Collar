@@ -18,16 +18,16 @@
  * See packages/api/src/__tests__/db-integration/setup.ts for details.
  */
 
-import { describe, it, expect, beforeEach, afterAll, vi } from 'vitest';
-import { PrismaClient } from '@prisma/client';
-import { PrismaPg } from '@prisma/adapter-pg';
 import crypto from 'node:crypto';
-import { WebhookService } from '@/services/webhook.service.js';
+import { PrismaPg } from '@prisma/adapter-pg';
+import { PrismaClient } from '@prisma/client';
+import { describe, it, expect, beforeEach, afterAll, vi } from 'vitest';
 import {
   createWebhookSubscription,
   createWebhookLog,
   createStellarAccount,
 } from '@bluecollar/test-utils/db-fixtures';
+import { WebhookService } from '@/services/webhook.service.js';
 
 // ── Test Database Setup ────────────────────────────────────────────────────────
 

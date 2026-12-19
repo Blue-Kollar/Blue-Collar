@@ -5,11 +5,11 @@
  */
 
 import { Worker, type Job } from 'bullmq';
-import { redis } from '@/config/redis.js';
 import { logger } from '@/config/logger.js';
+import { redis } from '@/config/redis.js';
 import { transporter } from '@/mailer/transport.js';
 import type { EmailJobData } from '@/queue/index.js';
-import { registerGracefulShutdown } from '@/utils/gracefulShutdown.js';
+import { registerGracefulShutdown } from '@/utils/graceful-shutdown.js';
 import { escapeHtml } from '@/utils/sanitize.js';
 
 const connection = { host: redis.options.host ?? 'localhost', port: redis.options.port ?? 6379 };

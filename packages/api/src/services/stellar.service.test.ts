@@ -8,8 +8,8 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { registerOnChain, syncReputationToDb, getWorkerReputation } from './stellar.service.js';
 import { AppError } from '../utils/app-error.js';
+import { registerOnChain, syncReputationToDb, getWorkerReputation } from './stellar.service.js';
 
 // ── DB mock ────────────────────────────────────────────────────────────────────
 

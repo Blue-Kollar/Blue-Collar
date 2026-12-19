@@ -1,6 +1,6 @@
-import type { InsuranceDocument, Prisma, Worker } from '@prisma/client';
-import type { IRepository } from './base.repository.js';
 import { db } from '@/db.js';
+import type { IRepository } from './base.repository.js';
+import type { InsuranceDocument, Prisma, Worker } from '@prisma/client';
 
 // ── Interface ─────────────────────────────────────────────────────────────────
 

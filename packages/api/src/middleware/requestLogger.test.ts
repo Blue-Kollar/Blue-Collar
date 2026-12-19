@@ -9,7 +9,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 import { logger } from '@/config/logger.js';
-import { childLogger, requestLogger } from './requestLogger.js';
+import { childLogger, requestLogger } from './request-logger.js';
 
 describe('childLogger', () => {
   let childSpy: ReturnType<typeof vi.spyOn>;

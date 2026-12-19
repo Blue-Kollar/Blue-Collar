@@ -10,8 +10,8 @@
  *  - next() is always called
  */
 import { describe, it, expect, vi } from 'vitest';
+import { requestId } from './request-id.js';
 import type { Request, Response, NextFunction } from 'express';
-import { requestId } from './requestId.js';
 
 // ── Minimal mock factories ────────────────────────────────────────────────────
 

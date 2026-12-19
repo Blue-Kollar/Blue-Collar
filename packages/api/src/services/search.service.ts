@@ -7,9 +7,9 @@
  */
 
 import { db } from '@/db.js';
-import * as workerService from './worker.service.js';
 import { WorkerResource } from '@/resources/index.js';
 import { nowUtc, parseUtcDate, addUtcMs, formatUtcIso } from '@/utils/date.js';
+import * as workerService from './worker.service.js';
 
 const VALID_LANG_CONFIGS = new Set([
   'simple',

@@ -1,5 +1,5 @@
-import type { Category } from '@prisma/client';
 import { BaseSerializer } from './base.serializer.js';
+import type { Category } from '@prisma/client';
 
 export type SerializedCategory = Pick<
   Category,

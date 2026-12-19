@@ -10,7 +10,7 @@
  * Closes #1203
  */
 import { screen } from '@testing-library/react';
-import { renderWithIntl as render } from '@/__tests__/renderWithIntl';
+import { renderWithIntl as render } from '@/__tests__/render-with-intl';
 import { describe, it, expect, vi } from 'vitest';
 
 // ── Shared mocks ──────────────────────────────────────────────────────────────

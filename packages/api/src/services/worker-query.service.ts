@@ -1,8 +1,8 @@
-import type { Prisma } from '@prisma/client';
 import { formatWorker } from '@/models/worker.model.js';
 import { workerRepository } from '@/repositories/worker.repository.js';
 import { WorkerCollection } from '@/resources/index.js';
 import { addUtcMs, nowUtc } from '@/utils/date.js';
+import type { Prisma } from '@prisma/client';
 
 const workerInclude = { category: true, curator: true } as const;
 

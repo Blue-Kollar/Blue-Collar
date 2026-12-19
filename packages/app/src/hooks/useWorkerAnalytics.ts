@@ -7,14 +7,14 @@ const API = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3000/api';
 
 export type DatePreset = '7' | '30' | '90' | 'custom';
 
-export type DashboardWorker = {
+export interface DashboardWorker {
   id: string;
   name: string;
   isActive: boolean;
   category: { id: string; name: string };
-};
+}
 
-export type SeriesPoint = {
+export interface SeriesPoint {
   date: string;
   views: number;
   uniqueViews: number;
@@ -23,9 +23,9 @@ export type SeriesPoint = {
   avgRating: number | null;
   reviewCount: number;
   earnings: number;
-};
+}
 
-export type PersonalAnalytics = {
+export interface PersonalAnalytics {
   worker: { id: string; name: string; category: string; walletAddress?: string | null };
   range: { startDate: string; endDate: string };
   summary: {
@@ -49,7 +49,7 @@ export type PersonalAnalytics = {
     series: SeriesPoint[];
     ratingDistribution: Array<{ rating: number; count: number }>;
   };
-};
+}
 
 export function dateDaysAgo(days: number) {
   const date = new Date();

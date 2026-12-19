@@ -47,22 +47,22 @@ describe('auth controller — deprecated endpoints absent', () => {
 
 describe('2FA handlers live exclusively in twoFactor controller', () => {
   it('exports setup2FA', async () => {
-    const { setup2FA } = await import('../controllers/twoFactor.js');
+    const { setup2FA } = await import('../controllers/two-factor.js');
     expect(typeof setup2FA).toBe('function');
   });
 
   it('exports enable2FA', async () => {
-    const { enable2FA } = await import('../controllers/twoFactor.js');
+    const { enable2FA } = await import('../controllers/two-factor.js');
     expect(typeof enable2FA).toBe('function');
   });
 
   it('exports verify2FA', async () => {
-    const { verify2FA } = await import('../controllers/twoFactor.js');
+    const { verify2FA } = await import('../controllers/two-factor.js');
     expect(typeof verify2FA).toBe('function');
   });
 
   it('exports disable2FA', async () => {
-    const { disable2FA } = await import('../controllers/twoFactor.js');
+    const { disable2FA } = await import('../controllers/two-factor.js');
     expect(typeof disable2FA).toBe('function');
   });
 });

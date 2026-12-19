@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import * as pushService from './push.service';
-import { db } from '@/db';
 import { logger } from '@/config/logger';
+import { db } from '@/db';
+import * as pushService from './push.service';
 
 vi.mock('web-push');
 vi.mock('@/db.js');
@@ -9,17 +9,17 @@ vi.mock('@/config/logger.js');
 
 const webpush = await import('web-push');
 
-type MockedDb = {
+interface MockedDb {
   pushSubscription: {
     findMany: ReturnType<typeof vi.fn>;
     delete: ReturnType<typeof vi.fn>;
   };
-};
+}
 
-type MockedWebpush = {
+interface MockedWebpush {
   setVapidDetails: ReturnType<typeof vi.fn>;
   sendNotification: ReturnType<typeof vi.fn>;
-};
+}
 
 const createMockSubscription = (overrides = {}) => ({
   id: 'sub-1',

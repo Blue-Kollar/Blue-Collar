@@ -1,6 +1,6 @@
-import type { NextFunction, Request, Response } from 'express';
 import request from 'supertest';
 import { describe, expect, it, vi } from 'vitest';
+import type { NextFunction, Request, Response } from 'express';
 
 process.env.NODE_ENV = 'test';
 process.env.JWT_SECRET = 'test-secret';

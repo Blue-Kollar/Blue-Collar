@@ -1,7 +1,17 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 
-const Modal = ({ isOpen, onClose, title, children }: any) => {
+const Modal = ({
+  isOpen,
+  onClose,
+  title,
+  children,
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+  title?: string;
+  children?: ReactNode;
+}) => {
   if (!isOpen) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
@@ -22,7 +32,7 @@ const Modal = ({ isOpen, onClose, title, children }: any) => {
   );
 };
 
-const ModalDemo = (props: any) => {
+const ModalDemo = (props: { isOpen?: boolean }) => {
   const [isOpen, setIsOpen] = useState(props.isOpen ?? true);
   return (
     <>

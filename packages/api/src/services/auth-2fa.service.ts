@@ -1,7 +1,7 @@
-import * as OTPAuth from 'otpauth';
 import crypto from 'node:crypto';
-import { AppError } from '@/utils/app-error.js';
+import * as OTPAuth from 'otpauth';
 import { userRepository as defaultUserRepository } from '@/repositories/user.repository.js';
+import { AppError } from '@/utils/app-error.js';
 import { nowUtc, parseUtcDate, addUtcMs, formatUtcIso } from '@/utils/date.js';
 
 /**

@@ -3,14 +3,14 @@
  * Parses request input, delegates to the user service, and formats responses.
  * All error handling flows through the global errorHandler middleware via catchAsync.
  */
-import type { Request, Response } from 'express';
-import { catchAsync } from '@/utils/catchAsync.js';
-import { AppError, ErrorCode } from '@/utils/app-error.js';
+import { ErrorMessages, HttpStatus } from '@/constants/index.js';
 import { db } from '@/db.js';
 import { sanitizeUser } from '@/models/user.model.js';
-import { sanitizeText } from '@/utils/sanitize.js';
 import * as userService from '@/services/user.service.js';
-import { ErrorMessages, HttpStatus } from '@/constants/index.js';
+import { AppError, ErrorCode } from '@/utils/app-error.js';
+import { catchAsync } from '@/utils/catch-async.js';
+import { sanitizeText } from '@/utils/sanitize.js';
+import type { Request, Response } from 'express';
 
 // ── Profile update ────────────────────────────────────────────────────────────
 

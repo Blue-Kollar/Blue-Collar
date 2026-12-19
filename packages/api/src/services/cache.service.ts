@@ -9,11 +9,11 @@
  * - Graceful degradation when Redis is unavailable
  */
 
-import { redis } from '@/config/redis.js';
+import { Counter, Histogram, register } from 'prom-client';
 import { logger } from '@/config/logger.js';
+import { redis } from '@/config/redis.js';
 import { CacheKeys } from '@/services/cache.keys.js';
 import { nowUtc, parseUtcDate, addUtcMs, formatUtcIso } from '@/utils/date.js';
-import { Counter, Histogram, register } from 'prom-client';
 
 // ── Prometheus metrics ────────────────────────────────────────────────────────
 

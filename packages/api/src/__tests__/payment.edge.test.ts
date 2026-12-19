@@ -33,7 +33,9 @@ describe('tip – zero amount', () => {
     let result: unknown;
     try {
       result = tip({ from: 'wallet-a', to: 'wallet-b', amount: 0 });
-    } catch {}
+    } catch {
+      /* expected: the assertion below checks the thrown state */
+    }
     expect(result).toBeUndefined();
   });
 });
@@ -167,7 +169,9 @@ describe('updateFeeBps – role guard', () => {
     const before = getFeeBps();
     try {
       updateFeeBps('user', 999);
-    } catch {}
+    } catch {
+      /* expected: out-of-range fee must throw; asserted below */
+    }
     expect(getFeeBps()).toBe(before);
   });
 

@@ -1,6 +1,4 @@
 import { z, ZodSchema } from 'zod';
-import type { Request, Response, NextFunction } from 'express';
-import { AppError, ErrorCode } from '@/utils/app-error.js';
 import {
   MAX_FIELD_LENGTH,
   walletAddressSchema as sharedWalletAddressSchema,
@@ -9,6 +7,8 @@ import {
   sanitizedString as sharedSanitizedString,
   freeText as sharedFreeText,
 } from '@bluecollar/types';
+import { AppError, ErrorCode } from '@/utils/app-error.js';
+import type { Request, Response, NextFunction } from 'express';
 
 /**
  * Zod-based validate middleware factory (#519).

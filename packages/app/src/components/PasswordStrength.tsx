@@ -1,6 +1,6 @@
 'use client';
 
-import { getPasswordStrength, type PasswordStrengthLabel } from '@/lib/passwordStrength';
+import { getPasswordStrength, type PasswordStrengthLabel } from '@/lib/password-strength';
 
 interface Props {
   password: string;

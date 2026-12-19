@@ -8,8 +8,8 @@
  */
 
 import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
-import type { Response } from 'express';
 import { streamCsvPaginated } from '@/utils/csv-writer.js';
+import type { Response } from 'express';
 
 describe('CSV Streaming - Memory Profiling', () => {
   describe('Large dataset streaming (100k rows)', () => {

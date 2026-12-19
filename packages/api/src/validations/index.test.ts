@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { bulkDeleteRules, bulkToggleRules } from './admin.js';
 import {
   registerRules,
   loginRules,
@@ -7,16 +8,15 @@ import {
   verifyAccountRules,
   resendVerificationRules,
 } from './auth.js';
+import { revokeOtherDevicesRules } from './device.js';
+import { tipRules, createEscrowRules, updateFeeRules } from './payment.js';
+import { updateProfileRules, changePasswordRules, pushSubscriptionRules } from './user.js';
 import {
   createWorkerRules,
   updateWorkerRules,
   createReviewRules,
   advancedSearchRules,
 } from './worker.js';
-import { updateProfileRules, changePasswordRules, pushSubscriptionRules } from './user.js';
-import { bulkDeleteRules, bulkToggleRules } from './admin.js';
-import { tipRules, createEscrowRules, updateFeeRules } from './payment.js';
-import { revokeOtherDevicesRules } from './device.js';
 
 // ── Auth validators ───────────────────────────────────────────────────────────
 

@@ -39,6 +39,7 @@ export function usePushNotifications() {
       const subscription = await registration.pushManager.getSubscription();
       setIsSubscribed(!!subscription);
     } catch (error) {
+      // eslint-disable-next-line no-console -- diagnostic output: packages/app has no shared logger yet (see eslint-base-rules.js)
       logger.error('[usePushNotifications] error checking subscription:', error);
     }
   };
@@ -97,6 +98,7 @@ export function usePushNotifications() {
         description: "You'll receive updates about worker availability",
       });
     } catch (error) {
+      // eslint-disable-next-line no-console -- diagnostic output: packages/app has no shared logger yet (see eslint-base-rules.js)
       logger.error('[usePushNotifications] subscribe error:', error);
       toast('Error', 'error', { description: 'Failed to enable notifications. Please try again.' });
     } finally {
@@ -129,6 +131,7 @@ export function usePushNotifications() {
         description: 'You will no longer receive notifications',
       });
     } catch (error) {
+      // eslint-disable-next-line no-console -- diagnostic output: packages/app has no shared logger yet (see eslint-base-rules.js)
       logger.error('[usePushNotifications] unsubscribe error:', error);
       toast('Error', 'error', { description: 'Failed to disable notifications' });
     } finally {

@@ -5,12 +5,12 @@
  * dependencies.
  */
 
-export type DateRange = {
+export interface DateRange {
   startDate?: Date;
   endDate?: Date;
-};
+}
 
-export type TimeSeriesPoint = {
+export interface TimeSeriesPoint {
   date: string;
   views: number;
   uniqueViews: number;
@@ -19,7 +19,7 @@ export type TimeSeriesPoint = {
   avgRating: number | null;
   reviewCount: number;
   earnings: number;
-};
+}
 
 // ── Date helpers ─────────────────────────────────────────────────────────────
 

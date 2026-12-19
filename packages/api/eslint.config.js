@@ -62,19 +62,35 @@ export default [
       'import-x/order': importRules['import/order'],
       // Consistent type definitions (#1895)
       ...typeDefinitionRules,
+      // Core rules that TypeScript itself enforces (type-only globals such as
+      // NodeJS/Express and declaration merging). typescript-eslint recommends
+      // disabling them for TS files; tsc is the authority here.
+      'no-undef': 'off',
+      'no-redeclare': 'off',
     },
   },
   {
     // Relax no-console for scripts, seed files, and tests — api-specific override.
     files: [
       'src/database/seed*.ts',
+      'src/database/migration-test.ts',
       'src/commands/*.ts',
       'src/scripts/*.ts',
+      'src/clients/mock-stellar-rpc-server.ts',
       'src/__tests__/**/*.ts',
-      'src/database/migration-test.ts',
+      'src/**/*.test.ts',
     ],
     rules: {
       'no-console': 'off',
+    },
+  },
+  {
+    // Test files: `any` in mocks and fixtures is reported as a warning rather than
+    // an error (same convention as packages/sdk and packages/types). Production
+    // code under src/ must not use `any`.
+    files: ['src/**/__tests__/**/*.ts', 'src/**/*.test.ts'],
+    rules: {
+      '@typescript-eslint/no-explicit-any': 'warn',
     },
   },
 ];

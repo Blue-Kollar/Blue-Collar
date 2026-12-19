@@ -4,7 +4,7 @@ import * as React from 'react';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { renderWithIntl as render } from '@/__tests__/renderWithIntl';
+import { renderWithIntl as render } from '@/__tests__/render-with-intl';
 import SearchFilters from '@/components/SearchFilters';
 import FilterPanel from '@/components/Filters/FilterPanel';
 import MobileFilterSheet from '@/components/Filters/MobileFilterSheet';

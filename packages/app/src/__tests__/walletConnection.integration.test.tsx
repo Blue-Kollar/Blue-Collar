@@ -20,8 +20,9 @@
  */
 
 import React from 'react';
-import { screen, fireEvent, waitFor, act } from '@testing-library/react';
-import { renderWithIntl as render } from '@/__tests__/renderWithIntl';
+import { screen, fireEvent, waitFor } from '@testing-library/react';
+import { act } from 'react';
+import { renderWithIntl as render } from '@/__tests__/render-with-intl';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { renderHook } from '@testing-library/react';
 

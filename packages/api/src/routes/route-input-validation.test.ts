@@ -9,10 +9,10 @@
  *  - every validate(...) call in src/routes uses an identifier that is imported
  *    (no dangling or misspelled schema references)
  */
-import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { describe, it, expect } from 'vitest';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const routesDir = path.resolve(here);

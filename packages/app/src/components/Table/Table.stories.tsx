@@ -55,66 +55,72 @@ export const WithActions: Story = {
   ),
 };
 
+function SelectableDemo() {
+  const [sel, setSel] = useState<Set<string | number>>(new Set());
+  return (
+    <Table
+      columns={columns}
+      data={sampleData}
+      selectable
+      selectedIds={sel}
+      onSelectionChange={setSel}
+      rowActions={actions}
+      aria-label="Workers selectable"
+    />
+  );
+}
+
 export const Selectable: Story = {
-  render: () => {
-    const [sel, setSel] = useState<Set<string | number>>(new Set());
-    return (
-      <Table
-        columns={columns}
-        data={sampleData}
-        selectable
-        selectedIds={sel}
-        onSelectionChange={setSel}
-        rowActions={actions}
-        aria-label="Workers selectable"
-      />
-    );
-  },
+  render: () => <SelectableDemo />,
 };
+
+function WithPaginationDemo() {
+  const [page, setPage] = useState(1);
+  return (
+    <Table
+      columns={columns}
+      data={sampleData.slice((page - 1) * 3, page * 3)}
+      total={sampleData.length}
+      page={page}
+      pageSize={3}
+      onPageChange={setPage}
+      aria-label="Workers paginated"
+    />
+  );
+}
 
 export const WithPagination: Story = {
-  render: () => {
-    const [page, setPage] = useState(1);
-    return (
-      <Table
-        columns={columns}
-        data={sampleData.slice((page - 1) * 3, page * 3)}
-        total={sampleData.length}
-        page={page}
-        pageSize={3}
-        onPageChange={setPage}
-        aria-label="Workers paginated"
-      />
-    );
-  },
+  render: () => <WithPaginationDemo />,
 };
 
+function WithSortingDemo() {
+  const [sortKey, setSortKey] = useState<string>('');
+  const [sortDir, setSortDir] = useState<SortDirection>('asc');
+  const sorted = [...sampleData].sort((a, b) => {
+    if (!sortKey) return 0;
+    const av = (a as Record<string, unknown>)[sortKey];
+    const bv = (b as Record<string, unknown>)[sortKey];
+    return sortDir === 'asc'
+      ? String(av).localeCompare(String(bv))
+      : String(bv).localeCompare(String(av));
+  });
+  return (
+    <Table
+      columns={columns}
+      data={sorted}
+      sortKey={sortKey}
+      sortDir={sortDir}
+      onSort={(k, d) => {
+        setSortKey(k);
+        setSortDir(d);
+      }}
+      aria-label="Sortable workers"
+    />
+  );
+}
+
 export const WithSorting: Story = {
-  render: () => {
-    const [sortKey, setSortKey] = useState<string>('');
-    const [sortDir, setSortDir] = useState<SortDirection>('asc');
-    const sorted = [...sampleData].sort((a, b) => {
-      if (!sortKey) return 0;
-      const av = (a as Record<string, unknown>)[sortKey];
-      const bv = (b as Record<string, unknown>)[sortKey];
-      return sortDir === 'asc'
-        ? String(av).localeCompare(String(bv))
-        : String(bv).localeCompare(String(av));
-    });
-    return (
-      <Table
-        columns={columns}
-        data={sorted}
-        sortKey={sortKey}
-        sortDir={sortDir}
-        onSort={(k, d) => {
-          setSortKey(k);
-          setSortDir(d);
-        }}
-        aria-label="Sortable workers"
-      />
-    );
-  },
+  render: () => <WithSortingDemo />,
 };
 
 export const Loading: Story = {

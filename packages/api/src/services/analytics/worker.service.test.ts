@@ -25,6 +25,7 @@ vi.mock('../../db.js', () => ({
   },
 }));
 
+import { db } from '@/db.js';
 import {
   assertCanAccessWorkerAnalytics,
   parseAnalyticsDateRange,
@@ -39,7 +40,6 @@ import {
   getWorkerDashboardSeries,
   getTopWorkers,
 } from './worker.service.js';
-import { db } from '@/db.js';
 
 // ── assertCanAccessWorkerAnalytics ───────────────────────────────────────────
 

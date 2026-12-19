@@ -4,16 +4,16 @@ import type { Request, Response, NextFunction } from 'express';
 
 // ─── Mocks ─────────────────────────────────────────────────────────────────────
 
-vi.mock('../utils/tokenValidator.js', () => ({
+vi.mock('../utils/token-validator.js', () => ({
   verifyToken: vi.fn(),
 }));
 
-vi.mock('../utils/roleChecker.js', () => ({
+vi.mock('../utils/role-checker.js', () => ({
   hasRole: vi.fn(),
 }));
 
-import { verifyToken } from '../utils/tokenValidator.js';
-import { hasRole } from '../utils/roleChecker.js';
+import { verifyToken } from '../utils/token-validator.js';
+import { hasRole } from '../utils/role-checker.js';
 
 const mockVerifyToken = vi.mocked(verifyToken);
 const mockHasRole = vi.mocked(hasRole);

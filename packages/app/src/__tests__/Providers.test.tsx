@@ -4,7 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useTheme } from 'next-themes';
 import { Providers } from '@/components/Providers';
-import { queryClient } from '@/lib/queryClient';
+import { queryClient } from '@/lib/query-client';
 
 function ProbeConsumer() {
   const t = useTranslations('probe');

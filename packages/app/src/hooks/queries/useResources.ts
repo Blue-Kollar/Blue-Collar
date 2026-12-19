@@ -4,7 +4,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import * as api from '@/lib/api';
 import { getMe, getMeWithToken } from '@/lib/api/auth';
-import { queryKeys } from '@/lib/queryClient';
+import { queryKeys } from '@/lib/query-client';
 import type { ApiResponse, Meta, Worker } from '@/types';
 
 // ── Categories ────────────────────────────────────────────────────────────────

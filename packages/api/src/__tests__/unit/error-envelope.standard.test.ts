@@ -12,7 +12,7 @@ vi.mock('../../config/logger.js', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), debug: vi.fn(), error: vi.fn() },
 }));
 
-import { errorHandler, notFoundHandler } from '../../middleware/errorHandler.js';
+import { errorHandler, notFoundHandler } from '../../middleware/error-handler.js';
 import { AppError } from '../../utils/app-error.js';
 import { ErrorCode } from '../../utils/app-error.js';
 

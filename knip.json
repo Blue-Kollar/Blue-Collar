@@ -29,7 +29,8 @@
     },
     "packages/app": {
       "entry": [
-        "src/app/**/{page,layout,route,error,loading,not-found,template,default}.{ts,tsx,js,jsx}",
+        "src/app/**/{page,layout,route,error,loading,not-found,template,default,robots,sitemap,manifest,opengraph-image,twitter-image,icon,apple-icon}.{ts,tsx,js,jsx}",
+        "src/i18n.ts",
         "src/middleware.{ts,tsx,js,jsx}",
         "src/instrumentation.{ts,tsx,js,jsx}",
         "next.config.{js,mjs,cjs,ts}",
@@ -94,7 +95,13 @@
     "**/storybook-static/**",
     "**/public/**"
   ],
+  "ignoreBinaries": ["du", "make", "rustfmt", "wait-on"],
   "ignoreDependencies": [
+    "@tailwindcss/oxide-linux-x64-gnu",
+    "@babel/core",
+    "autocannon",
+    "pino-pretty",
+    "tsx",
     "@types/*",
     "eslint-*",
     "prettier",

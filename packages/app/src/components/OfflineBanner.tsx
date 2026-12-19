@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { WifiOff, Loader2 } from 'lucide-react';
-import { getOfflineQueue } from '@/lib/offlineQueue';
+import { getOfflineQueue } from '@/lib/offline-queue';
 import { useTranslations } from 'next-intl';
 import { logger } from '@/lib/logger';
 
@@ -42,6 +42,7 @@ export default function OfflineBanner() {
         const queue = await getOfflineQueue();
         setQueueCount(queue.length);
       } catch (error) {
+        // eslint-disable-next-line no-console -- diagnostic output: packages/app has no shared logger yet (see eslint-base-rules.js)
         logger.warn('[OfflineBanner] Failed to check queue:', error);
       }
     };

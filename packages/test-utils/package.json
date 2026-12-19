@@ -37,8 +37,8 @@
     "@testing-library/react": "^14.0.0",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
-    "@bluecollar/sdk": "workspace:*",
-    "@bluecollar/types": "workspace:*",
+    "@vitest/coverage-v8": "catalog:",
+    "jsonwebtoken": "^9.0.2",
     "typescript": "catalog:",
     "vitest": "catalog:"
   },

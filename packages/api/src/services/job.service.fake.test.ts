@@ -6,9 +6,9 @@
  * job.service.test.ts), so these run without any Prisma/db knowledge.
  */
 import { describe, it, expect, beforeEach } from 'vitest';
-import { createJobService } from './job.service.js';
-import { FakeJobRepository } from '../__tests__/helpers/fakeRepositories.js';
+import { FakeJobRepository } from '../__tests__/helpers/fake-repositories.js';
 import { AppError } from '../utils/app-error.js';
+import { createJobService } from './job.service.js';
 
 describe('createJobService (fake repository)', () => {
   let repo: FakeJobRepository;

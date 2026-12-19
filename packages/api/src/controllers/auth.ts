@@ -20,22 +20,22 @@
  * imports 2FA handlers from controllers/twoFactor.ts and device handlers
  * from routes/devices.ts.
  */
-import type { Request, Response } from 'express';
 import jwt from 'jsonwebtoken';
 import { env } from '@/config/env.js';
-import * as authService from '@/services/auth.service.js';
-import { db } from '@/db.js';
-import { sanitizeUser } from '@/models/user.model.js';
-import { UserResource } from '@/resources/index.js';
-import { AppError, ErrorCode } from '@/utils/app-error.js';
-import { catchAsync } from '@/utils/catchAsync.js';
 import { ErrorMessages } from '@/constants/errors.js';
+import { db } from '@/db.js';
 import type {
   LoginBody,
   RegisterBody,
   ForgotPasswordBody,
   ResetPasswordBody,
 } from '@/interfaces/index.js';
+import { sanitizeUser } from '@/models/user.model.js';
+import { UserResource } from '@/resources/index.js';
+import * as authService from '@/services/auth.service.js';
+import { AppError, ErrorCode } from '@/utils/app-error.js';
+import { catchAsync } from '@/utils/catch-async.js';
+import type { Request, Response } from 'express';
 
 /**
  * POST /api/auth/login
@@ -44,39 +44,41 @@ import type {
  * @throws AppError 401 if credentials are invalid.
  * @throws AppError 403 if the account is not yet verified.
  */
-export const login = catchAsync(async (req: Request<{}, {}, LoginBody>, res: Response) => {
-  const userAgent = req.get('user-agent');
-  const ipAddress = (req.get('x-forwarded-for') || req.ip || '').split(',')[0]?.trim() ?? '';
+export const login = catchAsync(
+  async (req: Request<Record<string, string>, unknown, LoginBody>, res: Response) => {
+    const userAgent = req.get('user-agent');
+    const ipAddress = (req.get('x-forwarded-for') || req.ip || '').split(',')[0]?.trim() ?? '';
 
-  // Parse device name from user agent (basic heuristic)
-  let deviceName = 'Unknown Device';
-  if (userAgent) {
-    if (userAgent.includes('Chrome')) deviceName = 'Chrome';
-    else if (userAgent.includes('Firefox')) deviceName = 'Firefox';
-    else if (userAgent.includes('Safari')) deviceName = 'Safari';
-    else if (userAgent.includes('Mobile')) deviceName = 'Mobile';
+    // Parse device name from user agent (basic heuristic)
+    let deviceName = 'Unknown Device';
+    if (userAgent) {
+      if (userAgent.includes('Chrome')) deviceName = 'Chrome';
+      else if (userAgent.includes('Firefox')) deviceName = 'Firefox';
+      else if (userAgent.includes('Safari')) deviceName = 'Safari';
+      else if (userAgent.includes('Mobile')) deviceName = 'Mobile';
 
-    if (userAgent.includes('Windows')) deviceName += ' on Windows';
-    else if (userAgent.includes('Macintosh')) deviceName += ' on Mac';
-    else if (userAgent.includes('Linux')) deviceName += ' on Linux';
-  }
+      if (userAgent.includes('Windows')) deviceName += ' on Windows';
+      else if (userAgent.includes('Macintosh')) deviceName += ' on Mac';
+      else if (userAgent.includes('Linux')) deviceName += ' on Linux';
+    }
 
-  const { data, token, refreshToken, deviceId } = await authService.loginUser(
-    req.body,
-    deviceName,
-    userAgent,
-    ipAddress,
-  );
-  return res.status(202).json({
-    data: UserResource(data),
-    status: 'success',
-    message: 'Login successful',
-    code: 202,
-    token,
-    refreshToken,
-    deviceId,
-  });
-});
+    const { data, token, refreshToken, deviceId } = await authService.loginUser(
+      req.body,
+      deviceName,
+      userAgent,
+      ipAddress,
+    );
+    return res.status(202).json({
+      data: UserResource(data),
+      status: 'success',
+      message: 'Login successful',
+      code: 202,
+      token,
+      refreshToken,
+      deviceId,
+    });
+  },
+);
 
 /**
  * POST /api/auth/register
@@ -84,15 +86,17 @@ export const login = catchAsync(async (req: Request<{}, {}, LoginBody>, res: Res
  *
  * @throws AppError 409 if the email is already in use.
  */
-export const register = catchAsync(async (req: Request<{}, {}, RegisterBody>, res: Response) => {
-  const data = await authService.registerUser(req.body);
-  return res.status(201).json({
-    data: UserResource(data),
-    status: 'success',
-    message: 'Registration successful. Please check your email to verify your account.',
-    code: 201,
-  });
-});
+export const register = catchAsync(
+  async (req: Request<Record<string, string>, unknown, RegisterBody>, res: Response) => {
+    const data = await authService.registerUser(req.body);
+    return res.status(201).json({
+      data: UserResource(data),
+      status: 'success',
+      message: 'Registration successful. Please check your email to verify your account.',
+      code: 201,
+    });
+  },
+);
 
 /**
  * PUT /api/auth/verify-account
@@ -149,7 +153,10 @@ export const logout = catchAsync(async (req: Request, res: Response) => {
  * @throws AppError 401 if the refresh token is invalid or expired.
  */
 export const refresh = catchAsync(
-  async (req: Request<{}, {}, { refreshToken?: string }>, res: Response) => {
+  async (
+    req: Request<Record<string, string>, unknown, { refreshToken?: string }>,
+    res: Response,
+  ) => {
     const { refreshToken } = req.body;
     if (!refreshToken) {
       throw new AppError(
@@ -184,7 +191,7 @@ export const me = catchAsync(async (req: Request, res: Response) => {
  * Send a password reset email. Always returns 200 to prevent email enumeration.
  */
 export const forgotPassword = catchAsync(
-  async (req: Request<{}, {}, ForgotPasswordBody>, res: Response) => {
+  async (req: Request<Record<string, string>, unknown, ForgotPasswordBody>, res: Response) => {
     await authService.requestPasswordReset(req.body.email);
     return res.status(200).json({
       status: 'success',
@@ -201,7 +208,7 @@ export const forgotPassword = catchAsync(
  * @throws AppError 400 if `token` or `password` is missing, or if the token is invalid/expired.
  */
 export const resetPassword = catchAsync(
-  async (req: Request<{}, {}, ResetPasswordBody>, res: Response) => {
+  async (req: Request<Record<string, string>, unknown, ResetPasswordBody>, res: Response) => {
     const { token, password } = req.body;
     if (!token || !password) {
       throw new AppError('Token and password are required', 400, true, ErrorCode.VALIDATION_ERROR);
@@ -218,7 +225,7 @@ export const resetPassword = catchAsync(
  * Resend the verification email. Always returns 200 to prevent enumeration.
  */
 export const resendVerification = catchAsync(
-  async (req: Request<{}, {}, { email: string }>, res: Response) => {
+  async (req: Request<Record<string, string>, unknown, { email: string }>, res: Response) => {
     await authService.resendVerificationEmail(req.body.email);
     return res.status(200).json({
       status: 'success',

@@ -175,6 +175,7 @@ describe('[regression] Payment double-submit – idempotency key replay', () => 
  * @regression Auth token refresh race condition – refresh token reuse (#749)
  */
 describe('[regression] Auth token refresh race – single-use enforcement', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports -- lazy require keeps this module-mock setup from being hoisted above vi.mock
   const crypto = require('node:crypto');
   const RAW_TOKEN = 'raw-refresh-token-value-abc123';
   const TOKEN_HASH = crypto.createHash('sha256').update(RAW_TOKEN).digest('hex');

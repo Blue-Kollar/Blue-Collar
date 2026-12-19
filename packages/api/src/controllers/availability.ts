@@ -1,6 +1,6 @@
-import type { Request, Response } from 'express';
 import * as availabilityService from '@/services/availability.service.js';
-import { catchAsync } from '@/utils/catchAsync.js';
+import { catchAsync } from '@/utils/catch-async.js';
+import type { Request, Response } from 'express';
 
 export const getAvailability = catchAsync(async (req: Request, res: Response) => {
   const availability = await availabilityService.getAvailability(req.params.id!);

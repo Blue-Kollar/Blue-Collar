@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { CircuitBreaker, CircuitOpenError } from './circuitBreaker.js';
+import { CircuitBreaker, CircuitOpenError } from './circuit-breaker.js';
 
 function failingCall(statusCode = 500) {
   return vi.fn(() => {

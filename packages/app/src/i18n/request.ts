@@ -6,9 +6,11 @@ export default getRequestConfig(async ({ locale }) => ({
   messages: (await import(`../messages/${locale}.json`)).default,
   onError(error) {
     if (error.code === 'MISSING_MESSAGE') {
+      // eslint-disable-next-line no-console -- diagnostic output: packages/app has no shared logger yet (see eslint-base-rules.js)
       logger.warn(`[i18n] Missing message: ${error.message}`);
       return;
     }
+    // eslint-disable-next-line no-console -- diagnostic output: packages/app has no shared logger yet (see eslint-base-rules.js)
     logger.error(error);
   },
   getMessageFallback({ namespace, key, error }) {

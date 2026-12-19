@@ -1,9 +1,9 @@
-import type { Prisma } from '@prisma/client';
+import type { ReviewServiceDeps } from '@/container/types.js';
 import { reviewRepository as defaultReviewRepository } from '@/repositories/review.repository.js';
 import { AppError } from '@/utils/app-error.js';
 import { createServiceLogger } from '@/utils/logger.js';
 import { sanitizeText } from '@/utils/sanitize.js';
-import type { ReviewServiceDeps } from '@/container/types.js';
+import type { Prisma } from '@prisma/client';
 
 const logger = createServiceLogger('ReviewService');
 

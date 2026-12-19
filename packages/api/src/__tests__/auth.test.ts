@@ -48,9 +48,9 @@ vi.mock('../mailer/transport.js', () => ({
 
 // ─── Imports (after mocks) ────────────────────────────────────────────────────
 
-import * as authService from '../services/auth.service.js';
-import { db } from '../db.js';
 import { register, login, logout, forgotPassword, resetPassword } from '../controllers/auth.js';
+import { db } from '../db.js';
+import * as authService from '../services/auth.service.js';
 import { AppError } from '../utils/app-error.js';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────

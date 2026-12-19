@@ -1,5 +1,5 @@
-import type { NextFunction, Request, Response } from 'express';
 import xss from 'xss';
+import type { NextFunction, Request, Response } from 'express';
 
 type Sanitizable =
   string | number | boolean | null | undefined | Sanitizable[] | { [key: string]: Sanitizable };

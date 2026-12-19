@@ -31,9 +31,9 @@ vi.mock('@/repositories/wallet.repository.js', () => ({
   ),
 }));
 
-import { createWalletService } from './wallet.service.js';
-import { AppError } from '@/utils/app-error.js';
 import type { StellarClient } from '@/clients/stellar.client.js';
+import { AppError } from '@/utils/app-error.js';
+import { createWalletService } from './wallet.service.js';
 
 const PUBLIC_KEY = 'GABC';
 const USER_ID = 'user-1';

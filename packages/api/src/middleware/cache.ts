@@ -6,7 +6,6 @@
  * for all Redis I/O so metrics and error handling are consistent.
  */
 
-import type { Request, Response, NextFunction } from 'express';
 import {
   cacheGet,
   cacheSet,
@@ -15,6 +14,7 @@ import {
   CacheTTL,
   CacheKeys,
 } from '@/services/cache.service.js';
+import type { Request, Response, NextFunction } from 'express';
 
 export { CacheTTL, CacheKeys };
 

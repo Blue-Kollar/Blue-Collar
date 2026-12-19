@@ -1,6 +1,6 @@
 import Redis from 'ioredis';
-import { logger } from './logger.js';
 import { config } from './config.js';
+import { logger } from './logger.js';
 
 const REDIS_URL = config.redis.url;
 

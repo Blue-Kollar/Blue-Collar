@@ -8,9 +8,9 @@
  * There is no randomness: every payload is a literal from the tables below,
  * every test is repeatable, and all DB/network edges are mocked.
  */
-import { describe, it, expect, vi, beforeEach, vi as vitestVi } from 'vitest';
 import express from 'express';
 import request from 'supertest';
+import { describe, it, expect, vi, beforeEach, vi as vitestVi } from 'vitest';
 
 const emailWorkerHarness = vi.hoisted(() => ({
   processor: null as null | ((job: unknown) => Promise<void>),
@@ -88,28 +88,28 @@ vi.mock('@/config/redis.js', () => ({
   redis: { options: { host: 'localhost', port: 6379 }, connect: vi.fn() },
 }));
 
-vi.mock('@/utils/gracefulShutdown.js', () => ({
+vi.mock('@/utils/graceful-shutdown.js', () => ({
   registerGracefulShutdown: vi.fn(),
 }));
 
 // ── Imports (after mocks) ─────────────────────────────────────────────────────
 
-import { sanitizeText, sanitizeValue, escapeHtml, sanitize } from '@/middleware/sanitize.js';
-import { searchWorkers } from '@/services/search.service.js';
+import { createContactRequest } from '@/controllers/contact-request.js';
 import { db } from '@/db.js';
+import { sendVerificationStatusEmail } from '@/mailer/index.js';
+import { render } from '@/mailer/template-engine.js';
+import { transporter } from '@/mailer/transport.js';
+import { sanitizeText, sanitizeValue, escapeHtml, sanitize } from '@/middleware/sanitize.js';
+import type { EmailJobData } from '@/queue/index.js';
+import { messagingRepository } from '@/repositories/messaging.repository.js';
+import { walletRepository } from '@/repositories/wallet.repository.js';
+import { EmailChannel } from '@/services/channels/email-channel.js';
+import * as contactRequestService from '@/services/contact-request.service.js';
+import { createMessagingService } from '@/services/messaging.service.js';
+import { searchWorkers } from '@/services/search.service.js';
+import { createWalletService } from '@/services/wallet.service.js';
 import { loginRules, registerRules } from '@/validations/auth.js';
 import { searchWorkersQuerySchema } from '@/validations/worker.js';
-import { createMessagingService } from '@/services/messaging.service.js';
-import { messagingRepository } from '@/repositories/messaging.repository.js';
-import { createWalletService } from '@/services/wallet.service.js';
-import { walletRepository } from '@/repositories/wallet.repository.js';
-import * as contactRequestService from '@/services/contact-request.service.js';
-import { createContactRequest } from '@/controllers/contact-request.js';
-import { render } from '@/mailer/templateEngine.js';
-import { sendVerificationStatusEmail } from '@/mailer/index.js';
-import { EmailChannel } from '@/services/channels/EmailChannel.js';
-import { transporter } from '@/mailer/transport.js';
-import type { EmailJobData } from '@/queue/index.js';
 
 // ── Payload corpus (static, no randomness) ────────────────────────────────────
 

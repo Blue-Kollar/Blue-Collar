@@ -11,14 +11,14 @@
  * sections present so future contributors understand why the names differ.
  */
 
-import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ErrorCode } from '../utils/app-error.js';
-import { AppError } from '../utils/app-error.js';
-import { serializeError } from '../serializers/error.serializer.js';
+import { describe, it, expect } from 'vitest';
 import { HttpStatus } from '../constants/index.js';
+import { serializeError } from '../serializers/error.serializer.js';
+import { AppError } from '../utils/app-error.js';
+import { ErrorCode } from '../utils/app-error.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(HERE, '../../../..');

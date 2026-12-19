@@ -11,8 +11,8 @@ const redisMock = vi.hoisted(() => ({
 }));
 vi.mock('@/config/redis.js', () => ({ redis: redisMock }));
 
-import { cacheOrFetch, invalidateCategoryCache } from './cache.service';
 import { CacheKeys } from './cache.keys';
+import { cacheOrFetch, invalidateCategoryCache } from './cache.service';
 
 describe('cacheOrFetch (#1830)', () => {
   beforeEach(() => {

@@ -2,9 +2,9 @@
  * Security headers and origin restriction on the shared middleware (#1827).
  */
 
-import { describe, it, expect } from 'vitest';
 import express from 'express';
 import request from 'supertest';
+import { describe, it, expect } from 'vitest';
 import { securityHeaders, strictCors } from './security';
 
 function buildApp() {

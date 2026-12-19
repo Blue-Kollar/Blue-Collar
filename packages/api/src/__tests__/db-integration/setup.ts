@@ -16,12 +16,12 @@
  * IMPORTANT: This setup MUST NOT point at a development or production database.
  * Always set TEST_DATABASE_URL to a dedicated test database.
  */
-import { beforeAll, afterAll, beforeEach, afterEach } from 'vitest';
 import { execSync } from 'node:child_process';
-import dotenv from 'dotenv';
 import path from 'node:path';
-import { PrismaClient } from '@prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
+import { PrismaClient } from '@prisma/client';
+import dotenv from 'dotenv';
+import { beforeAll, afterAll, beforeEach, afterEach } from 'vitest';
 import { DbIsolation, type IsolationClient, resolveWorkerId } from '../helpers/db-isolation.js';
 
 dotenv.config({ path: path.resolve(process.cwd(), '.env') });

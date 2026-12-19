@@ -13,6 +13,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { AppError } from '../utils/app-error.js';
 import {
   createEscrowRecord,
   activateEscrowRecord,
@@ -24,7 +25,6 @@ import {
   getPaymentFee,
   updatePaymentFee,
 } from './contracts.service.js';
-import { AppError } from '../utils/app-error.js';
 
 // ── Mocks ─────────────────────────────────────────────────────────────────────
 

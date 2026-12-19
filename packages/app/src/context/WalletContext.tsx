@@ -120,6 +120,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       localStorage.setItem(STORAGE_KEY, address);
       return address;
     } catch (err) {
+      // eslint-disable-next-line no-console -- diagnostic output: packages/app has no shared logger yet (see eslint-base-rules.js)
       logger.error('[WalletContext] connect error:', err);
       return null;
     } finally {

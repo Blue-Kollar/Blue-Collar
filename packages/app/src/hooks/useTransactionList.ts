@@ -83,6 +83,7 @@ function toTransaction(record: HorizonPayment): TransactionListItem {
  */
 export function useTransactionList({
   walletAddress,
+  // eslint-disable-next-line @typescript-eslint/no-deprecated -- legacy filter kept for backwards compatibility until callers migrate
   marketContractId,
   pageSize = DEFAULT_PAGE_SIZE,
   pollingIntervalMs = 0,

@@ -16,10 +16,14 @@
  * - WebSocket connections are properly closed
  */
 
-import { Server } from 'http';
+import { Server, type IncomingMessage, type ServerResponse } from 'http';
+import type { Socket } from 'net';
+
+// Node exposes these request-tracking fields on the socket at runtime; they are not in @types/node.
+type TrackedSocket = Socket & { _destroyed?: boolean; _requestCount?: number };
 import { logger } from '@/config/logger.js';
-import { disconnectDb } from '@/db.js';
 import { disconnectRedis } from '@/config/redis.js';
+import { disconnectDb } from '@/db.js';
 import { stopAllJobs } from '@/jobs/index.js';
 
 // Configuration for graceful shutdown
@@ -99,7 +103,7 @@ async function stopAcceptingConnections(httpServer: Server): Promise<void> {
  * If timeout is exceeded, forces shutdown anyway.
  */
 async function drainInFlightRequests(httpServer: Server): Promise<void> {
-  const requestsAtShutdown = (httpServer as any).connections ?? 0;
+  const requestsAtShutdown = (httpServer as Server & { connections?: number }).connections ?? 0;
 
   if (requestsAtShutdown === 0) {
     logger.info('No in-flight requests to drain');
@@ -112,7 +116,7 @@ async function drainInFlightRequests(httpServer: Server): Promise<void> {
     const startTime = Date.now();
     const interval = setInterval(() => {
       const elapsed = Date.now() - startTime;
-      const remaining = (httpServer as any).connections ?? 0;
+      const remaining = (httpServer as Server & { connections?: number }).connections ?? 0;
 
       if (remaining === 0) {
         logger.info({ elapsedMs: elapsed }, 'All requests drained');
@@ -162,7 +166,11 @@ async function closeRedis(): Promise<void> {
  *
  * This creates a request tracking mechanism that graceful shutdown can use.
  */
-export function trackActiveRequests(req: any, res: any, next: any): void {
+export function trackActiveRequests(
+  req: IncomingMessage & { socket: TrackedSocket },
+  res: ServerResponse,
+  next: () => void,
+): void {
   // Increment on request start
   if (!req.socket._destroyed) {
     if (!req.socket._requestCount) {

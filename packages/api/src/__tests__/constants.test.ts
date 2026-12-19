@@ -9,8 +9,8 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { HttpStatus, HttpStatusCode } from '../constants/httpStatus.js';
 import { ErrorMessages } from '../constants/errors.js';
+import { HttpStatus, HttpStatusCode } from '../constants/http-status.js';
 import * as ConstantsIndex from '../constants/index.js';
 
 // ─── HttpStatus ───────────────────────────────────────────────────────────────

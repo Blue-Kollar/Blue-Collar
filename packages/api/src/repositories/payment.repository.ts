@@ -84,7 +84,7 @@ export interface IPaymentRepository {
   withTransaction<T>(fn: (tx: PaymentTransactionClient) => Promise<T>): Promise<T>;
 }
 
-type PaymentDelegate = {
+interface PaymentDelegate {
   create(args: { data: Prisma.PaymentUncheckedCreateInput }): Promise<PaymentRecord>;
   findUnique(args: { where: Prisma.PaymentWhereUniqueInput }): Promise<PaymentRecord | null>;
   findFirst(args: {
@@ -100,12 +100,12 @@ type PaymentDelegate = {
     data: Prisma.PaymentUncheckedUpdateInput;
   }): Promise<PaymentRecord>;
   delete(args: { where: Prisma.PaymentWhereUniqueInput }): Promise<PaymentRecord>;
-};
+}
 
-type PrismaLikeClient = {
+interface PrismaLikeClient {
   payment: PaymentDelegate;
   $transaction<T>(fn: (tx: Prisma.TransactionClient) => Promise<T>): Promise<T>;
-};
+}
 
 function toDecimal(value: Prisma.Decimal | number | string): Prisma.Decimal {
   return value instanceof Prisma.Decimal ? value : new Prisma.Decimal(value);

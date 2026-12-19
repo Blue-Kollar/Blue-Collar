@@ -3,10 +3,10 @@
  * Every route module in src/routes must be imported and mounted in app.ts so
  * no dead route files add surface area or test cost.
  */
-import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { describe, it, expect } from 'vitest';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const routesDir = path.resolve(here, '..');

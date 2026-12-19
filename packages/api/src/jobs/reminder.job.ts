@@ -9,9 +9,9 @@
  * compatibility but now delegates to this module.
  */
 
-import { JobRunner } from './job-runner.js';
-import { runVerificationReminderJob } from '@/services/reminder.service.js';
 import { logger } from '@/config/logger.js';
+import { runVerificationReminderJob } from '@/services/reminder.service.js';
+import { JobRunner } from './job-runner.js';
 
 const HOUR_MS = 60 * 60 * 1000;
 

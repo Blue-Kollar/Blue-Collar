@@ -15,7 +15,6 @@
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { createSdk, HorizonClient, RegistryClient, SdkError } from '../index.js';
 // Shared contract account fixtures (#1276) — replace hand-rolled account
 // response objects with the deterministic, well-tested helpers.
 import {
@@ -23,6 +22,7 @@ import {
   fundedAccount,
   makeTestAccount,
 } from '@bluecollar/test-utils/contract-fixtures';
+import { createSdk, HorizonClient, RegistryClient, SdkError } from '../index.js';
 
 // ── Global fetch mock ─────────────────────────────────────────────────────────
 
@@ -275,7 +275,7 @@ describe('HorizonClient.getAccountTransactions', () => {
 
     const txs = await client.getAccountTransactions(PUBLIC_KEY);
     expect(txs).toHaveLength(2);
-    expect(txs[0].hash).toBe('tx1');
+    expect(txs[0]!.hash).toBe('tx1');
   });
 
   it('passes limit and order query params', async () => {
@@ -419,7 +419,7 @@ describe('RegistryClient.simulateInvoke', () => {
       .spyOn(global, 'fetch')
       .mockResolvedValueOnce(new Response(JSON.stringify({ result: {} }), { status: 200 }));
     await registry.simulateInvoke('ping');
-    expect(spy.mock.calls[0][0]).toContain('testnet');
+    expect(spy.mock.calls[0]![0]).toContain('testnet');
   });
 
   it('uses the mainnet Soroban RPC endpoint when network is mainnet', async () => {
@@ -431,7 +431,7 @@ describe('RegistryClient.simulateInvoke', () => {
       .spyOn(global, 'fetch')
       .mockResolvedValueOnce(new Response(JSON.stringify({ result: {} }), { status: 200 }));
     await mainnetRegistry.simulateInvoke('ping');
-    expect(spy.mock.calls[0][0]).not.toContain('testnet');
+    expect(spy.mock.calls[0]![0]).not.toContain('testnet');
   });
 });
 

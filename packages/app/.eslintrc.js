@@ -17,13 +17,15 @@ const {
   productionOnlyRules,
   filenameRules,
   deprecationRules,
-  importRules,
   pathAliasRules,
+  importRules,
 } = require('../../eslint-base-rules.js');
 
 /** @type {import('eslint').Linter.Config} */
 module.exports = {
   extends: ['next/core-web-vitals', 'next/typescript'],
+  // i18next plugin removed: no i18next rules are enabled in this package yet
+  // (i18nRules is not spread below) and the plugin was never installed.
   plugins: ['unicorn'],
   parserOptions: {
     // Required by @typescript-eslint/no-deprecated (#1688).
@@ -58,9 +60,12 @@ module.exports = {
   },
   overrides: [
     {
-      // The logger is the single sanctioned console sink in this package (#2090).
-      files: ['src/lib/logger.ts'],
-      rules: { 'no-console': 'off' },
+      // Test files: `any` in mocks and fixtures is a warning (same convention as
+      // packages/sdk and packages/types); application code must not use `any`.
+      files: ['**/__tests__/**/*.{ts,tsx}', '**/*.test.{ts,tsx}', 'e2e/**/*.{ts,tsx}'],
+      rules: {
+        '@typescript-eslint/no-explicit-any': 'warn',
+      },
     },
   ],
 };

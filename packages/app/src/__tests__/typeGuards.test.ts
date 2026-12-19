@@ -54,10 +54,10 @@ describe('Type Safety Guards', () => {
         setFieldValue: (field: keyof T, value: unknown) => void;
       }
 
-      type FormData = {
+      interface FormData {
         email: string;
         password: string;
-      };
+      }
 
       const useFormHook = (): UseFormReturn<FormData> => ({
         values: { email: '', password: '' },

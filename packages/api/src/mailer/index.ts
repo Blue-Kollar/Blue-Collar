@@ -1,8 +1,8 @@
-import { transporter } from './transport.js';
-import { logger } from '@/config/logger.js';
-import { render } from './templateEngine.js';
 import { config } from '@/config/config.js';
+import { logger } from '@/config/logger.js';
 import { escapeHtml } from '@/utils/sanitize.js';
+import { render } from './template-engine.js';
+import { transporter } from './transport.js';
 
 const APP_URL = config.appUrl;
 const FROM = `BlueCollar <${config.mail.user}>`;
