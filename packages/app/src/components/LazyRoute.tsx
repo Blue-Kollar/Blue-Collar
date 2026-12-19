@@ -51,10 +51,7 @@ interface ErrorBoundaryState {
  * Minimal error boundary so a failed dynamic import (e.g. network error)
  * does not crash the whole app.
  */
-class LazyRouteErrorBoundary extends React.Component<
-  ErrorBoundaryProps,
-  ErrorBoundaryState
-> {
+class LazyRouteErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoundaryState> {
   constructor(props: ErrorBoundaryProps) {
     super(props);
     this.state = { hasError: false };

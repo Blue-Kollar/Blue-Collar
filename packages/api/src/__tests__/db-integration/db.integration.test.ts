@@ -13,20 +13,20 @@
  * registered in setup.ts. No beforeAll/afterAll fixture setup is needed —
  * each test creates its own data inside the rolled-back transaction.
  */
-import { describe, it, expect } from 'vitest'
-import { db, TEST_DB_URL } from './setup.js'
+import { describe, it, expect } from 'vitest';
+import { db, TEST_DB_URL } from './setup.js';
 
 // ── Database Connection ────────────────────────────────────────────────────────
 
 describe('Database connection', () => {
   it('connects to the test database', async () => {
-    expect(TEST_DB_URL).toBeDefined()
-    const result = await db.$queryRaw`SELECT 1 as alive`
-    expect(result).toEqual([{ alive: 1 }])
-  })
+    expect(TEST_DB_URL).toBeDefined();
+    const result = await db.$queryRaw`SELECT 1 as alive`;
+    expect(result).toEqual([{ alive: 1 }]);
+  });
 
   it('runs against the correct database (not production)', () => {
-    expect(TEST_DB_URL).not.toContain('bluecollar_prod')
-    expect(TEST_DB_URL).not.toContain('production')
-  })
-})
+    expect(TEST_DB_URL).not.toContain('bluecollar_prod');
+    expect(TEST_DB_URL).not.toContain('production');
+  });
+});

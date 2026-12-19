@@ -19,8 +19,8 @@ jest.mock('@/auth/biometric-auth', () => ({
   },
 }));
 
-const { SecureStorage } = require('@/auth/secure-storage')
-const { BiometricAuth } = require('@/auth/biometric-auth')
+const { SecureStorage } = require('@/auth/secure-storage');
+const { BiometricAuth } = require('@/auth/biometric-auth');
 
 function Consumer() {
   const { isAuthenticated, isLoading, isLocked, user, login, logout, unlock } = useAuth();

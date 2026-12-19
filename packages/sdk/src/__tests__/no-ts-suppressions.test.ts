@@ -44,7 +44,10 @@ describe('packages/sdk has no unjustified TypeScript suppressions (#1485)', () =
         }
       });
     }
-    expect(hits, `Use @ts-expect-error with a reason instead of @ts-ignore:\n${hits.join('\n')}`).toEqual([]);
+    expect(
+      hits,
+      `Use @ts-expect-error with a reason instead of @ts-ignore:\n${hits.join('\n')}`,
+    ).toEqual([]);
   });
 
   it('every @ts-expect-error has a non-placeholder reason', () => {

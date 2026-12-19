@@ -1,37 +1,37 @@
-import { createHash } from 'crypto'
-import type { Request, Response, NextFunction } from 'express'
-import { Counter, Gauge } from 'prom-client'
+import { createHash } from 'crypto';
+import type { Request, Response, NextFunction } from 'express';
+import { Counter, Gauge } from 'prom-client';
 
 // ── Prometheus metrics for cache-hit ratio tracking ──────────────────────────
 
 const etagHitsTotal = new Counter({
   name: 'http_etag_hits_total',
   help: 'Responses served as 304 Not Modified via ETag match',
-})
+});
 
 const etagMissesTotal = new Counter({
   name: 'http_etag_misses_total',
   help: 'Full responses sent (ETag absent or mismatch)',
-})
+});
 
 const cacheHitRatio = new Gauge({
   name: 'http_cache_hit_ratio',
   help: 'Rolling HTTP ETag cache-hit ratio (304 hits / total conditionals)',
-})
+});
 
-let _hits = 0
-let _misses = 0
+let _hits = 0;
+let _misses = 0;
 
 function track(isHit: boolean) {
   if (isHit) {
-    _hits++
-    etagHitsTotal.inc()
+    _hits++;
+    etagHitsTotal.inc();
   } else {
-    _misses++
-    etagMissesTotal.inc()
+    _misses++;
+    etagMissesTotal.inc();
   }
-  const total = _hits + _misses
-  cacheHitRatio.set(total > 0 ? _hits / total : 0)
+  const total = _hits + _misses;
+  cacheHitRatio.set(total > 0 ? _hits / total : 0);
 }
 
 // ── Middleware factories ──────────────────────────────────────────────────────
@@ -48,39 +48,36 @@ function track(isHit: boolean) {
  * @param opts.isPublic - Allow CDN/proxy caching; default true
  * @param opts.swr - stale-while-revalidate seconds appended to the directive
  */
-export function apiCacheHeaders(
-  maxAge = 300,
-  opts: { isPublic?: boolean; swr?: number } = {},
-) {
-  const visibility = opts.isPublic !== false ? 'public' : 'private'
+export function apiCacheHeaders(maxAge = 300, opts: { isPublic?: boolean; swr?: number } = {}) {
+  const visibility = opts.isPublic !== false ? 'public' : 'private';
 
   return (req: Request, res: Response, next: NextFunction) => {
-    if (req.method !== 'GET' && req.method !== 'HEAD') return next()
+    if (req.method !== 'GET' && req.method !== 'HEAD') return next();
 
-    const origJson = res.json.bind(res)
+    const origJson = res.json.bind(res);
 
     res.json = (body: unknown) => {
-      const payload = JSON.stringify(body)
-      const etag = `"${createHash('sha1').update(payload).digest('hex').slice(0, 16)}"`
+      const payload = JSON.stringify(body);
+      const etag = `"${createHash('sha1').update(payload).digest('hex').slice(0, 16)}"`;
 
-      const directives = [visibility, `max-age=${maxAge}`, 'must-revalidate']
-      if (opts.swr) directives.push(`stale-while-revalidate=${opts.swr}`)
+      const directives = [visibility, `max-age=${maxAge}`, 'must-revalidate'];
+      if (opts.swr) directives.push(`stale-while-revalidate=${opts.swr}`);
 
-      res.setHeader('Cache-Control', directives.join(', '))
-      res.setHeader('ETag', etag)
+      res.setHeader('Cache-Control', directives.join(', '));
+      res.setHeader('ETag', etag);
 
       if (req.headers['if-none-match'] === etag) {
-        track(true)
-        res.status(304).end()
-        return res
+        track(true);
+        res.status(304).end();
+        return res;
       }
 
-      track(false)
-      return origJson(body)
-    }
+      track(false);
+      return origJson(body);
+    };
 
-    next()
-  }
+    next();
+  };
 }
 
 /**
@@ -90,9 +87,9 @@ export function apiCacheHeaders(
  */
 export function staticAssetCacheHeaders() {
   return (_req: Request, res: Response, next: NextFunction) => {
-    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable')
-    next()
-  }
+    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    next();
+  };
 }
 
 /**
@@ -100,9 +97,9 @@ export function staticAssetCacheHeaders() {
  */
 export function noCacheHeaders() {
   return (_req: Request, res: Response, next: NextFunction) => {
-    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate')
-    res.setHeader('Pragma', 'no-cache')
-    res.setHeader('Expires', '0')
-    next()
-  }
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+    next();
+  };
 }

@@ -12,8 +12,8 @@ async function run() {
 
   // 1. Verify tables exist by running a count on each model
   const checks: Array<[string, () => Promise<number>]> = [
-    ['User',     () => db.user.count()],
-    ['Worker',   () => db.worker.count()],
+    ['User', () => db.user.count()],
+    ['Worker', () => db.worker.count()],
     ['Category', () => db.category.count()],
   ];
 
@@ -40,5 +40,8 @@ async function run() {
 }
 
 run()
-  .catch((err) => { console.error(err); process.exit(1); })
+  .catch((err) => {
+    console.error(err);
+    process.exit(1);
+  })
   .finally(() => db.$disconnect());

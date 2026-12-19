@@ -156,14 +156,12 @@ describe('Security – XSS', () => {
   it.each(XSS_PAYLOADS)(
     'register firstName XSS payload is rejected or sanitized: %s',
     async (payload) => {
-      const res = await request(app)
-        .post('/api/v1/auth/register')
-        .send({
-          email: 'xss@test.com',
-          password: 'Password123!',
-          firstName: payload,
-          lastName: 'B',
-        });
+      const res = await request(app).post('/api/v1/auth/register').send({
+        email: 'xss@test.com',
+        password: 'Password123!',
+        firstName: payload,
+        lastName: 'B',
+      });
 
       if (res.status === 201) {
         expect(JSON.stringify(res.body)).not.toContain('<script>');
