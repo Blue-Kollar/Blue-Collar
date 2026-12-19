@@ -141,9 +141,7 @@ describe("formatStellarAddress", () => {
 
   it("honours custom prefixLength and suffixLength", () => {
     const result = formatStellarAddress(FULL, { prefixLength: 6, suffixLength: 6 });
-    expect(result).toBe("GDNWUU…M3BL" + "L".repeat(0)); // Just verify structure
-    expect(result.startsWith("GDNWUU")).toBe(true);
-    expect(result.endsWith("VM3BL")).toBe(false); // tail is 6 chars
+    expect(result).toBe(`${FULL.slice(0, 6)}…${FULL.slice(-6)}`);
     expect(result.split("…")[1]).toHaveLength(6);
   });
 

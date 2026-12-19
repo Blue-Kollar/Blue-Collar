@@ -30,6 +30,7 @@ jest.mock('@/lib/api', () => ({
 
 const { useAuth } = require('@/context/AuthContext')
 const { useStaleWhileRevalidate } = require('@/cache')
+const { workersApi, contactRequestsApi } = require('@/lib/api')
 
 // ── Helpers ────────────────────────────────────────────────────────────────────
 const defaultUser = {
@@ -159,7 +160,7 @@ describe('HomeScreen', () => {
   })
 
   it('keeps each worker name and category together in the same list row', () => {
-    const { getByTestId, within } = render(<HomeScreen />)
+    const { getByTestId } = render(<HomeScreen />)
     expect(within(getByTestId('worker-row-w1')).getByText('Alice Smith')).toBeTruthy()
     expect(within(getByTestId('worker-row-w1')).getByText('Plumber · Lagos')).toBeTruthy()
     expect(within(getByTestId('worker-row-w2')).getByText('Bob Jones')).toBeTruthy()
@@ -204,3 +205,58 @@ describe('HomeScreen', () => {
     expect(getByTestId('home-screen')).toBeTruthy()
   })
 })
+
+describe('HomeScreen network fetchers', () => {
+  beforeEach(() => {
+    jest.clearAllMocks()
+    ;(useAuth as jest.Mock).mockReturnValue({ user: defaultUser })
+    mockHook(defaultWorkers, defaultRequests)
+  })
+
+  /** Render once, then pull the options each stale-while-revalidate hook was given. */
+  function captureQueries() {
+    render(<HomeScreen />)
+    const options = (useStaleWhileRevalidate as jest.Mock).mock.calls.map(([opts]) => opts)
+    return {
+      recentWorkers: options.find((o) => o.cacheKey === 'home:recent-workers'),
+      myRequests: options.find((o) => o.cacheKey === 'home:my-requests'),
+    }
+  }
+
+  it('loads recent workers with a limit of 5 and returns the data', async () => {
+    const { recentWorkers } = captureQueries()
+    workersApi.getAll.mockResolvedValueOnce({ ok: true, data: sampleWorkers })
+
+    await expect(recentWorkers.queryFn()).resolves.toEqual(sampleWorkers)
+    expect(workersApi.getAll).toHaveBeenCalledWith({ limit: 5 })
+  })
+
+  it('surfaces the API error message when recent workers fail to load', async () => {
+    const { recentWorkers } = captureQueries()
+    workersApi.getAll.mockResolvedValueOnce({ ok: false, error: 'Service unavailable' })
+
+    await expect(recentWorkers.queryFn()).rejects.toThrow('Service unavailable')
+  })
+
+  it('falls back to a generic message when recent workers fail without detail', async () => {
+    const { recentWorkers } = captureQueries()
+    workersApi.getAll.mockResolvedValueOnce({ ok: false })
+
+    await expect(recentWorkers.queryFn()).rejects.toThrow('Failed to load workers')
+  })
+
+  it('loads the signed-in user requests and returns the data', async () => {
+    const { myRequests } = captureQueries()
+    contactRequestsApi.getMyRequests.mockResolvedValueOnce({ ok: true, data: [{ id: 'r1' }] })
+
+    await expect(myRequests.queryFn()).resolves.toEqual([{ id: 'r1' }])
+  })
+
+  it('surfaces the API error message when requests fail to load', async () => {
+    const { myRequests } = captureQueries()
+    contactRequestsApi.getMyRequests.mockResolvedValueOnce({ ok: false, error: 'Unauthorized' })
+
+    await expect(myRequests.queryFn()).rejects.toThrow('Unauthorized')
+  })
+})
+
