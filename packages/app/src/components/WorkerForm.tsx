@@ -118,6 +118,7 @@ export default function WorkerForm({
     register,
     handleSubmit,
     watch,
+    trigger,
     formState: { errors, touchedFields, dirtyFields },
   } = useForm<WorkerFormInput>({
     resolver: zodResolver(workerSchema),
@@ -252,7 +253,13 @@ export default function WorkerForm({
             id="email"
             type="email"
             placeholder={t('emailExample')}
-            {...register('email')}
+            {...register('email', {
+              // The phone-or-email rule spans both fields; revalidate phone so its
+              // error clears as soon as an email is supplied.
+              onChange: () => {
+                void trigger('phone');
+              },
+            })}
             className={inputClass(touchedFields.email && !!errors.email, isValid('email'))}
           />
         </FormField>

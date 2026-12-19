@@ -20,7 +20,9 @@ const {
 
 export default [
   {
-    ignores: ['dist/**', 'node_modules/**'],
+    // Generated bindings are owned by scripts/generate-bindings.sh (#2093).
+    // They are excluded from lint so regeneration never produces lint churn.
+    ignores: ['dist/**', 'node_modules/**', 'src/generated/**'],
   },
   js.configs.recommended,
   {

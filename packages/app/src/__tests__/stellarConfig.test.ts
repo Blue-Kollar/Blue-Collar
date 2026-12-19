@@ -13,6 +13,11 @@ describe('stellar config', () => {
   const originalEnv = { ...process.env };
 
   afterEach(() => {
+    // Drop variables a test added (Object.assign alone keeps them, leaking the
+    // previous test's overrides into the next one), then restore the originals.
+    for (const key of Object.keys(process.env)) {
+      if (!(key in originalEnv)) delete process.env[key];
+    }
     Object.assign(process.env, originalEnv);
     vi.resetModules();
   });
@@ -52,12 +57,12 @@ describe('stellar config', () => {
     expect(config.IS_TESTNET).toBe(false);
   });
 
-  it('treats unknown network values as testnet', async () => {
+  it('rejects unknown network values instead of silently using testnet (#2095)', async () => {
     process.env.NEXT_PUBLIC_STELLAR_NETWORK = 'STAGING';
     vi.resetModules();
-    const config = await import('@/config/stellar');
-    expect(config.STELLAR_NETWORK).toBe('TESTNET');
-    expect(config.IS_TESTNET).toBe(true);
+    await expect(import('@/config/stellar')).rejects.toThrow(
+      /Unsupported Stellar network "STAGING"/,
+    );
   });
 
   it('honours NEXT_PUBLIC_STELLAR_HORIZON_URL override', async () => {

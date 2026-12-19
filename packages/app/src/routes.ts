@@ -125,3 +125,29 @@ export const workerDetailPath = routeBuilders.workerDetail;
  * Convenience re-export of `routeBuilders.categoryDetail`.
  */
 export const categoryDetailPath = routeBuilders.categoryDetail;
+
+/** Locale segments the middleware recognises as a path prefix. */
+const LOCALE_PREFIX = /^\/(en|fr|es|pt)(?=\/|$)/;
+
+/**
+ * Remove a leading locale segment: `/en/dashboard` becomes `/dashboard`
+ * and `/fr` becomes `/`.
+ */
+function stripLocale(pathname: string): string {
+  const rest = pathname.replace(LOCALE_PREFIX, '');
+  return rest === '' ? '/' : rest;
+}
+
+/**
+ * Whether a locale-prefixed pathname (e.g. `/en/dashboard`) requires auth.
+ * Matches a protected route exactly or any path beneath it.
+ */
+export function isProtectedPath(pathname: string): boolean {
+  const path = stripLocale(pathname);
+  return protectedRoutes.some((route) => path === route || path.startsWith(`${route}/`));
+}
+
+/** Locale-prefixed login path used when redirecting unauthenticated users. */
+export function getLoginPath(locale: string = 'en'): string {
+  return `/${locale}${ROUTES.login}`;
+}

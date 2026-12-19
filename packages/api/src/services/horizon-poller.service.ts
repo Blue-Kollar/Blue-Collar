@@ -85,12 +85,18 @@ export async function fetchContractEvents(contractId: string): Promise<void> {
         lastLedger = ledger;
         lastTxIndex = txIndex;
       } catch (err) {
+        // Stop at the first failed write. Continuing would let the cursor move
+        // past this record and skip it permanently; ingestion is idempotent, so
+        // the next poll safely re-fetches from the last good checkpoint.
         logger.error({ err, record }, 'Failed to process event');
+        break;
       }
     }
 
-    // Update cursor if we processed events
-    if (records.length > 0) {
+    // Only checkpoint forward progress
+    const advanced =
+      lastLedger > cursor.ledger || (lastLedger === cursor.ledger && lastTxIndex > cursor.txIndex);
+    if (records.length > 0 && advanced) {
       await indexerService.updateCursor(contractId, lastLedger, lastTxIndex);
     }
   } catch (err) {

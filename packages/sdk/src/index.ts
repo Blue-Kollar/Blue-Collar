@@ -34,8 +34,11 @@ export {
   MAX_DECIMAL_PLACES,
   formatWalletAddress,
   formatXLM,
+  formatXlmAmount,
+  explorerTxUrl,
   isValidStellarAddress,
 } from './utils/stellar.js';
+export type { AddressTruncationOptions } from './utils/stellar.js';
 
 // Types
 export type * from './types.js';

@@ -10,6 +10,8 @@ import {
   isProtectedRoute,
   workerDetailPath,
   categoryDetailPath,
+  isProtectedPath,
+  getLoginPath,
 } from './routes';
 
 describe('ROUTES', () => {
@@ -136,5 +138,32 @@ describe('isProtectedRoute', () => {
 
   it('returns false for public routes', () => {
     expect(isProtectedRoute(ROUTES.home)).toBe(false);
+  });
+});
+
+describe('isProtectedPath', () => {
+  it('flags protected routes under any locale prefix', () => {
+    expect(isProtectedPath('/en/dashboard')).toBe(true);
+    expect(isProtectedPath('/fr/wallet')).toBe(true);
+  });
+
+  it('flags nested paths beneath a protected route', () => {
+    expect(isProtectedPath('/en/wallet/history')).toBe(true);
+  });
+
+  it('does not flag public routes or lookalike prefixes', () => {
+    expect(isProtectedPath('/en/workers')).toBe(false);
+    expect(isProtectedPath('/en')).toBe(false);
+    expect(isProtectedPath('/en/dashboards')).toBe(false);
+  });
+});
+
+describe('getLoginPath', () => {
+  it('builds a locale-prefixed login path', () => {
+    expect(getLoginPath('es')).toBe('/es/auth/login');
+  });
+
+  it('defaults to the en locale', () => {
+    expect(getLoginPath()).toBe('/en/auth/login');
   });
 });

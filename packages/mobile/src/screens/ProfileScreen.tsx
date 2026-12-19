@@ -130,6 +130,7 @@ export default function ProfileScreen() {
               ) : (
                 <>
                   <TouchableOpacity
+                    accessibilityRole="button"
                     style={styles.saveButton}
                     onPress={handleSave}
                     testID="save-button"
@@ -138,6 +139,7 @@ export default function ProfileScreen() {
                     <Text style={styles.saveButtonText}>Save</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
+                    accessibilityRole="button"
                     style={styles.cancelButton}
                     onPress={handleCancel}
                     testID="cancel-button"
@@ -156,6 +158,7 @@ export default function ProfileScreen() {
               {user ? `${user.firstName} ${user.lastName}` : '—'}
             </Text>
             <TouchableOpacity
+              accessibilityRole="button"
               style={styles.editButton}
               onPress={() => setEditing(true)}
               testID="edit-button"
@@ -169,6 +172,7 @@ export default function ProfileScreen() {
 
       {/* Logout */}
       <TouchableOpacity
+        accessibilityRole="button"
         style={styles.logoutButton}
         onPress={handleLogout}
         testID="logout-button"

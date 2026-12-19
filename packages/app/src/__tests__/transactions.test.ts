@@ -31,10 +31,13 @@ vi.mock('@stellar/stellar-sdk', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@stellar/stellar-sdk')>();
   return {
     ...actual,
-    Transaction: {
-      ...actual.Transaction,
+    // The library parses through TransactionBuilder.fromXDR; mock that entry
+    // point so fake XDR strings never reach the real decoder.
+    TransactionBuilder: {
+      ...actual.TransactionBuilder,
       fromXDR: (...args: unknown[]) => mockFromXDR(...args),
     },
+    Transaction: actual.Transaction,
     // Keep StrKey real (not mocked)
     StrKey: actual.StrKey,
   };

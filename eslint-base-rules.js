@@ -128,6 +128,11 @@ const i18nRules = {
   ],
 };
 
+/**
+ * Path alias enforcement (#1888): forbid deep relative imports.
+ * Used by app and mobile; kept separate from `importRules` (#1893) so the
+ * two declarations no longer collide.
+ */
 const pathAliasRules = {
   'no-restricted-imports': [
     'warn',
@@ -217,7 +222,7 @@ module.exports = {
   filenameRules,
   deprecationRules,
   i18nRules,
-  pathAliasRules,
   importRules,
+  pathAliasRules,
   typeDefinitionRules,
 }

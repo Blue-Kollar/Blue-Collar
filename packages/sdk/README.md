@@ -243,3 +243,34 @@ For the full public interface of every contract — including `market`, `dispute
 ```bash
 pnpm --filter @bluecollar/sdk test
 ```
+
+## Regenerating contract bindings
+
+`src/generated/` holds the typed Soroban contract bindings. There is one command
+to regenerate them:
+
+```bash
+# Required env: REGISTRY_CONTRACT_ID, MARKET_CONTRACT_ID, DISPUTE_CONTRACT_ID,
+# ESCROW_CONTRACT_ID, PAYMENT_CONTRACT_ID, JOB_REGISTRY_CONTRACT_ID
+# Optional: SOROBAN_RPC_URL, STELLAR_NETWORK_PASSPHRASE
+# Needs the Stellar CLI: cargo install stellar-cli --locked
+pnpm --filter @bluecollar/sdk generate:bindings
+```
+
+Or pass an output directory to write somewhere else (for example, a drift check):
+
+```bash
+pnpm --filter @bluecollar/sdk generate:bindings -- "$(mktemp -d)"
+```
+
+Rules for this directory:
+
+- `src/generated/` is excluded from ESLint (`eslint.config.js`). Keep it free of
+  lint-driven edits; change the source of truth and regenerate.
+- After regenerating, update the structural checks in
+  `src/__tests__/bindings-drift.test.ts` if a contract's public surface changed.
+- **Current state:** the checked-in files are maintained by hand, and the script
+  writes one directory per contract, which does not match that layout yet. A
+  byte-for-byte drift diff against `src/generated/` will therefore not pass until
+  the output layout is reconciled. Until then, `bindings-drift.test.ts` is the
+  guard that runs in CI.

@@ -76,6 +76,7 @@ export default function HomeScreen({
       {/* Quick actions */}
       <View style={styles.quickActions}>
         <TouchableOpacity
+          accessibilityRole="button"
           style={styles.tile}
           onPress={onNavigateToDiscovery}
           testID="discover-tile"
@@ -86,6 +87,7 @@ export default function HomeScreen({
         </TouchableOpacity>
 
         <TouchableOpacity
+          accessibilityRole="button"
           style={styles.tile}
           onPress={onNavigateToProfile}
           testID="profile-tile"
@@ -96,6 +98,7 @@ export default function HomeScreen({
         </TouchableOpacity>
 
         <TouchableOpacity
+          accessibilityRole="button"
           style={styles.tile}
           onPress={onNavigateToWallet}
           testID="wallet-tile"

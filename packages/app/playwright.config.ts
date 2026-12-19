@@ -57,7 +57,8 @@ export default defineConfig({
   webServer: process.env.CI
     ? undefined
     : {
-        command: 'pnpm dev',
+        // Match CI (.github/workflows/e2e.yml): Next must listen on the port baseURL uses.
+        command: 'pnpm exec next dev -p 3001',
         url: 'http://localhost:3001',
         reuseExistingServer: true,
         timeout: 120_000,

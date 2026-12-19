@@ -112,6 +112,7 @@ export class SecureStorage {
         SecureStore.deleteItemAsync(TOKEN_KEY),
         SecureStore.deleteItemAsync(REFRESH_TOKEN_KEY),
         SecureStore.deleteItemAsync(USER_KEY),
+        SecureStore.deleteItemAsync(BIOMETRIC_ENABLED_KEY),
       ]);
     } catch (error) {
       console.error('Failed to clear storage:', error);

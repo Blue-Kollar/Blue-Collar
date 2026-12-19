@@ -6,14 +6,18 @@ export { formatCurrency, formatNumber, getLocale, setLocale } from './format';
 
 // Stellar-domain helpers now live in the shared SDK. Re-exported here so
 // existing `@/lib/utils` imports keep working without a repo-wide rename.
+// Subpath import: keeps the SDK root (clients, Stellar SDK) out of this module.
+import {
+  formatWalletAddress,
+  formatXLM as formatXLMForLocale,
+} from '@bluecollar/sdk/utils/stellar';
+
 export {
   STROOPS_PER_XLM,
   MAX_DECIMAL_PLACES,
   formatWalletAddress,
   isValidStellarAddress,
-} from '@bluecollar/sdk';
-
-import { MAX_DECIMAL_PLACES as _MAX_DECIMAL_PLACES } from '@bluecollar/sdk';
+} from '@bluecollar/sdk/utils/stellar';
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -38,8 +42,7 @@ export function formatStellarAddress(
   address: string,
   { prefixLength = 4, suffixLength = 4 }: { prefixLength?: number; suffixLength?: number } = {},
 ): string {
-  if (!address || address.length <= prefixLength + suffixLength) return address;
-  return `${address.slice(0, prefixLength)}…${address.slice(-suffixLength)}`;
+  return formatWalletAddress(address, { prefixLength, suffixLength });
 }
 
 /**
@@ -47,11 +50,7 @@ export function formatStellarAddress(
  * is in @bluecollar/sdk; this wrapper applies the app's active locale.
  */
 export function formatXLM(stroops: number | bigint): string {
-  const xlm = Number(stroops) / 10_000_000;
-  return `${xlm.toLocaleString(getLocale(), {
-    minimumFractionDigits: 0,
-    maximumFractionDigits: _MAX_DECIMAL_PLACES,
-  })} XLM`;
+  return formatXLMForLocale(stroops, getLocale());
 }
 
 /**

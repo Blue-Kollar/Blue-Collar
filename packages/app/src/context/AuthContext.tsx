@@ -5,15 +5,9 @@ import { createContext, useContext, useState, useEffect, useCallback, type React
 const API = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3000/api';
 const TOKEN_KEY = 'bc_token';
 
-export interface AuthUser {
-  id: string;
-  firstName: string;
-  lastName: string;
-  email: string;
-  role: 'user' | 'curator' | 'admin';
-  verified?: boolean;
-  onboardingCompleted?: boolean;
-}
+// Shared user shape lives in @bluecollar/types (#2092).
+export type { AuthUser } from '@bluecollar/types';
+import type { AuthUser } from '@bluecollar/types';
 
 interface AuthContextValue {
   user: AuthUser | null;

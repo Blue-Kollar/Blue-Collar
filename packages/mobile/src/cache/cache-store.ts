@@ -18,6 +18,20 @@ const DEFAULT_CONFIG: CacheConfig = {
   retryDelay: 5000,
 };
 
+/**
+ * Bump when the persisted cache entry shape changes. Entries written under an
+ * older version live under a different key prefix, so they are never read back.
+ */
+const CACHE_SCHEMA_VERSION = 1;
+const CACHE_PREFIX = `cache:v${CACHE_SCHEMA_VERSION}:`;
+
+/** Map a logical `cache:<name>` key to its versioned storage key. Idempotent. */
+function versionedKey(key: string): string {
+  if (key.startsWith(CACHE_PREFIX)) return key;
+  if (key.startsWith('cache:')) return `${CACHE_PREFIX}${key.slice('cache:'.length)}`;
+  return key;
+}
+
 export class CacheStore {
   private storage: MMKV;
   private config: CacheConfig;
@@ -44,23 +58,24 @@ export class CacheStore {
       ttl: ttl ?? this.config.defaultTTL,
       staleTime: staleTime ?? this.config.defaultStaleTime,
     };
-    this.storage.set(key, JSON.stringify(entry));
+    this.storage.set(versionedKey(key), JSON.stringify(entry));
     this.enforceCacheSizeLimit();
   }
 
   getCacheEntry<T>(key: string): CacheEntry<T> | null {
-    const raw = this.storage.getString(key);
+    const storageKey = versionedKey(key);
+    const raw = this.storage.getString(storageKey);
     if (!raw) return null;
     try {
       const entry: CacheEntry<T> = JSON.parse(raw);
       const age = Date.now() - entry.timestamp;
       if (age > entry.ttl) {
-        this.storage.delete(key);
+        this.storage.delete(storageKey);
         return null;
       }
       return entry;
     } catch {
-      this.storage.delete(key);
+      this.storage.delete(storageKey);
       return null;
     }
   }
@@ -78,7 +93,7 @@ export class CacheStore {
   }
 
   deleteCacheEntry(key: string): void {
-    this.storage.delete(key);
+    this.storage.delete(versionedKey(key));
   }
 
   clearCache(): void {
@@ -115,7 +130,7 @@ export class CacheStore {
   }
 
   getAllCachedWorkerProfiles(): WorkerProfileCache[] {
-    const keys = this.storage.getAllKeys().filter((k) => k.startsWith('cache:worker:'));
+    const keys = this.storage.getAllKeys().filter((k) => k.startsWith(`${CACHE_PREFIX}worker:`));
     return keys
       .map((key) => this.getCachedData<WorkerProfileCache>(key))
       .filter(Boolean) as WorkerProfileCache[];

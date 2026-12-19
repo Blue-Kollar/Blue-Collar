@@ -48,6 +48,8 @@ export function AppLockScreen({ onUnlock, onLogout }: AppLockScreenProps) {
             {error && <Text style={styles.error}>{error}</Text>}
 
             <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel="Try Again"
               style={styles.button}
               onPress={attemptBiometricUnlock}
               activeOpacity={0.7}
@@ -56,6 +58,8 @@ export function AppLockScreen({ onUnlock, onLogout }: AppLockScreenProps) {
             </TouchableOpacity>
 
             <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel="Logout"
               style={[styles.button, styles.logoutButton]}
               onPress={handleLogout}
               activeOpacity={0.7}

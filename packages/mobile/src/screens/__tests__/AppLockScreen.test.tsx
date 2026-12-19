@@ -83,13 +83,9 @@ describe('AppLockScreen', () => {
 
   it('labels retry and logout controls for assistive technology', async () => {
     BiometricAuth.authenticate.mockResolvedValue({ success: false, error: 'failed' });
-    const { getByText } = render(<AppLockScreen onUnlock={jest.fn()} onLogout={jest.fn()} />);
-    const retry = await waitFor(() => getByText('Try Again').parent!);
-    const logout = getByText('Logout').parent!;
-    expect(retry.props.accessibilityLabel).toBe('Try Again');
-    expect(retry.props.accessibilityRole).toBe('button');
-    expect(logout.props.accessibilityLabel).toBe('Logout');
-    expect(logout.props.accessibilityRole).toBe('button');
+    const { getByRole } = render(<AppLockScreen onUnlock={jest.fn()} onLogout={jest.fn()} />);
+    await waitFor(() => expect(getByRole('button', { name: 'Try Again' })).toBeTruthy());
+    expect(getByRole('button', { name: 'Logout' })).toBeTruthy();
   });
 
   it('logout requires an explicit action and clears storage before calling onLogout', async () => {

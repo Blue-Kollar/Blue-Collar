@@ -18,7 +18,9 @@ const SEEDED_PUBLIC_KEY = 'GDQP2KPQGKIHYJGXNUIYOMHARUARCA7DJT5FO2FFOOKY3B2WSQHG4
 describe('E2E — Receive flow (#1275)', () => {
   it('presents the connected wallet address and copies it', async () => {
     const onCopy = jest.fn();
-    const { getByTestId } = render(<ReceiveScreen publicKey={SEEDED_PUBLIC_KEY} onCopy={onCopy} />);
+    const { getByTestId, getByText } = render(
+      <ReceiveScreen publicKey={SEEDED_PUBLIC_KEY} onCopy={onCopy} />,
+    );
 
     expect(getByTestId('receive-screen')).toBeTruthy();
     expect(getByTestId('address-card')).toBeTruthy();
@@ -29,7 +31,7 @@ describe('E2E — Receive flow (#1275)', () => {
     fireEvent.press(getByTestId('copy-button'));
 
     expect(onCopy).toHaveBeenCalledWith(SEEDED_PUBLIC_KEY);
-    expect(getByTestId('copy-button').props.children).toBe('Copied!');
+    expect(getByText('Copied!')).toBeTruthy();
   });
 
   it('resolves the address from an injected wallet provider', async () => {

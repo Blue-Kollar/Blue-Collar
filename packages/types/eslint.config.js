@@ -4,6 +4,7 @@ import js from '@eslint/js';
 import tsPlugin from '@typescript-eslint/eslint-plugin';
 import tsParser from '@typescript-eslint/parser';
 import unicornPlugin from 'eslint-plugin-unicorn';
+import importXPlugin from 'eslint-plugin-import-x';
 import { createRequire } from 'module';
 
 const require = createRequire(import.meta.url);
