@@ -61,6 +61,7 @@ const WalletContext = createContext<WalletContextValue>({
 });
 
 import { HORIZON_URL } from "@/config/stellar";
+import { signWithWallet } from "@/lib/transactions";
 
 async function fetchBalance(address: string): Promise<string | null> {
   try {
@@ -146,11 +147,12 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       if (!publicKey) {
         throw new WalletNotConnectedError();
       }
-      const { signedTxXdr } = await freighterSignTransaction(xdr, {
-        networkPassphrase: networkPassphrase ?? undefined,
-        address: publicKey,
-      });
-      return signedTxXdr;
+      return signWithWallet(xdr, (txXdr) =>
+        freighterSignTransaction(txXdr, {
+          networkPassphrase: networkPassphrase ?? undefined,
+          address: publicKey,
+        }),
+      );
     },
     [publicKey, networkPassphrase]
   );
