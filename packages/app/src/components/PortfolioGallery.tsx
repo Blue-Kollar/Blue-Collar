@@ -6,11 +6,7 @@ import { GripVertical, Plus, Trash2, X, ImageIcon, AlertCircle } from "lucide-re
 import ImageLightbox from "@/components/ImageLightbox";
 import { useTranslations } from "next-intl";
 
-export interface PortfolioImage {
-  id: string;
-  url: string;
-  caption?: string;
-}
+import type { PortfolioImage } from "@bluecollar/types";
 
 const MAX_IMAGES = 20;
 const MAX_FILE_SIZE_MB = 5;

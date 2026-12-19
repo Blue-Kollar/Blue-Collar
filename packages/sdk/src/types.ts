@@ -23,59 +23,22 @@ export interface UnsignedTxParams {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Shared API response shapes — issue #1237
+// API response shapes — issue #1237, de-duplicated in #2092.
 //
-// Previously ApiResponse and PaginatedResult were independently defined in:
-//   packages/api/src/interfaces/response.interface.ts
-//   packages/app/src/types/index.ts
-// with subtly different field names (PaginatedResult vs PaginatedResponse,
-// meta.pages vs meta.totalPages).  Both packages now import from here so
-// there is a single source of truth.
+// The envelope, pagination meta and paginated-list types are owned by
+// @bluecollar/types. They are re-exported here so SDK consumers keep their
+// existing import paths without a second definition.
 // ─────────────────────────────────────────────────────────────────────────────
 
-/**
- * Pagination metadata included in list responses.
- * Canonical shape: matches the `meta` object produced by all paginated
- * API handlers in packages/api.
- */
-export interface Meta {
-  total: number;
-  page: number;
-  limit: number;
-  pages: number;
-}
+export type { ApiResponse, Meta, PaginatedResponse } from '@bluecollar/types';
+import type { PaginatedResponse } from '@bluecollar/types';
 
 /**
- * Standard API response envelope returned by every endpoint.
- *
- * - `status`  — `'success'` | `'error'`
- * - `code`    — mirrors the HTTP status code
- * - `message` — human-readable summary (optional on success)
- * - `data`    — typed payload (absent on error responses)
- * - `token`   — JWT token (auth endpoints only)
- * - `meta`    — pagination metadata (list endpoints only)
+ * Paginated list response. Same shape as the shared `PaginatedResponse`
+ * (an `ApiResponse` envelope whose `data` is `T[]`, plus `meta`).
+ * Kept as an SDK name for existing callers; prefer `PaginatedResponse`.
  */
-export interface ApiResponse<T = undefined> {
-  status: 'success' | 'error';
-  message?: string;
-  code: number;
-  data?: T;
-  token?: string;
-  meta?: Meta;
-}
-
-/**
- * Paginated list response — convenience alias for endpoints that always
- * return a page of items with full pagination metadata.
- */
-export type PaginatedResult<T> = ApiResponse<T[]> & { meta: Meta };
-
-/**
- * Alias kept for backwards-compatibility with packages/app which previously
- * used `PaginatedResponse`.  New code should use `PaginatedResult`.
- * @deprecated Use `PaginatedResult` instead.
- */
-export type PaginatedResponse<T> = PaginatedResult<T>;
+export type PaginatedResult<T> = PaginatedResponse<T>;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Shared mobile/app logic — issue #1805

@@ -1,13 +1,13 @@
 "use client";
 
-import type { TipDTO } from "@/types";
+import type { Tip } from "@/types";
 import { TrendingUp, Calendar, DollarSign } from "lucide-react";
 import { formatDate } from "@/lib/utils";
 import { useTranslations } from "next-intl";
 import { getTransactionStatusMeta } from "@/lib/transactionStatus";
 
 interface ContractSummaryProps {
-  tip: TipDTO;
+  tip: Tip;
   isLoading?: boolean;
 }
 
