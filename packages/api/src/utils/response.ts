@@ -1,11 +1,8 @@
 import type { Response } from 'express'
 
-export interface ApiResponse<T = unknown> {
-  data?: T
-  status: 'success' | 'error'
-  message?: string
-  code: number
-}
+// Envelope type is owned by @bluecollar/types (#2092); re-exported for api callers.
+import type { ApiResponse } from '@bluecollar/types'
+export type { ApiResponse }
 
 /**
  * Send a success response with the standard envelope.
