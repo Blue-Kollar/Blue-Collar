@@ -4,6 +4,17 @@ import { catchAsync } from '@/utils/catchAsync.js'
 import { AppError, ErrorCode } from '@/utils/app-error.js'
 
 /**
+ * Prisma returns `BigInt` columns (ledger) as JS bigint, which JSON.stringify
+ * cannot encode. Convert them to decimal strings so responses serialise instead
+ * of failing with a 500.
+ */
+function toJsonSafe<T>(value: T): T {
+  return JSON.parse(
+    JSON.stringify(value, (_key, v: unknown) => (typeof v === 'bigint' ? v.toString() : v)),
+  ) as T
+}
+
+/**
  * GET /api/events?contractId=...&eventName=...&limit=50&offset=0
  * Query indexed contract events
  */
@@ -24,7 +35,7 @@ export const queryEvents = catchAsync(async (req: Request, res: Response) => {
   res.json({
     status: 'success',
     code: 200,
-    data: result,
+    data: toJsonSafe(result),
   })
 })
 
@@ -40,7 +51,7 @@ export const getWorkerRegistrations = catchAsync(async (req: Request, res: Respo
   res.json({
     status: 'success',
     code: 200,
-    data: events,
+    data: toJsonSafe(events),
   })
 })
 
@@ -56,6 +67,6 @@ export const getCursor = catchAsync(async (req: Request, res: Response) => {
   res.json({
     status: 'success',
     code: 200,
-    data: cursor,
+    data: toJsonSafe(cursor),
   })
 })
