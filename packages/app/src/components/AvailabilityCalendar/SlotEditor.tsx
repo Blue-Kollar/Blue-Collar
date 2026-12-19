@@ -1,5 +1,5 @@
 import { Clock, Plus, Trash2 } from 'lucide-react';
-import type { Slot } from '@/components/AvailabilityCalendar';
+import type { Slot } from '@/components/AvailabilityCalendar/types';
 import { useLocale, useTranslations } from 'next-intl';
 
 const TIME_OPTIONS = Array.from({ length: 48 }, (_, i) => {

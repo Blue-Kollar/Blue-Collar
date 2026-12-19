@@ -1,4 +1,4 @@
-import type { Slot } from '@/components/AvailabilityCalendar';
+import type { Slot } from '@/components/AvailabilityCalendar/types';
 import { isBeforeDay, isSameDay } from '@/lib/date';
 
 const DAY_LABELS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];

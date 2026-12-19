@@ -10,14 +10,9 @@ import { MetricCard } from './MetricCard';
 import { useWorkerColumns } from './workerTableColumns';
 import { WorkerTrendsPanel } from './WorkerTrendsPanel';
 import { useTranslations } from 'next-intl';
+import type { DashboardWorker } from './types';
 
-export interface DashboardWorker {
-  id: string;
-  name: string;
-  isActive: boolean;
-  createdAt: string;
-  category: { id: string; name: string };
-}
+export type { DashboardWorker };
 
 interface WorkersPanelProps {
   workers: DashboardWorker[];

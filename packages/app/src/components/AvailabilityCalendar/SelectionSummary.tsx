@@ -1,5 +1,5 @@
 import { Clock } from 'lucide-react';
-import type { Slot } from '@/components/AvailabilityCalendar';
+import type { Slot } from '@/components/AvailabilityCalendar/types';
 import { formatDate } from '@/lib/utils';
 import { useTranslations } from 'next-intl';
 

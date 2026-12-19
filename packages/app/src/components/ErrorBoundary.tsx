@@ -4,7 +4,6 @@ import { useTranslations } from 'next-intl';
 import { Component, type ErrorInfo, type ReactNode, useEffect, useState } from 'react';
 import ErrorState from '@/components/ErrorState';
 import { logger } from '@/lib/logger';
-import { logger } from '@/lib/logger';
 
 interface Props {
   error: Error & { digest?: string };

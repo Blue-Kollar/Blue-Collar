@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { Pencil, ToggleLeft, ToggleRight, Trash2, TrendingUp } from 'lucide-react';
 import { cn, formatDate } from '@/lib/utils';
 import type { ColumnDef } from '@/components/Table';
-import type { DashboardWorker } from './WorkersPanel';
+import type { DashboardWorker } from './types';
 import { useTranslations } from 'next-intl';
 
 export interface WorkerColumnHandlers {

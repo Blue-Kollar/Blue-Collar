@@ -6,12 +6,9 @@ import CalendarGrid from '@/components/AvailabilityCalendar/CalendarGrid';
 import CalendarLegend from '@/components/AvailabilityCalendar/CalendarLegend';
 import SlotEditor from '@/components/AvailabilityCalendar/SlotEditor';
 import SelectionSummary from '@/components/AvailabilityCalendar/SelectionSummary';
+import type { Slot } from '@/components/AvailabilityCalendar/types';
 
-export interface Slot {
-  dayOfWeek: number; // 0 = Sun … 6 = Sat
-  startTime: string;
-  endTime: string;
-}
+export type { Slot };
 
 interface Props {
   availability: Slot[];
