@@ -236,7 +236,10 @@ pub fn do_cancel_job(env: &Env, caller: &Address, job_id: Symbol) -> Result<(), 
     if job.poster != *caller {
         return Err(ContractError::UnauthorizedCaller);
     }
-    if job.status == JobStatus::Completed || job.status == JobStatus::Cancelled {
+    if job.status == JobStatus::Completed
+        || job.status == JobStatus::Cancelled
+        || job.status == JobStatus::Disputed
+    {
         return Err(ContractError::InvalidStatus);
     }
 

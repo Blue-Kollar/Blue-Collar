@@ -939,6 +939,32 @@ fn test_cancel_job_after_completion_panics() {
     );
 }
 
+#[test]
+fn test_cancel_disputed_job_panics() {
+    let env = Env::default();
+    let (_admin, poster, client) = setup(&env);
+    let job_id = Symbol::new(&env, "job1");
+    let token = Address::generate(&env);
+    let worker = Address::generate(&env);
+
+    client.post_job(
+        &poster,
+        &job_id,
+        &Symbol::new(&env, "plumber"),
+        &zero_hash(&env),
+        &1_000_000,
+        &token,
+    );
+    client.assign_worker(&poster, &job_id, &worker);
+    client.dispute_job(&poster, &job_id);
+
+    // A disputed job must not be cancellable.
+    assert_eq!(
+        client.try_cancel_job(&poster, &job_id),
+        Err(Ok(ContractError::InvalidStatus))
+    );
+}
+
 // ---------------------------------------------------------------------------
 // dispute_job edge cases
 // ---------------------------------------------------------------------------

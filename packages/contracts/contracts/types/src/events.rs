@@ -21,6 +21,33 @@
 
 use soroban_sdk::{contractevent, Address, BytesN, Symbol};
 
+// ─── Schema version ───────────────────────────────────────────────────────────
+
+/// Current event schema version for all BlueCollar contracts.
+///
+/// Increment this constant and emit a [`SchemaVersionBump`] event whenever
+/// any event in this file has a field added, removed, or renamed so that
+/// indexers can detect and react to schema changes.
+pub const EVENTS_SCHEMA_VERSION: u32 = 1;
+
+/// A contract's event schema was bumped.
+///
+/// Indexers should subscribe to this event and re-derive their ABI mappings
+/// whenever it fires.
+///
+/// Fixed topic: `"schema_version_bump"` | Indexed: `contract`
+/// Data: `old_version`, `new_version`
+#[contractevent]
+pub struct SchemaVersionBump {
+    /// Contract address whose event schema changed.
+    #[topic]
+    pub contract: Address,
+    /// Previous schema version.
+    pub old_version: u32,
+    /// New schema version.
+    pub new_version: u32,
+}
+
 // ─── Registry events ─────────────────────────────────────────────────────────
 
 /// A worker was registered on-chain by a curator.
