@@ -4,8 +4,8 @@
  * Issue #1215: standardize error handling — wraps handler in `catchAsync` so
  * any rejection propagates to the global `errorHandler` middleware.
  */
-import type { Request, Response } from 'express'
 import { catchAsync } from '@/utils/catch-async.js'
+import type { Request, Response } from 'express'
 
 export const listAuditLogs = catchAsync(async (req: Request, res: Response) => {
   const { userId, action, resource, from, to, page = '1', limit = '50' } = req.query as Record<string, string>

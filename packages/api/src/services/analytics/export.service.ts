@@ -12,11 +12,11 @@
  *   - exportPlatformAnalyticsCsv — full platform worker list as a CSV
  *   - exportPersonalWorkerAnalyticsCsv — daily series + summary for one worker
  */
-import type { Response } from 'express'
 import { db } from '@/db.js'
+import { CsvWriter } from '@/utils/csv-writer.js'
 import { type DateRange } from './shared.js'
 import { getWorkerPersonalDashboard } from './worker.service.js'
-import { CsvWriter } from '@/utils/csv-writer.js'
+import type { Response } from 'express'
 
 // ── Curator export ───────────────────────────────────────────────────────────
 

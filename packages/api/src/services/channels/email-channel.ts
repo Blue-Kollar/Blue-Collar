@@ -1,10 +1,10 @@
-import type { NotificationChannel, NotificationMessage, DeliveryResult } from './notification-channel.js'
+import { logger } from '@/config/logger.js'
 import { transporter } from '@/mailer/transport.js'
 import { notificationRepository } from '@/repositories/notification.repository.js'
-import { logger } from '@/config/logger.js'
 import { AppError } from '@/utils/app-error.js'
 import { nowUtc } from '@/utils/date.js'
 import { escapeHtml } from '@/utils/sanitize.js'
+import type { NotificationChannel, NotificationMessage, DeliveryResult } from './notification-channel.js'
 
 /** Only http(s) links and same-origin relative paths are safe in an email anchor. */
 function safeHref(href?: string): string | undefined {

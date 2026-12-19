@@ -65,7 +65,7 @@ export function useWorkersInfinite(params?: Omit<Record<string, string>, "cursor
     queryFn: ({ pageParam }) =>
       api.getWorkers({ ...params, ...(pageParam ? { cursor: pageParam as string } : {}) }),
     initialPageParam: undefined as string | undefined,
-    getNextPageParam: (last) => (last as any).nextCursor ?? undefined,
+    getNextPageParam: (last) => last.nextCursor ?? undefined,
   });
 }
 

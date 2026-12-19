@@ -2,8 +2,8 @@
  * Integration tests for categories endpoints.
  * DB/Redis/external deps are mocked; full HTTP cycle via supertest.
  */
-import { describe, it, expect, vi, beforeEach } from 'vitest';
 import request from 'supertest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { makeAuthToken } from '../test-harness.js';
 
 // ─── Mocks ────────────────────────────────────────────────────────────────────

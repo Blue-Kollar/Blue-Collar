@@ -15,12 +15,12 @@ vi.mock('../db.js', () => ({
 }))
 
 import { db } from '../db.js'
-import { AppError } from '../utils/app-error.js'
 import {
   createWorker,
   toggleWorker,
   listWorkers,
 } from '../services/worker.service.js'
+import { AppError } from '../utils/app-error.js'
 
 // ── Shared fixtures ───────────────────────────────────────────────────────────
 

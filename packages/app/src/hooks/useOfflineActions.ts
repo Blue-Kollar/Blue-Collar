@@ -25,6 +25,7 @@ export function useOfflineActions() {
 
         return actionId;
       } catch (error) {
+        // eslint-disable-next-line no-console -- diagnostic output: packages/app has no shared logger yet (see eslint-base-rules.js)
         console.error("[useOfflineActions] contact request error:", error);
         toast(
           "Error",
@@ -56,6 +57,7 @@ export function useOfflineActions() {
 
         return actionId;
       } catch (error) {
+        // eslint-disable-next-line no-console -- diagnostic output: packages/app has no shared logger yet (see eslint-base-rules.js)
         console.error("[useOfflineActions] bookmark error:", error);
         toast(
           "Error",
@@ -86,6 +88,7 @@ export function useOfflineActions() {
 
         return actionId;
       } catch (error) {
+        // eslint-disable-next-line no-console -- diagnostic output: packages/app has no shared logger yet (see eslint-base-rules.js)
         console.error("[useOfflineActions] profile update error:", error);
         toast(
           "Error",

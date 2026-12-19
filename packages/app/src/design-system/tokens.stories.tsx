@@ -105,7 +105,7 @@ export const Typography: StoryObj = {
           <div>
             <p className="text-sm text-neutral-600 mb-2">Mono</p>
             <p className="font-mono text-lg">
-              const greeting = "Hello, BlueCollar!"
+              {'const greeting = "Hello, BlueCollar!"'}
             </p>
           </div>
         </div>
@@ -131,7 +131,7 @@ export const Typography: StoryObj = {
         <h2 className="text-2xl font-semibold mb-4">Font Weights</h2>
         <div className="space-y-2">
           {Object.entries(tokens.typography.fontWeight).map(([key, weight]) => (
-            <p key={key} style={{ fontWeight: weight as any }} className="text-lg">
+            <p key={key} style={{ fontWeight: weight as string | number }} className="text-lg">
               {key} ({weight}) — The quick brown fox
             </p>
           ))}

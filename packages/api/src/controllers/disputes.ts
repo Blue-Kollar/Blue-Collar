@@ -3,12 +3,12 @@
  * Parses request input, delegates to the contracts service, and formats responses.
  * All business logic and validation lives in contracts.service / dispute.service.
  */
-import type { Request, Response } from 'express'
 import { z } from 'zod'
-import { catchAsync } from '@/utils/catch-async.js'
 import { validate } from '@/middleware/validate.js'
-import { sanitizeText } from '@/utils/sanitize.js'
 import * as contractsService from '@/services/contracts.service.js'
+import { catchAsync } from '@/utils/catch-async.js'
+import { sanitizeText } from '@/utils/sanitize.js'
+import type { Request, Response } from 'express'
 
 /** Zod schema for dispute creation — validates and sanitises free-text fields. */
 export const createDisputeSchema = z.object({

@@ -30,13 +30,13 @@ describe('Stellar Utilities', () => {
     it('accepts custom lead parameter', () => {
       const address = 'GBRPYHIL2CI3WHZDTOOQFC6EB4KJJGUJAU53D47XNGGQY2H5OKNFREE';
       const result = truncateStellarAddress(address, 10);
-      expect(result).toMatch(/^G[A-Z]{9}…/);
+      expect(result).toMatch(/^G[A-Z2-7]{9}…/);
     });
 
     it('accepts custom tail parameter', () => {
       const address = 'GBRPYHIL2CI3WHZDTOOQFC6EB4KJJGUJAU53D47XNGGQY2H5OKNFREE';
       const result = truncateStellarAddress(address, 6, 8);
-      expect(result.endsWith('NFREE')).toBe(false);
+      expect(result.endsWith(address.slice(-8))).toBe(true);
     });
 
     it('preserves readability for wallet verification', () => {

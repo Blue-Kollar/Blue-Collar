@@ -1,7 +1,7 @@
-import type { Job, JobApplication, JobMessage, Prisma } from '@prisma/client'
 import { JobStatus } from '@bluecollar/types'
-import type { IRepository } from './base.repository.js'
 import { db } from '@/db.js'
+import type { IRepository } from './base.repository.js'
+import type { Job, JobApplication, JobMessage, Prisma } from '@prisma/client'
 
 // ── Transaction client ────────────────────────────────────────────────────────
 

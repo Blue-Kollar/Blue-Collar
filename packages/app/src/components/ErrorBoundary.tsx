@@ -74,6 +74,7 @@ export default function ErrorBoundary({
   description,
 }: Props) {
   useEffect(() => {
+    // eslint-disable-next-line no-console -- diagnostic output: packages/app has no shared logger yet (see eslint-base-rules.js)
     console.error(error);
   }, [error]);
 
@@ -106,6 +107,7 @@ export class ErrorBoundaryWrapper extends Component<WrapperProps, WrapperState> 
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
+    // eslint-disable-next-line no-console -- diagnostic output: packages/app has no shared logger yet (see eslint-base-rules.js)
     console.error(error, info);
     this.props.onError?.(error, info);
   }

@@ -49,9 +49,9 @@
  */
 
 import pinoHttp from 'pino-http'
+import { logger } from '@/config/logger.js'
 import type { Request } from 'express'
 import type { IncomingMessage } from 'node:http'
-import { logger } from '@/config/logger.js'
 
 /** Request augmented with the authenticated user attached by auth middleware. */
 type LoggedRequest = IncomingMessage & { user?: { id?: string }; id?: string }

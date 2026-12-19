@@ -7,8 +7,8 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { createEscrowService } from './escrow.service.js'
 import { AppError } from '../utils/app-error.js'
+import { createEscrowService } from './escrow.service.js'
 
 // ── Module mocks ──────────────────────────────────────────────────────────────
 

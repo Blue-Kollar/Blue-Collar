@@ -3,9 +3,9 @@
  * Runs pino with the exported REDACT_PATHS against an in-memory stream.
  */
 
-import { describe, it, expect } from 'vitest'
-import pino from 'pino'
 import { Writable } from 'node:stream'
+import pino from 'pino'
+import { describe, it, expect } from 'vitest'
 import { REDACT_PATHS } from './logger'
 
 function createCapturingLogger() {

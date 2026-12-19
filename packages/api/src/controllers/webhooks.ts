@@ -1,7 +1,7 @@
-import type { Request, Response } from 'express'
 import * as webhookService from '@/services/webhook.service.js'
-import { catchAsync } from '@/utils/catch-async.js'
 import { AppError, ErrorCode } from '@/utils/app-error.js'
+import { catchAsync } from '@/utils/catch-async.js'
+import type { Request, Response } from 'express'
 
 const VALID_EVENTS = [
   'worker.created', 'worker.updated', 'worker.deleted',

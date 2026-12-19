@@ -1,8 +1,8 @@
+import type { BookmarkServiceDeps } from '@/container/types.js'
 import { bookmarkRepository as defaultBookmarkRepository } from '@/repositories/bookmark.repository.js'
 import { AppError } from '@/utils/app-error.js'
-import { updateBookmarkCount } from './analytics/index.js'
-import type { BookmarkServiceDeps } from '@/container/types.js'
 import { nowUtc, parseUtcDate, addUtcMs, formatUtcIso } from '@/utils/date.js'
+import { updateBookmarkCount } from './analytics/index.js'
 
 // ── Factory ───────────────────────────────────────────────────────────────────
 

@@ -2,14 +2,14 @@
  * Booking routes — Issue #776
  */
 import { Router } from 'express'
-import { authenticate } from '@/middleware/auth.js'
-import { bookingRateLimit } from '@/middleware/rate-limit.js'
 import {
   createBooking,
   confirmBooking,
   cancelBooking,
   getMyBookings,
 } from '@/controllers/bookings.js'
+import { authenticate } from '@/middleware/auth.js'
+import { bookingRateLimit } from '@/middleware/rate-limit.js'
 
 const router = Router()
 

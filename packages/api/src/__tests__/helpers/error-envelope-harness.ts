@@ -7,10 +7,10 @@
  * the status code on the thrown AppError.
  */
 import { expect, vi } from 'vitest';
-import type { NextFunction, Request, Response } from 'express';
 import { errorHandler } from '../../middleware/error-handler.js';
-import type { ErrorEnvelope } from '../../middleware/error-handler.js';
 import { makeNext, makeReq, makeRes } from './test-harness.js';
+import type { ErrorEnvelope } from '../../middleware/error-handler.js';
+import type { NextFunction, Request, Response } from 'express';
 
 export const ERROR_TRACE_ID = 'req-error-path-test';
 

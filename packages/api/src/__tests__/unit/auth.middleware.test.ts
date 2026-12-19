@@ -1,7 +1,7 @@
 // Closes #1856
 
-import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { JsonWebTokenError, TokenExpiredError } from 'jsonwebtoken';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 // Mock tokenValidator before importing the middleware so the middleware picks
 // up the mocked version at module-load time.

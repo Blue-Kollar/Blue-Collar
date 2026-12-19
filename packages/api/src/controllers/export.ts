@@ -9,11 +9,11 @@
  *
  * Issue #1641: CSV exports now stream without buffering to handle large datasets.
  */
-import type { Request, Response } from 'express'
 import { db } from '@/db.js'
 import { log } from '@/services/audit.service.js'
 import { catchAsync } from '@/utils/catch-async.js'
 import { CsvWriter } from '@/utils/csv-writer.js'
+import type { Request, Response } from 'express'
 
 export const exportWorkers = catchAsync(async (req: Request, res: Response) => {
   const format = (req.query.format as string) === 'csv' ? 'csv' : 'json'

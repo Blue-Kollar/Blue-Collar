@@ -5,12 +5,12 @@
  * Polls every POLL_INTERVAL_MS (default 30s). Uses database cursor to track
  * last processed ledger/transaction so restarts are safe and no events are missed.
  */
+import { config } from '@/config/config.js'
 import { logger } from '@/config/logger.js'
 import { nowUtc, parseUtcDate, addUtcMs, formatUtcIso } from '@/utils/date.js'
-import { publishEvent } from './webhook.service.js'
 import * as indexerService from './indexer.service.js'
 import { stellarRpcClient } from './stellar-rpc.client.js'
-import { config } from '@/config/config.js'
+import { publishEvent } from './webhook.service.js'
 
 const REGISTRY_CONTRACT_ID = config.stellar.registryContractId
 const MARKET_CONTRACT_ID = config.stellar.marketContractId
@@ -37,6 +37,7 @@ function resolveEventName(contractId: string, topic: string | string[]): string 
 }
 
 /** @internal — exported for use by the jobs/horizon-poller.job.ts module */
+// eslint-disable-next-line complexity -- pre-existing offender; split tracked in docs/complexity-offenders.md
 export async function fetchContractEvents(contractId: string): Promise<void> {
   if (!contractId) return
 
@@ -87,12 +88,19 @@ export async function fetchContractEvents(contractId: string): Promise<void> {
         lastLedger = ledger
         lastTxIndex = txIndex
       } catch (err) {
+        // Stop at the first failed write. Continuing would let the cursor move
+        // past this record and skip it permanently; ingestion is idempotent, so
+        // the next poll safely re-fetches from the last good checkpoint.
         logger.error({ err, record }, 'Failed to process event')
+        break
       }
     }
 
-    // Update cursor if we processed events
-    if (records.length > 0) {
+    // Only checkpoint forward progress
+    const advanced =
+      lastLedger > cursor.ledger ||
+      (lastLedger === cursor.ledger && lastTxIndex > cursor.txIndex)
+    if (records.length > 0 && advanced) {
       await indexerService.updateCursor(contractId, lastLedger, lastTxIndex)
     }
   } catch (err) {

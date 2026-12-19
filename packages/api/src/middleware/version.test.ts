@@ -14,13 +14,13 @@
  *  - next() is always called
  */
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import type { Request, Response, NextFunction } from 'express'
 import {
   VERSION_CONFIG,
   versionMiddleware,
   deprecationWarning,
   versionDeprecationMiddleware,
 } from './version.js'
+import type { Request, Response, NextFunction } from 'express'
 
 // ── Minimal mock factories ────────────────────────────────────────────────────
 

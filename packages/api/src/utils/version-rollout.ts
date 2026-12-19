@@ -14,6 +14,7 @@ export interface RolloutConfig {
 }
 
 declare global {
+  // eslint-disable-next-line @typescript-eslint/no-namespace -- global Express augmentation / TS namespace merging requires a namespace declaration
   namespace Express {
     interface Request {
       rolloutConfig?: RolloutConfig

@@ -5,6 +5,8 @@
  * Integrate with services to track worker registrations, payments, user growth, etc.
  */
 
+import { logger } from '@/config/logger.js'
+import { db } from '@/db.js'
 import {
   recordWorkerRegistration,
   setActiveWorkers,
@@ -15,8 +17,6 @@ import {
   recordContractRegistration,
   recordContractTransaction,
 } from '@/middleware/metrics.js'
-import { db } from '@/db.js'
-import { logger } from '@/config/logger.js'
 import { getErrorMessage } from '@/utils/get-error-message.js'
 
 class BusinessMetricsRecorder {

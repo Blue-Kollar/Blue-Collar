@@ -3,16 +3,16 @@
  * The user repository is mocked; TOTP codes are generated with otpauth so the
  * real validation path runs.
  */
-import { describe, it, expect, vi, beforeEach } from 'vitest'
 import * as OTPAuth from 'otpauth'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { userRepository } from '@/repositories/user.repository.js'
+import { AppError } from '@/utils/app-error.js'
 import {
   generateTOTPSecret,
   enableTwoFactorAuth,
   verifyTOTPCode,
   disableTwoFactorAuth,
 } from './auth-2fa.service.js'
-import { userRepository } from '@/repositories/user.repository.js'
-import { AppError } from '@/utils/app-error.js'
 
 vi.mock('@/repositories/user.repository.js', () => ({
   userRepository: {

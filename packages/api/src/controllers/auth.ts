@@ -20,22 +20,22 @@
  * imports 2FA handlers from controllers/twoFactor.ts and device handlers
  * from routes/devices.ts.
  */
-import type { Request, Response } from 'express'
 import jwt from 'jsonwebtoken'
 import { env } from '@/config/env.js'
-import * as authService from '@/services/auth.service.js'
-import { db } from '@/db.js'
-import { sanitizeUser } from '@/models/user.model.js'
-import { UserResource } from '@/resources/index.js'
-import { AppError, ErrorCode } from '@/utils/app-error.js'
-import { catchAsync } from '@/utils/catch-async.js'
 import { ErrorMessages } from '@/constants/errors.js'
+import { db } from '@/db.js'
 import type {
   LoginBody,
   RegisterBody,
   ForgotPasswordBody,
   ResetPasswordBody,
 } from '@/interfaces/index.js'
+import { sanitizeUser } from '@/models/user.model.js'
+import { UserResource } from '@/resources/index.js'
+import * as authService from '@/services/auth.service.js'
+import { AppError, ErrorCode } from '@/utils/app-error.js'
+import { catchAsync } from '@/utils/catch-async.js'
+import type { Request, Response } from 'express'
 
 /**
  * POST /api/auth/login
@@ -44,7 +44,7 @@ import type {
  * @throws AppError 401 if credentials are invalid.
  * @throws AppError 403 if the account is not yet verified.
  */
-export const login = catchAsync(async (req: Request<{}, {}, LoginBody>, res: Response) => {
+export const login = catchAsync(async (req: Request<Record<string, string>, unknown, LoginBody>, res: Response) => {
   const userAgent = req.get('user-agent')
   const ipAddress = (req.get('x-forwarded-for') || req.ip || '').split(',')[0]?.trim() ?? ''
 
@@ -84,7 +84,7 @@ export const login = catchAsync(async (req: Request<{}, {}, LoginBody>, res: Res
  *
  * @throws AppError 409 if the email is already in use.
  */
-export const register = catchAsync(async (req: Request<{}, {}, RegisterBody>, res: Response) => {
+export const register = catchAsync(async (req: Request<Record<string, string>, unknown, RegisterBody>, res: Response) => {
   const data = await authService.registerUser(req.body)
   return res.status(201).json({
     data: UserResource(data),
@@ -148,7 +148,7 @@ export const logout = catchAsync(async (req: Request, res: Response) => {
  * @throws AppError 400 if refreshToken is missing.
  * @throws AppError 401 if the refresh token is invalid or expired.
  */
-export const refresh = catchAsync(async (req: Request<{}, {}, { refreshToken?: string }>, res: Response) => {
+export const refresh = catchAsync(async (req: Request<Record<string, string>, unknown, { refreshToken?: string }>, res: Response) => {
   const { refreshToken } = req.body
   if (!refreshToken) {
     throw new AppError(
@@ -181,7 +181,7 @@ export const me = catchAsync(async (req: Request, res: Response) => {
  * POST /api/auth/forgot-password
  * Send a password reset email. Always returns 200 to prevent email enumeration.
  */
-export const forgotPassword = catchAsync(async (req: Request<{}, {}, ForgotPasswordBody>, res: Response) => {
+export const forgotPassword = catchAsync(async (req: Request<Record<string, string>, unknown, ForgotPasswordBody>, res: Response) => {
   await authService.requestPasswordReset(req.body.email)
   return res.status(200).json({
     status: 'success',
@@ -196,7 +196,7 @@ export const forgotPassword = catchAsync(async (req: Request<{}, {}, ForgotPassw
  *
  * @throws AppError 400 if `token` or `password` is missing, or if the token is invalid/expired.
  */
-export const resetPassword = catchAsync(async (req: Request<{}, {}, ResetPasswordBody>, res: Response) => {
+export const resetPassword = catchAsync(async (req: Request<Record<string, string>, unknown, ResetPasswordBody>, res: Response) => {
   const { token, password } = req.body
   if (!token || !password) {
     throw new AppError('Token and password are required', 400, true, ErrorCode.VALIDATION_ERROR)
@@ -209,7 +209,7 @@ export const resetPassword = catchAsync(async (req: Request<{}, {}, ResetPasswor
  * POST /api/auth/resend-verification
  * Resend the verification email. Always returns 200 to prevent enumeration.
  */
-export const resendVerification = catchAsync(async (req: Request<{}, {}, { email: string }>, res: Response) => {
+export const resendVerification = catchAsync(async (req: Request<Record<string, string>, unknown, { email: string }>, res: Response) => {
   await authService.resendVerificationEmail(req.body.email)
   return res.status(200).json({
     status: 'success',

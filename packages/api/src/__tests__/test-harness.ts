@@ -20,8 +20,8 @@
  *
  * See `./README.md` for the full list and guidance.
  */
-import { vi } from 'vitest'
 import jwt from 'jsonwebtoken'
+import { vi } from 'vitest'
 
 // ─── Environment ─────────────────────────────────────────────────────────────
 

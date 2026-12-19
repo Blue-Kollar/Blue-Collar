@@ -98,22 +98,6 @@ vi.mock('../mailer/index.js', () => ({
 
 // ─── Imports (after mocks) ────────────────────────────────────────────────────
 
-import { AppError, ErrorCode } from '../utils/app-error.js';
-import { ErrorMessages } from '../constants/index.js';
-import { createJobsController, validateCreateJob } from './jobs.js';
-import { createWalletController } from './wallet.js';
-import { createPaymentController } from './payment.js';
-import { getCategory, createCategory, listCategories, updateCategory } from './categories.js';
-import * as usersController from './users.js';
-import * as authController from './auth.js';
-import * as reviewsController from './reviews.js';
-import * as messagesController from './messages.js';
-import * as categoryService from '../services/category.service.js';
-import * as userService from '../services/user.service.js';
-import * as authService from '../services/auth.service.js';
-import * as reviewService from '../services/review.service.js';
-import * as messagingService from '../services/messaging.service.js';
-import { db } from '../db.js';
 import {
   captureHandlerError,
   expectErrorEnvelope,
@@ -122,6 +106,22 @@ import {
   makeRes,
   serializeError,
 } from '../__tests__/helpers/error-envelope-harness.js';
+import { ErrorMessages } from '../constants/index.js';
+import { db } from '../db.js';
+import * as authService from '../services/auth.service.js';
+import * as categoryService from '../services/category.service.js';
+import * as messagingService from '../services/messaging.service.js';
+import * as reviewService from '../services/review.service.js';
+import * as userService from '../services/user.service.js';
+import { AppError, ErrorCode } from '../utils/app-error.js';
+import * as authController from './auth.js';
+import { getCategory, createCategory, listCategories, updateCategory } from './categories.js';
+import { createJobsController, validateCreateJob } from './jobs.js';
+import * as messagesController from './messages.js';
+import { createPaymentController } from './payment.js';
+import * as reviewsController from './reviews.js';
+import * as usersController from './users.js';
+import { createWalletController } from './wallet.js';
 
 const user = { id: 'user-1', role: 'user', email: 'user@example.com' };
 

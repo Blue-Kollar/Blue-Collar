@@ -8,9 +8,9 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import type { Request, Response } from 'express'
-import { createJobsController, type JobsService } from './jobs.js'
 import { AppError } from '../utils/app-error.js'
+import { createJobsController, type JobsService } from './jobs.js'
+import type { Request, Response } from 'express'
 
 function makeRes() {
   const res: Partial<Response> = {}

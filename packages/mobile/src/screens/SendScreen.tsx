@@ -163,7 +163,7 @@ export default function SendScreen({
       {phase === 'error' && (
         <View style={styles.errorCard} testID="error-card">
           <Text style={styles.errorText} testID="error-message">{errorMessage}</Text>
-          <TouchableOpacity style={styles.retryButton} onPress={handleReview} testID="retry-button">
+          <TouchableOpacity style={styles.retryButton} onPress={handleEdit} testID="retry-button">
             <Text style={styles.retryButtonText}>Back to form</Text>
           </TouchableOpacity>
         </View>

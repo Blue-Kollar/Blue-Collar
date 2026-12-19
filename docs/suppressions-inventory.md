@@ -10,13 +10,17 @@ git grep -n -I -E "@ts-ignore|@ts-nocheck|@ts-expect-error|eslint-disable|TODO|F
 
 ## Status
 
+Counts after merging `main` (checked with `git grep` on the merged tree):
+
 | Kind | Count | Disposition |
 | --- | --- | --- |
-| `eslint-disable-next-line` in source | 23 | Each one now has a `-- <reason>` justification. |
-| `@ts-expect-error` in source and tests | 2 | Both already have a specific reason. |
+| `eslint-disable` directives without a reason | 0 | Every directive carries a `-- <reason>` justification. |
+| `eslint-disable` directives with a reason | 77 | Includes the complexity and size justifications in `docs/complexity-offenders.md`. |
+| `@ts-expect-error` in source and tests | 2 | Both have a specific reason. |
 | `@ts-ignore` in source | 0 | Forbidden. The SDK guard test (`packages/sdk/src/__tests__/no-ts-suppressions.test.ts`) enforces this for the SDK. |
-| `@ts-ignore` in docs | 1 | Example in `packages/sdk/docs/TYPE-SUPPRESSIONS.md`, marked as "never use". |
 | `TODO` in docs | 1 | Ticket needed, see below. |
+
+The per-location tables below are the inventory as it stood when #2097 was first implemented. Some entries were removed by later upstream changes (for example, the `any` removals in #2082). Re-run the command above for the current list.
 
 ## Source suppressions
 

@@ -1,10 +1,10 @@
 import { Router } from 'express'
-import { authenticate, authorize } from '@/middleware/auth.js'
 import { publicReadRateLimiter } from '@/config/rate-limiter.js'
-import { paymentsWriteRateLimiter } from '@/middleware/rate-limit.js'
 import { createPaymentController } from '@/controllers/payment.js'
-import { paymentService } from '@/services/payment.service.js'
+import { authenticate, authorize } from '@/middleware/auth.js'
 import { idempotency } from '@/middleware/idempotency.js'
+import { paymentsWriteRateLimiter } from '@/middleware/rate-limit.js'
+import { paymentService } from '@/services/payment.service.js'
 
 const router = Router()
 

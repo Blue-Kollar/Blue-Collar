@@ -1,5 +1,5 @@
-import type { Request } from 'express'
 import { VERSION_CONFIG } from '@/middleware/version.js'
+import type { Request } from 'express'
 
 /**
  * Utility functions for API versioning

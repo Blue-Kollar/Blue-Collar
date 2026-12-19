@@ -17,13 +17,15 @@ const {
   productionOnlyRules,
   filenameRules,
   deprecationRules,
-  importRules,
+  pathAliasRules,
   complexityRules,
 } = require('../../eslint-base-rules.js');
 
 /** @type {import('eslint').Linter.Config} */
 module.exports = {
   extends: ['next/core-web-vitals', 'next/typescript'],
+  // i18next plugin removed: no i18next rules are enabled in this package yet
+  // (i18nRules is not spread below) and the plugin was never installed.
   plugins: ['unicorn'],
   parserOptions: {
     // Required by @typescript-eslint/no-deprecated (#1688).
@@ -39,7 +41,7 @@ module.exports = {
     // sanctioned place for console output; see the override below.
     'no-console': 'error',
     ...filenameRules,
-    ...importRules,
+    ...pathAliasRules,
 
     // ── Deprecation detection (#1688) ──────────────────────────────────────
     ...deprecationRules,
@@ -58,4 +60,14 @@ module.exports = {
     // ── App-specific rules ─────────────────────────────────────────────────
     'jsx-a11y/control-has-associated-label': 'warn',
   },
+  overrides: [
+    {
+      // Test files: `any` in mocks and fixtures is a warning (same convention as
+      // packages/sdk and packages/types); application code must not use `any`.
+      files: ['**/__tests__/**/*.{ts,tsx}', '**/*.test.{ts,tsx}', 'e2e/**/*.{ts,tsx}'],
+      rules: {
+        '@typescript-eslint/no-explicit-any': 'warn',
+      },
+    },
+  ],
 };

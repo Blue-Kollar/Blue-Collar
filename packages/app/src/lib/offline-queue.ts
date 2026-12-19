@@ -76,6 +76,7 @@ export async function queueOfflineAction(
             }).sync;
             return sync?.register("sync-offline-queue");
           })
+          // eslint-disable-next-line no-console -- diagnostic output: packages/app has no shared logger yet (see eslint-base-rules.js)
           .catch((err) => console.warn("[Offline Queue] Sync registration failed:", err));
       }
       resolve(id);

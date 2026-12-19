@@ -13,8 +13,8 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import type { NextFunction } from "express";
 import { AppError } from "../utils/app-error.js";
+import type { NextFunction } from "express";
 
 // ─── Env setup ────────────────────────────────────────────────────────────────
 process.env.JWT_SECRET = "test-secret";

@@ -1,14 +1,14 @@
-import type { Request, Response } from 'express'
-import * as workerService from '@/services/worker.service.js'
-import * as searchService from '@/services/search.service.js'
-import { catchAsync } from '@/utils/catch-async.js'
-import { AppError, ErrorCode } from '@/utils/app-error.js'
-import { workerSerializer } from '@/serializers/index.js'
+import { ErrorMessages } from '@/constants/errors.js'
 import type { CreateWorkerBody, UpdateWorkerBody } from '@/interfaces/index.js'
 import { invalidateCachePattern } from '@/middleware/cache.js'
+import { workerSerializer } from '@/serializers/index.js'
+import * as searchService from '@/services/search.service.js'
 import { getWorkerReputation, syncReputationToDb } from '@/services/stellar.service.js'
-import { ErrorMessages } from '@/constants/errors.js'
+import * as workerService from '@/services/worker.service.js'
+import { AppError, ErrorCode } from '@/utils/app-error.js'
+import { catchAsync } from '@/utils/catch-async.js'
 import { sanitizeObject } from '@/utils/sanitize.js'
+import type { Request, Response } from 'express'
 
 // Free-text fields on worker create/update bodies that must be sanitised
 // before they reach the service layer (defence in depth alongside the
@@ -178,7 +178,7 @@ export async function showWorker(req: Request, res: Response) {
  * @param req - Body: `CreateWorkerBody`. `req.user` must be set by auth middleware.
  * @param res - JSON `{ data: Worker, status, code: 201 }`.
  */
-export const createWorker = catchAsync(async (req: Request<{}, {}, CreateWorkerBody>, res: Response) => {
+export const createWorker = catchAsync(async (req: Request<Record<string, string>, unknown, CreateWorkerBody>, res: Response) => {
   const sanitizedBody = sanitizeWorkerBody(req.body as unknown as Record<string, unknown>) as unknown as CreateWorkerBody
   const worker = await workerService.createWorkerWithMedia(sanitizedBody, req.user!.id, req.file)
   await invalidateCachePattern(`cache:*workers?*`)
@@ -214,7 +214,7 @@ export const createWorker = catchAsync(async (req: Request<{}, {}, CreateWorkerB
  * @param req - Route param `id`. Body: `UpdateWorkerBody` (JSON or multipart).
  * @param res - JSON `{ data: Worker, status, code }`.
  */
-export const updateWorker = catchAsync(async (req: Request<Record<string, string | undefined>, {}, UpdateWorkerBody>, res: Response) => {
+export const updateWorker = catchAsync(async (req: Request<Record<string, string | undefined>, unknown, UpdateWorkerBody>, res: Response) => {
   const sanitizedBody = sanitizeWorkerBody(req.body as unknown as Record<string, unknown>) as unknown as UpdateWorkerBody
   const worker = await workerService.updateWorkerWithMedia(req.params.id!, sanitizedBody, req.file, req.user?.id)
   await invalidateCachePattern(`cache:*workers/${req.params.id!}*`)

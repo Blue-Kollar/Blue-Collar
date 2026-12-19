@@ -10,8 +10,8 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { createWalletService } from './wallet.service.js'
 import { AppError } from '../utils/app-error.js'
+import { createWalletService } from './wallet.service.js'
 
 // ── Minimal repo mock ─────────────────────────────────────────────────────────
 

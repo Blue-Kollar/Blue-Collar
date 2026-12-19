@@ -6,8 +6,8 @@
  * implementation and one configuration source.
  */
 
-import { createRateLimiter } from './rate-limit.js'
 import { CONTACT, GENERAL_API } from '@/config/rate-limits.js'
+import { createRateLimiter } from './rate-limit.js'
 
 /** Contact request limiter: 5/hour for authenticated users, 1/hour anon. */
 export const contactRateLimit = createRateLimiter(CONTACT)

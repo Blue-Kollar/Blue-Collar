@@ -6,8 +6,8 @@
  */
 
 import { Worker, Queue, type Job } from 'bullmq'
-import { redis } from '@/config/redis.js'
 import { logger } from '@/config/logger.js'
+import { redis } from '@/config/redis.js'
 import type { CleanupJobData, SchedulerJobData } from '@/queue/index.js'
 import { cleanupQueue, ttlQueue } from '@/queue/index.js'
 import { registerGracefulShutdown } from '@/utils/graceful-shutdown.js'

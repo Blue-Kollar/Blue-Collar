@@ -41,6 +41,7 @@ export default function OfflineBanner() {
         const queue = await getOfflineQueue();
         setQueueCount(queue.length);
       } catch (error) {
+        // eslint-disable-next-line no-console -- diagnostic output: packages/app has no shared logger yet (see eslint-base-rules.js)
         console.warn("[OfflineBanner] Failed to check queue:", error);
       }
     };

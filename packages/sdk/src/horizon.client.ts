@@ -3,8 +3,8 @@
  * Consumed by both the API (packages/api) and App (packages/app).
  */
 
-import type { AccountInfo, BroadcastResult, TxStatus, SdkConfig } from './types.js';
 import { TESTNET_FRIENDBOT_URL } from './constants.js';
+import type { AccountInfo, BroadcastResult, TxStatus, SdkConfig } from './types.js';
 
 export class HorizonClient {
   private readonly baseUrl: string;

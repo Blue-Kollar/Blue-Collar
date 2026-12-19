@@ -1,9 +1,9 @@
-import type { InteractionType } from '@prisma/client'
-import { db } from '@/db.js'
 import { redis } from '@/config/redis.js'
+import { db } from '@/db.js'
 import { formatWorker } from '@/models/worker.model.js'
 import { CacheKeys, CacheTTL } from '@/services/cache.keys.js'
 import { nowUtc, parseUtcDate, addUtcMs, formatUtcIso } from '@/utils/date.js'
+import type { InteractionType } from '@prisma/client'
 
 const INTERACTION_WEIGHTS: Record<string, number> = { view: 1, bookmark: 3, tip: 5, contact: 4 }
 
@@ -31,7 +31,9 @@ export async function getRecommendations(userId: string, limit = 10) {
   try {
     const cached = await redis.get(cacheKey)
     if (cached) return JSON.parse(cached)
-  } catch {}
+  } catch {
+    // Intentionally ignored: a failed optional lookup must not fail the recommendation.
+  }
 
   // Get user's interactions
   const myInteractions = await db.userInteraction.findMany({

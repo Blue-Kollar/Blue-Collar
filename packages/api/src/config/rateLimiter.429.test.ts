@@ -2,10 +2,10 @@
  * The public write limiter answers 429 with Retry-After once the window is full (#1817).
  */
 
-import { describe, it, expect } from 'vitest'
 import express from 'express'
 import request from 'supertest'
-import { publicWriteRateLimiter } from './rate-limiter'
+import { describe, it, expect } from 'vitest'
+import { publicWriteRateLimiter } from './rate-limiter.js'
 
 describe('publicWriteRateLimiter (#1817)', () => {
   it('returns 429 with Retry-After after the window limit is reached', async () => {

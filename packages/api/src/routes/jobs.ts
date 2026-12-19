@@ -1,17 +1,17 @@
 import { Router } from 'express'
+import { publicReadRateLimiter } from '@/config/rate-limiter.js'
 import {
   listJobs, showJob, createJob, updateJob, deleteJob, renewJob,
   applyToJob, listApplications, updateApplicationStatus, withdrawApplication,
   sendMessage, listMessages,
   myPostedJobs, myApplications, recommendedJobs,
 } from '@/controllers/jobs.js'
+import { authenticate } from '@/middleware/auth.js'
+import { jobsWriteRateLimiter } from '@/middleware/rate-limit.js'
 import {
   validateCreateJob, validateUpdateJob, validateApply,
   validateAppStatus, validateSendMessage, validateListQuery,
 } from '@/services/job.service.js'
-import { authenticate } from '@/middleware/auth.js'
-import { publicReadRateLimiter } from '@/config/rate-limiter.js'
-import { jobsWriteRateLimiter } from '@/middleware/rate-limit.js'
 
 const router = Router()
 

@@ -1,6 +1,6 @@
-import type { Request, Response, NextFunction } from 'express'
-import { verifyToken } from '@/utils/token-validator.js'
 import { hasRole } from '@/utils/role-checker.js'
+import { verifyToken } from '@/utils/token-validator.js'
+import type { Request, Response, NextFunction } from 'express'
 
 // JWT structure: three base64url segments separated by dots
 const JWT_PATTERN = /^[A-Za-z0-9\-_]+\.[A-Za-z0-9\-_]+\.[A-Za-z0-9\-_]+$/

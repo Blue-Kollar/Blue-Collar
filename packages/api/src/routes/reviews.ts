@@ -1,5 +1,4 @@
 import { Router } from 'express'
-import { authenticate, authorize } from '@/middleware/auth.js'
 import { publicReadRateLimiter } from '@/config/rate-limiter.js'
 import {
   listReviews,
@@ -9,6 +8,7 @@ import {
   moderateReview,
   deleteReview,
 } from '@/controllers/reviews.js'
+import { authenticate, authorize } from '@/middleware/auth.js'
 
 const router = Router({ mergeParams: true })
 

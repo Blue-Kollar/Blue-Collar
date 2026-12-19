@@ -5,7 +5,8 @@
  * money arithmetic. API responses are mocked at the `@/lib/api` boundary.
  */
 
-import { act, screen, waitFor, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
+import { act } from 'react'
 import { renderWithIntl as render } from '@/__tests__/render-with-intl'
 import userEvent from '@testing-library/user-event'
 import { describe, it, expect, vi, beforeEach } from 'vitest'

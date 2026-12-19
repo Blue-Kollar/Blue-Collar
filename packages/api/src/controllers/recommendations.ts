@@ -1,7 +1,7 @@
-import type { Request, Response } from 'express'
 import * as recommendationService from '@/services/recommendation.service.js'
-import { catchAsync } from '@/utils/catch-async.js'
 import { AppError, ErrorCode } from '@/utils/app-error.js'
+import { catchAsync } from '@/utils/catch-async.js'
+import type { Request, Response } from 'express'
 
 export const getRecommendations = catchAsync(async (req: Request, res: Response) => {
   const limit = Math.min(Number(req.query.limit ?? 10), 50)

@@ -2304,10 +2304,10 @@ mod admin_tests {
     /// (a real WASM-swap upgrade is exercised in test.rs behind a feature flag).
     #[test]
     fn test_upgrade_requires_upgrader_role() {
-        let (env, contract, _admin) = setup();
+        let (env, contract, admin) = setup();
         let new_wasm_hash = BytesN::from_array(&env, &[0u8; 32]);
         assert_eq!(
-            MarketContractClient::new(&env, &contract).try_upgrade(&new_wasm_hash),
+            MarketContractClient::new(&env, &contract).try_upgrade(&admin, &new_wasm_hash),
             Err(Ok(ContractError::MissingRole))
         );
     }
