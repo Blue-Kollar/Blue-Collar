@@ -1,7 +1,7 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import crypto from 'node:crypto'
 import argon2 from 'argon2'
 import jwt from 'jsonwebtoken'
-import crypto from 'node:crypto'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { AppError } from '../utils/app-error.js'
 import * as authService from './auth.service.js'
 

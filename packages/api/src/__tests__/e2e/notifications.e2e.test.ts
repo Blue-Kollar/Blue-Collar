@@ -4,10 +4,10 @@
  * Requires a live test database (TEST_DATABASE_URL env var).
  */
 
-import { describe, it, expect, beforeEach } from 'vitest';
 import request from 'supertest';
-import { db } from '@/db.js';
+import { describe, it, expect, beforeEach } from 'vitest';
 import app from '@/app.js';
+import { db } from '@/db.js';
 
 vi.mock('../../mailer/transport.js', () => ({
   transporter: { sendMail: vi.fn().mockResolvedValue({ messageId: 'mock' }) },

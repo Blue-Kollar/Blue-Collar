@@ -7,7 +7,7 @@
  * so there is one canonical version across the monorepo.
  *
  * Usage:
- *   import { makeRes, makeReq, makeNext } from '../helpers/testHarness.js'
+ *   import { makeRes, makeReq, makeNext } from './test-harness.js'
  *
  *   const req = makeReq({ body: { email: 'a@b.com' }, user: { id: '1', role: 'user' } })
  *   const res = makeRes()

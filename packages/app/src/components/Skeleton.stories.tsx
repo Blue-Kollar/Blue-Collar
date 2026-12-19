@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react'
 
-const Skeleton = ({ width = 'w-full', height = 'h-4', className = '' }: any) => (
+const Skeleton = ({ width = 'w-full', height = 'h-4', className = '' }: { width?: string; height?: string; className?: string }) => (
   <div className={`${width} ${height} bg-gray-200 rounded animate-pulse ${className}`} />
 )
 

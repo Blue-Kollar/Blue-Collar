@@ -1,9 +1,9 @@
-import { startProfiling, stopProfiling } from 'v8-profiler-next';
 import fs from 'fs';
 import path from 'path';
 import v8 from 'v8';
-import type { Application, Request, Response } from 'express';
+import { startProfiling, stopProfiling } from 'v8-profiler-next';
 import { createServiceLogger } from '@/utils/logger.js';
+import type { Application, Request, Response } from 'express';
 
 const logger = createServiceLogger('Profiler');
 

@@ -36,13 +36,14 @@
  */
 
 import { randomUUID } from 'node:crypto'
+import { logger } from '../lib/logger.js'
 import type { Request, Response, NextFunction } from 'express'
 import type { Logger } from 'pino'
-import { logger } from '../lib/logger.js'
 
 // Extend Express's Request type so `req.id` and `req.log` are typed throughout
 // the codebase.
 declare global {
+  // eslint-disable-next-line @typescript-eslint/no-namespace -- global Express augmentation / TS namespace merging requires a namespace declaration
   namespace Express {
     interface Request {
       /** Unique request ID — set by the requestId middleware. */

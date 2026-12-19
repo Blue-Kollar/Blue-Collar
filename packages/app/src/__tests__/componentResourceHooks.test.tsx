@@ -6,7 +6,8 @@
  * are expressed as request handlers so tests stay deterministic and readable.
  */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, renderHook, waitFor } from '@testing-library/react';
+import { renderHook, waitFor } from '@testing-library/react';
+import { act } from 'react';
 import { HttpResponse, http } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { FRIENDBOT_URL, HORIZON_URL, SOROBAN_RPC_URL } from '@/config/stellar';

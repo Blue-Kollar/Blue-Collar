@@ -222,6 +222,7 @@ module.exports = {
   filenameRules,
   deprecationRules,
   i18nRules,
+  restrictedImportRules,
   importRules,
   pathAliasRules,
   typeDefinitionRules,

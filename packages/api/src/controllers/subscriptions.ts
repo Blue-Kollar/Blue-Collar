@@ -1,8 +1,8 @@
-import type { Request, Response } from 'express'
-import { catchAsync } from '@/utils/catchAsync.js'
-import { AppError, ErrorCode } from '@/utils/app-error.js'
 import { ErrorMessages } from '@/constants/errors.js'
 import { db } from '@/db.js'
+import { AppError, ErrorCode } from '@/utils/app-error.js'
+import { catchAsync } from '@/utils/catch-async.js'
+import type { Request, Response } from 'express'
 
 // Tier feature gates
 const TIER_FEATURES: Record<string, string[]> = {

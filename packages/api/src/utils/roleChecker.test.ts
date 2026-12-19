@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { hasRole } from './roleChecker.js'
+import { hasRole } from './role-checker.js'
 
 describe('hasRole', () => {
   it('returns true when the user role is in the allowed list', () => {

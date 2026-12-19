@@ -13,9 +13,9 @@
  *   // @ts-expect-error - TODO         (placeholder reason)
  *   // @ts-expect-error - TODO: add reason
  */
-import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { describe, it, expect } from 'vitest';
 
 const SDK_ROOT = join(__dirname, '..');
 
@@ -54,7 +54,7 @@ describe('packages/sdk has no unjustified TypeScript suppressions (#1485)', () =
       lines.forEach((line, i) => {
         const m = line.match(/@ts-expect-error\s*(.*)$/);
         if (!m) return;
-        const reason = m[1].replace(/^[-\s]+/, '').trim();
+        const reason = (m[1] ?? '').replace(/^[-\s]+/, '').trim();
         if (
           reason.length === 0 ||
           /^TODO/i.test(reason) ||

@@ -1,8 +1,8 @@
+import type { MessagingServiceDeps } from '@/container/types.js'
 import { messagingRepository as defaultMessagingRepository } from '@/repositories/messaging.repository.js'
 import { AppError, ErrorCode } from '@/utils/app-error.js'
 import { parseUtcDate } from '@/utils/date.js'
 import { sanitizeText } from '@/utils/sanitize.js'
-import type { MessagingServiceDeps } from '@/container/types.js'
 
 // ── Factory ───────────────────────────────────────────────────────────────────
 

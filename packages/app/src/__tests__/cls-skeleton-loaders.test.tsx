@@ -101,7 +101,7 @@ describe('AvailabilityCalendar skeleton loading', () => {
       </div>,
     );
 
-    let container = screen.getByTestId('calendar-skeleton').parentElement as HTMLElement;
+    const container = screen.getByTestId('calendar-skeleton').parentElement as HTMLElement;
     const skeletonHeight = container.style.height;
 
     // Simulate data load
@@ -169,7 +169,7 @@ describe('Dashboard loading skeletons', () => {
       </div>,
     );
 
-    let container = screen.getByTestId('dashboard-table-skeleton').parentElement as HTMLElement;
+    const container = screen.getByTestId('dashboard-table-skeleton').parentElement as HTMLElement;
     const skeletonMinHeight = container.style.minHeight;
 
     rerender(

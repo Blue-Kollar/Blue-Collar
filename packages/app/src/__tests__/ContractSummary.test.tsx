@@ -1,5 +1,5 @@
 import { screen } from "@testing-library/react";
-import { renderWithIntl as render } from "@/__tests__/renderWithIntl";
+import { renderWithIntl as render } from "@/__tests__/render-with-intl";
 import { describe, it, expect, vi } from "vitest";
 import ContractSummary from "@/components/ContractSummary";
 import type { TipDTO } from "@/types";

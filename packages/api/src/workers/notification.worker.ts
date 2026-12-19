@@ -5,11 +5,11 @@
  */
 
 import { Worker, type Job } from 'bullmq'
-import { redis } from '@/config/redis.js'
 import { logger } from '@/config/logger.js'
-import { dispatchNotification } from '@/services/notification.service.js'
+import { redis } from '@/config/redis.js'
 import type { NotificationJobData } from '@/queue/index.js'
-import { registerGracefulShutdown } from '@/utils/gracefulShutdown.js'
+import { dispatchNotification } from '@/services/notification.service.js'
+import { registerGracefulShutdown } from '@/utils/graceful-shutdown.js'
 
 const connection = { host: redis.options.host ?? 'localhost', port: redis.options.port ?? 6379 }
 

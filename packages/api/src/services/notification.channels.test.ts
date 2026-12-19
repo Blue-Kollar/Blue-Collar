@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
+import { ChannelRegistry } from './channels/channel-registry.js'
 import { createNotificationService } from './notification.service.js'
-import { ChannelRegistry } from './channels/ChannelRegistry.js'
-import type { NotificationChannel } from './channels/NotificationChannel.js'
+import type { NotificationChannel } from './channels/notification-channel.js'
 
 function channel(name: string, send: NotificationChannel['send'], shouldSend = vi.fn().mockReturnValue(true)): NotificationChannel {
   return { name, shouldSend, send }

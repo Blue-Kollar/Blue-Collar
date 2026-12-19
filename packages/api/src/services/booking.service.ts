@@ -5,14 +5,14 @@
  * and notification dispatch on booking events.
  */
 
-import { bookingRepository as defaultBookingRepository } from '@/repositories/booking.repository.js'
-import { AppError } from '@/utils/app-error.js'
-import { logger } from '@/config/logger.js'
-import { enqueueNotification } from '@/queue/index.js'
-import { nowUtc, parseUtcDate } from '@/utils/date.js'
-import type { BookingServiceDeps } from '@/container/types.js'
 import { BookingStatus } from '@bluecollar/types'
 import type { CreateBookingInput } from '@bluecollar/types'
+import { logger } from '@/config/logger.js'
+import type { BookingServiceDeps } from '@/container/types.js'
+import { enqueueNotification } from '@/queue/index.js'
+import { bookingRepository as defaultBookingRepository } from '@/repositories/booking.repository.js'
+import { AppError } from '@/utils/app-error.js'
+import { nowUtc, parseUtcDate } from '@/utils/date.js'
 
 // ── Transaction helper ────────────────────────────────────────────────────────
 

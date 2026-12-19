@@ -1,6 +1,6 @@
 import { createHash } from 'crypto'
-import type { Request, Response, NextFunction } from 'express'
 import { Counter, Gauge } from 'prom-client'
+import type { Request, Response, NextFunction } from 'express'
 
 // ── Prometheus metrics for cache-hit ratio tracking ──────────────────────────
 

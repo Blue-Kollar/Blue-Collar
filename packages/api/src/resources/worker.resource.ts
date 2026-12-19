@@ -1,6 +1,6 @@
-import type { Worker, Category, User } from '@prisma/client'
 import { CategoryResource } from './category.resource.js'
 import { UserResource } from './user.resource.js'
+import type { Worker, Category, User } from '@prisma/client'
 
 type WorkerWithRelations = Worker & {
   category?: Category | null

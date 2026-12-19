@@ -35,7 +35,7 @@ describe('emailSchema', () => {
     const result = emailSchema.safeParse('not-an-email');
     expect(result.success).toBe(false);
     if (!result.success) {
-      expect(result.error.issues[0].message).toBe('Invalid email address');
+      expect(result.error.issues[0]!.message).toBe('Invalid email address');
     }
   });
 
@@ -43,7 +43,7 @@ describe('emailSchema', () => {
     const result = emailSchema.safeParse('');
     expect(result.success).toBe(false);
     if (!result.success) {
-      expect(result.error.issues[0].message).toBe('Email is required');
+      expect(result.error.issues[0]!.message).toBe('Email is required');
     }
   });
 
@@ -63,7 +63,7 @@ describe('passwordSchema', () => {
     const result = passwordSchema.safeParse('Ab1');
     expect(result.success).toBe(false);
     if (!result.success) {
-      expect(result.error.issues[0].message).toBe('Password must be at least 8 characters');
+      expect(result.error.issues[0]!.message).toBe('Password must be at least 8 characters');
     }
   });
 
@@ -71,7 +71,7 @@ describe('passwordSchema', () => {
     const result = passwordSchema.safeParse('password123');
     expect(result.success).toBe(false);
     if (!result.success) {
-      expect(result.error.issues[0].message).toBe('Password must contain an uppercase letter');
+      expect(result.error.issues[0]!.message).toBe('Password must contain an uppercase letter');
     }
   });
 
@@ -79,7 +79,7 @@ describe('passwordSchema', () => {
     const result = passwordSchema.safeParse('PASSWORD123');
     expect(result.success).toBe(false);
     if (!result.success) {
-      expect(result.error.issues[0].message).toBe('Password must contain a lowercase letter');
+      expect(result.error.issues[0]!.message).toBe('Password must contain a lowercase letter');
     }
   });
 
@@ -87,7 +87,7 @@ describe('passwordSchema', () => {
     const result = passwordSchema.safeParse('PasswordABC');
     expect(result.success).toBe(false);
     if (!result.success) {
-      expect(result.error.issues[0].message).toBe('Password must contain a number');
+      expect(result.error.issues[0]!.message).toBe('Password must contain a number');
     }
   });
 
@@ -109,7 +109,7 @@ describe('stellarAddressSchema', () => {
     const result = stellarAddressSchema.safeParse('GINVALID');
     expect(result.success).toBe(false);
     if (!result.success) {
-      expect(result.error.issues[0].message).toBe('Invalid Stellar address');
+      expect(result.error.issues[0]!.message).toBe('Invalid Stellar address');
     }
   });
 
@@ -124,7 +124,7 @@ describe('stellarAddressSchema', () => {
     const result = stellarAddressSchema.safeParse('');
     expect(result.success).toBe(false);
     if (!result.success) {
-      expect(result.error.issues[0].message).toBe('Stellar address is required');
+      expect(result.error.issues[0]!.message).toBe('Stellar address is required');
     }
   });
 
@@ -155,7 +155,7 @@ describe('amountSchema', () => {
     const result = amountSchema.safeParse(0);
     expect(result.success).toBe(false);
     if (!result.success) {
-      expect(result.error.issues[0].message).toBe('Amount must be greater than 0');
+      expect(result.error.issues[0]!.message).toBe('Amount must be greater than 0');
     }
   });
 
@@ -163,7 +163,7 @@ describe('amountSchema', () => {
     const result = amountSchema.safeParse(-10);
     expect(result.success).toBe(false);
     if (!result.success) {
-      expect(result.error.issues[0].message).toBe('Amount must be greater than 0');
+      expect(result.error.issues[0]!.message).toBe('Amount must be greater than 0');
     }
   });
 
@@ -171,7 +171,7 @@ describe('amountSchema', () => {
     const result = amountSchema.safeParse(1_000_000_000);
     expect(result.success).toBe(false);
     if (!result.success) {
-      expect(result.error.issues[0].message).toBe('Amount exceeds maximum allowed value');
+      expect(result.error.issues[0]!.message).toBe('Amount exceeds maximum allowed value');
     }
   });
 
@@ -179,7 +179,7 @@ describe('amountSchema', () => {
     const result = amountSchema.safeParse('abc');
     expect(result.success).toBe(false);
     if (!result.success) {
-      expect(result.error.issues[0].message).toBe('Amount must be a valid number');
+      expect(result.error.issues[0]!.message).toBe('Amount must be a valid number');
     }
   });
 

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { QueryBuilder } from './queryBuilder.js'
+import { QueryBuilder } from './query-builder.js'
 
 describe('QueryBuilder', () => {
   describe('pagination', () => {

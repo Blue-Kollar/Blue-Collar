@@ -21,9 +21,9 @@ vi.mock('../config/logger.js', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
 }));
 
-import { createBookingService, type CreateBookingInput } from './booking.service.js';
-import { AppError } from '../utils/app-error.js';
 import { enqueueNotification } from '../queue/index.js';
+import { AppError } from '../utils/app-error.js';
+import { createBookingService, type CreateBookingInput } from './booking.service.js';
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 

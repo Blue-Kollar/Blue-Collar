@@ -1,8 +1,8 @@
-import type { NextFunction, Request, Response } from 'express'
-import helmet from 'helmet'
 import cors from 'cors'
 import rateLimit from 'express-rate-limit'
+import helmet from 'helmet'
 import { corsConfig } from '@/config/cors.js'
+import type { NextFunction, Request, Response } from 'express'
 
 export const MAX_BODY_SIZE = '100kb'
 export const MAX_URLENCODED_SIZE = '100kb'

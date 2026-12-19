@@ -10,7 +10,7 @@
  * Run: pnpm --filter @bluecollar/app exec vitest run src/__tests__/ui-snapshots.test.tsx
  */
 import { screen } from '@testing-library/react';
-import { renderWithIntl as render } from '@/__tests__/renderWithIntl';
+import { renderWithIntl as render } from '@/__tests__/render-with-intl';
 import { describe, it, expect, vi } from 'vitest';
 import * as React from 'react';
 

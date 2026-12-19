@@ -14,7 +14,7 @@ const uploadConfig = await vi.hoisted(async () => {
 })
 vi.mock('@/config/config.js', () => ({ config: { upload: uploadConfig } }))
 vi.mock('@/services/storage.service.js', () => ({ uploadFile: vi.fn(), getSignedDownloadUrl: vi.fn() }))
-vi.mock('@/utils/imageProcessor.js', () => ({ processImage: vi.fn() }))
+vi.mock('@/utils/image-processor.js', () => ({ processImage: vi.fn() }))
 vi.mock('@/db.js', () => ({ db: {} }))
 
 const { dir, maxFileSize } = uploadConfig

@@ -14,8 +14,8 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { memo } from 'react';
-import { getCategoryConfig } from '@/config/categoryConfig';
-import { badgeBaseClasses } from '@/lib/componentClasses';
+import { getCategoryConfig } from '@/config/category-config';
+import { badgeBaseClasses } from '@/lib/component-classes';
 
 const ICON_MAP: Record<string, LucideIcon> = {
   Droplets,

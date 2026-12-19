@@ -1,5 +1,5 @@
-import type { NextFunction, Response } from 'express'
 import { AppError } from '@/utils/app-error.js'
+import type { NextFunction, Response } from 'express'
 
 /**
  * Delegates a caught error to the central error-handling middleware.

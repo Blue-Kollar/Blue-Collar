@@ -1,8 +1,8 @@
 // Closes #2021
 
-import { describe, it, expect, vi, beforeEach } from 'vitest'
 import crypto from 'node:crypto'
 import jwt from 'jsonwebtoken'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
 
 // ── Mocks ─────────────────────────────────────────────────────────────────────
 
@@ -14,15 +14,15 @@ vi.mock('../../config/logger.js', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), debug: vi.fn(), error: vi.fn() },
 }))
 
-import {
-  createAuthSessionService,
-} from '../../services/auth-session.service.js'
+import { config } from '../../config/config.js'
 import {
   createAuthRecoveryService,
   generateVerificationToken,
 } from '../../services/auth-recovery.service.js'
+import {
+  createAuthSessionService,
+} from '../../services/auth-session.service.js'
 import { generateRefreshToken } from '../../services/auth-session.service.js'
-import { config } from '../../config/config.js'
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 

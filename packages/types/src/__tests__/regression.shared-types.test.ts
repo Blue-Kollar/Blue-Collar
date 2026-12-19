@@ -239,8 +239,8 @@ describe('[regression] No duplicate interface/type declarations in packages/type
     for (const line of lines) {
       const match = line.match(/^\s*(?:export\s+)?(?:interface|type)\s+(\w+)/)
       if (match) {
-        const name = match[1]
-        declarations[name] = (declarations[name] || 0) + 1
+        const name = match[1] ?? ''
+        declarations[name] = (declarations[name] ?? 0) + 1
       }
     }
 

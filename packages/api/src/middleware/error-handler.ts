@@ -1,9 +1,9 @@
-import type { Request, Response, NextFunction } from 'express'
 import { ZodError } from 'zod'
-import { AppError, ErrorCode } from '@/utils/app-error.js'
 import { logger } from '@/config/logger.js'
-import { serializeError } from '@/serializers/error.serializer.js'
 import { ErrorMessages } from '@/constants/index.js'
+import { serializeError } from '@/serializers/error.serializer.js'
+import { AppError, ErrorCode } from '@/utils/app-error.js'
+import type { Request, Response, NextFunction } from 'express'
 
 /**
  * Consistent JSON error envelope returned by the central error handler.

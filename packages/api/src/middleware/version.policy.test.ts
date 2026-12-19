@@ -6,8 +6,8 @@
  * and so the HTTP contract (path / Accept-Version resolution) stays backwards compatible.
  */
 import { describe, it, expect, vi } from 'vitest'
-import type { Request, Response, NextFunction } from 'express'
 import { VERSION_CONFIG, versionMiddleware } from './version.js'
+import type { Request, Response, NextFunction } from 'express'
 
 function run(path: string, headers: Record<string, string> = {}) {
   const req = {

@@ -1,9 +1,9 @@
+import type { ContactRequestServiceDeps } from '@/container/types.js'
+import { sendContactRequestEmail } from '@/mailer/index.js'
 import { contactRequestRepository as defaultContactRequestRepository } from '@/repositories/contact-request.repository.js'
 import { AppError } from '@/utils/app-error.js'
-import { sanitizeText } from '@/utils/sanitize.js'
-import { sendContactRequestEmail } from '@/mailer/index.js'
 import { nowUtc, parseUtcDate, addUtcMs, formatUtcIso } from '@/utils/date.js'
-import type { ContactRequestServiceDeps } from '@/container/types.js'
+import { sanitizeText } from '@/utils/sanitize.js'
 
 // ── Factory ───────────────────────────────────────────────────────────────────
 

@@ -1,5 +1,5 @@
-import type { CorsOptions } from 'cors'
 import { config } from './index'
+import type { CorsOptions } from 'cors'
 
 const allowedOrigins = config.allowedOrigins
 

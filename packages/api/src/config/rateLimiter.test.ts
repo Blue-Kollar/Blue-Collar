@@ -1,7 +1,7 @@
 import express from 'express'
 import request from 'supertest'
 import { describe, expect, it } from 'vitest'
-import { moderateAuthRateLimiter, strictAuthRateLimiter } from './rateLimiter.js'
+import { moderateAuthRateLimiter, strictAuthRateLimiter } from './rate-limiter.js'
 
 describe('auth rate limiters', () => {
   it('returns 429 after 5 strict auth requests', async () => {

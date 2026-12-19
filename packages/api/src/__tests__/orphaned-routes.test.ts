@@ -3,9 +3,9 @@
  * Ensures all controller files have corresponding mounted routes
  * Prevents issue #932 recurrence
  */
-import { describe, it, expect } from 'vitest'
 import { readdirSync, readFileSync } from 'fs'
 import { join } from 'path'
+import { describe, it, expect } from 'vitest'
 
 describe('Route Registration Guard', () => {
   it('should not have orphaned/unmounted route files', () => {
@@ -27,7 +27,7 @@ describe('Route Registration Guard', () => {
       // Pattern: import xxxRoutes from './routes/xxx.js' or similar variations
       const importMatch = appContent.match(
         new RegExp(
-          `import\\s+(\\w+)\\s+from\\s+['\"].*routes/${routeFile}(?:\\.js)?['"]`,
+          `import\\s+(\\w+)\\s+from\\s+['"].*routes/${routeFile}(?:\\.js)?['"]`,
           'i'
         )
       )

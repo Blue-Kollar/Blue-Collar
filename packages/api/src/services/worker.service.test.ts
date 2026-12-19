@@ -38,12 +38,12 @@ vi.mock('../resources/index.js', () => ({
   WorkerCollection: (workers: any[]) => workers,
 }))
 
-vi.mock('../utils/imageProcessor.js', () => ({
+vi.mock('../utils/image-processor.js', () => ({
   processImage: vi.fn(),
   deleteImages: vi.fn(),
 }))
 
-import { processImage, deleteImages } from '../utils/imageProcessor.js'
+import { processImage, deleteImages } from '../utils/image-processor.js'
 
 // Mock the logger
 vi.mock('../utils/logger.js', () => ({

@@ -1,5 +1,5 @@
-import { walletRepository as defaultWalletRepository } from '@/repositories/wallet.repository.js'
 import { stellarClient as defaultStellarClient, StellarClient } from '@/clients/stellar.client.js'
+import { walletRepository as defaultWalletRepository } from '@/repositories/wallet.repository.js'
 import { AppError, ErrorCode } from '@/utils/app-error.js'
 import { sanitizeText } from '@/utils/sanitize.js'
 

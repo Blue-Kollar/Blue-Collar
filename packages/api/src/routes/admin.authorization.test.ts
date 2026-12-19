@@ -10,12 +10,12 @@
  *  - authorize('admin') admits admins
  *  - authenticate rejects requests without a Bearer token (401)
  */
-import { describe, it, expect, vi } from 'vitest'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import type { Request, Response, NextFunction } from 'express'
+import { describe, it, expect, vi } from 'vitest'
 import { authorize, authenticate } from '@/middleware/auth.js'
+import type { Request, Response, NextFunction } from 'express'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const adminSource = readFileSync(path.resolve(here, 'admin.ts'), 'utf8')

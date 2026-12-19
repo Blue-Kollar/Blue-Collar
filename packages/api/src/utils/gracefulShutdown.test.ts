@@ -6,7 +6,7 @@
  * requeue any job that didn't finish in time.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { registerGracefulShutdown } from './gracefulShutdown.js'
+import { registerGracefulShutdown } from './graceful-shutdown.js'
 
 function createFakeWorker(closeDelayMs: number) {
   return {
