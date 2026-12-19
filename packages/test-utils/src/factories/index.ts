@@ -75,6 +75,32 @@ export interface FakeReview {
   updatedAt: Date
 }
 
+export interface FakeJob {
+  id: string
+  title: string
+  description: string
+  budget: number
+  status: 'open' | 'in_progress' | 'completed' | 'cancelled'
+  categoryId: string
+  posterId: string
+  workerId: string | null
+  createdAt: Date
+  updatedAt: Date
+}
+
+export interface FakePayment {
+  id: string
+  amount: number
+  currency: string
+  status: 'pending' | 'completed' | 'failed' | 'refunded'
+  txHash: string | null
+  payerId: string
+  payeeId: string
+  jobId: string | null
+  createdAt: Date
+  updatedAt: Date
+}
+
 export interface FakeAuthUser {
   id: string
   email: string
@@ -193,4 +219,50 @@ export function reviewFactory(overrides: Partial<FakeReview> = {}): FakeReview {
 export function stellarAddressFactory(): string {
   const f = faker()
   return `G${f.string.alphanumeric(55).toUpperCase()}`
+}
+
+/**
+ * Build a fake Job record.
+ *
+ * @example
+ * const job = jobFactory({ status: 'in_progress', budget: 500 })
+ */
+export function jobFactory(overrides: Partial<FakeJob> = {}): FakeJob {
+  const f = faker()
+  return {
+    id: f.string.uuid(),
+    title: f.lorem.words(4),
+    description: f.lorem.paragraph(),
+    budget: f.number.int({ min: 50, max: 5000 }),
+    status: 'open',
+    categoryId: f.string.uuid(),
+    posterId: f.string.uuid(),
+    workerId: null,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+    ...overrides,
+  }
+}
+
+/**
+ * Build a fake Payment record.
+ *
+ * @example
+ * const payment = paymentFactory({ status: 'completed', amount: 250 })
+ */
+export function paymentFactory(overrides: Partial<FakePayment> = {}): FakePayment {
+  const f = faker()
+  return {
+    id: f.string.uuid(),
+    amount: f.number.int({ min: 1, max: 10000 }),
+    currency: 'XLM',
+    status: 'pending',
+    txHash: null,
+    payerId: f.string.uuid(),
+    payeeId: f.string.uuid(),
+    jobId: null,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+    ...overrides,
+  }
 }

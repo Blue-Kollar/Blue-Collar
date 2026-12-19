@@ -215,6 +215,22 @@ describe('makeMockHorizonFetch', () => {
     })
   })
 
+  describe('timeout', () => {
+    it('rejects with a timeout error when timeout is true', async () => {
+      const mock = makeMockHorizonFetch({ timeout: true })
+      await expect(
+        mock('https://horizon-testnet.stellar.org/accounts/GABCD'),
+      ).rejects.toThrow('Request timeout')
+    })
+
+    it('timeout applies to POST /transactions as well', async () => {
+      const mock = makeMockHorizonFetch({ timeout: true })
+      await expect(
+        mock('https://horizon-testnet.stellar.org/transactions', { method: 'POST' }),
+      ).rejects.toThrow('Request timeout')
+    })
+  })
+
   describe('friendbot', () => {
     it('returns 200 with hash', async () => {
       const mock = makeMockHorizonFetch({ txHash: MOCK_TX_HASH })

@@ -70,7 +70,7 @@ export const mockTransactionFixture = () => ({
 export class MockStellarServer {
   private accountResponses: Map<string, object> = new Map()
   private transactionResponses: Map<string, object> = new Map()
-  private failureMode: 'success' | 'not_found' | 'server_error' | 'network_error' = 'success'
+  private failureMode: 'success' | 'not_found' | 'server_error' | 'network_error' | 'timeout' = 'success'
 
   /**
    * Set up account response
@@ -92,6 +92,9 @@ export class MockStellarServer {
     if (this.failureMode === 'network_error') {
       throw new Error('Network error')
     }
+    if (this.failureMode === 'timeout') {
+      throw new Error('Request timeout')
+    }
 
     const account = this.accountResponses.get(publicKey)
     if (!account) {
@@ -111,6 +114,9 @@ export class MockStellarServer {
     if (this.failureMode === 'network_error') {
       throw new Error('Network error')
     }
+    if (this.failureMode === 'timeout') {
+      throw new Error('Request timeout')
+    }
 
     return {
       hash: MOCK_TX_HASH,
@@ -129,6 +135,9 @@ export class MockStellarServer {
     if (this.failureMode === 'server_error') {
       throw new Error('Server error')
     }
+    if (this.failureMode === 'timeout') {
+      throw new Error('Request timeout')
+    }
 
     return mockTransactionFixture()
   }
@@ -139,6 +148,9 @@ export class MockStellarServer {
   async getAccountTransactions(publicKey: string, options?: { limit?: number; cursor?: string; order?: 'asc' | 'desc' }) {
     if (this.failureMode === 'server_error') {
       throw new Error('Server error')
+    }
+    if (this.failureMode === 'timeout') {
+      throw new Error('Request timeout')
     }
 
     return {
@@ -156,7 +168,7 @@ export class MockStellarServer {
   /**
    * Set failure mode for testing error scenarios
    */
-  setFailureMode(mode: 'success' | 'not_found' | 'server_error' | 'network_error') {
+  setFailureMode(mode: 'success' | 'not_found' | 'server_error' | 'network_error' | 'timeout') {
     this.failureMode = mode
   }
 
@@ -175,7 +187,7 @@ export class MockStellarServer {
  */
 export class MockSorobanRpcServer {
   private simulationResponses: Map<string, object> = new Map()
-  private failureMode: 'success' | 'not_found' | 'server_error' | 'network_error' = 'success'
+  private failureMode: 'success' | 'not_found' | 'server_error' | 'network_error' | 'timeout' = 'success'
 
   /**
    * Simulate transaction (simulates /simulateTransaction endpoint)
@@ -183,6 +195,9 @@ export class MockSorobanRpcServer {
   async simulateTransaction(transactionXdr: string) {
     if (this.failureMode === 'server_error') {
       throw new Error('Server error')
+    }
+    if (this.failureMode === 'timeout') {
+      throw new Error('Request timeout')
     }
 
     return {
@@ -206,6 +221,9 @@ export class MockSorobanRpcServer {
     if (this.failureMode === 'server_error') {
       throw new Error('Server error')
     }
+    if (this.failureMode === 'timeout') {
+      throw new Error('Request timeout')
+    }
 
     return {
       id: '123e4567-e89b-12d3-a456-426614174000',
@@ -220,6 +238,9 @@ export class MockSorobanRpcServer {
   async getTransaction(transactionId: string) {
     if (this.failureMode === 'not_found') {
       throw new Error(`Transaction not found: ${transactionId}`)
+    }
+    if (this.failureMode === 'timeout') {
+      throw new Error('Request timeout')
     }
 
     return {
@@ -243,6 +264,9 @@ export class MockSorobanRpcServer {
     if (this.failureMode === 'not_found') {
       throw new Error(`Account not found: ${accountId}`)
     }
+    if (this.failureMode === 'timeout') {
+      throw new Error('Request timeout')
+    }
 
     return {
       id: accountId,
@@ -260,7 +284,7 @@ export class MockSorobanRpcServer {
   /**
    * Set failure mode for testing error scenarios
    */
-  setFailureMode(mode: 'success' | 'not_found' | 'server_error' | 'network_error') {
+  setFailureMode(mode: 'success' | 'not_found' | 'server_error' | 'network_error' | 'timeout') {
     this.failureMode = mode
   }
 
