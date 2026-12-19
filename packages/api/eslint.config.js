@@ -20,6 +20,7 @@ const {
   deprecationRules,
   importRules,
   typeDefinitionRules,
+  complexityRules,
 } = require('../../eslint-base-rules.js');
 
 export default [
@@ -62,6 +63,8 @@ export default [
       'import-x/order': importRules['import/order'],
       // Consistent type definitions (#1895)
       ...typeDefinitionRules,
+      // File and function size limits (#2098)
+      ...complexityRules,
       // Core rules that TypeScript itself enforces (type-only globals such as
       // NodeJS/Express and declaration merging). typescript-eslint recommends
       // disabling them for TS files; tsc is the authority here.

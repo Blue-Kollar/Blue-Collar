@@ -16,6 +16,7 @@ const {
   filenameRules,
   importRules,
   typeDefinitionRules,
+  complexityRules,
 } = require('../../eslint-base-rules.js');
 
 export default [
@@ -62,6 +63,7 @@ export default [
       'import-x/order': importRules['import/order'],
       // Consistent type definitions (#1895)
       ...typeDefinitionRules,
+      ...complexityRules,
     },
   },
   {

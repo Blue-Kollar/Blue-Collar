@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- pre-existing offender; split tracked in docs/complexity-offenders.md */
 import { OpenApiGeneratorV31 } from '@asteasolutions/zod-to-openapi';
 import { z } from 'zod';
 import {

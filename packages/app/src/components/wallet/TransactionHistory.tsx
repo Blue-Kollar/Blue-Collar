@@ -44,6 +44,7 @@ const TransactionRow = memo(function TransactionRow({ item }: { item: HistoryIte
   );
 });
 
+// eslint-disable-next-line complexity -- pre-existing offender; split tracked in docs/complexity-offenders.md
 export default function TransactionHistory({ publicKey }: { publicKey: string }) {
   const [cursor, setCursor] = useState<string | null>(null);
   const [cursorStack, setCursorStack] = useState<(string | null)[]>([]);

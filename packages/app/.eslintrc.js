@@ -18,6 +18,7 @@ const {
   filenameRules,
   deprecationRules,
   pathAliasRules,
+  complexityRules,
   importRules,
 } = require('../../eslint-base-rules.js');
 
@@ -47,6 +48,9 @@ module.exports = {
     // ── Deprecation detection (#1688) ──────────────────────────────────────
     ...deprecationRules,
 
+    // ── File and function size limits (#2098) ──────────────────────────────
+    ...complexityRules,
+
     // ── Type safety (#1795) ────────────────────────────────────────────────
     // Disallow explicit `any` in app components; use the types package
     // instead of ad-hoc `any` annotations.
@@ -59,6 +63,11 @@ module.exports = {
     'jsx-a11y/control-has-associated-label': 'warn',
   },
   overrides: [
+    {
+      // The logger is the single sanctioned console sink in this package (#2090).
+      files: ['src/lib/logger.ts'],
+      rules: { 'no-console': 'off' },
+    },
     {
       // Test files: `any` in mocks and fixtures is a warning (same convention as
       // packages/sdk and packages/types); application code must not use `any`.

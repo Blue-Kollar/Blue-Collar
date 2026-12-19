@@ -12,6 +12,7 @@ import FormError from '@/components/Form/FormError';
 import PasswordStrength from '@/components/PasswordStrength';
 import { cn } from '@/lib/utils';
 
+// eslint-disable-next-line complexity -- pre-existing offender; split tracked in docs/complexity-offenders.md
 export default function RegisterPage() {
   const router = useRouter();
   const [apiError, setApiError] = useState<string | null>(null);

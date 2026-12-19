@@ -46,7 +46,7 @@ export function useAsyncState<T, Args extends unknown[]>(
         throw err;
       }
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- caller-supplied callbacks are read through options; only the function identity drives re-runs
     [fn, options?.onSuccess, options?.onError],
   );
 

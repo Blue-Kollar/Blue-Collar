@@ -36,7 +36,7 @@ export default function WorkerMap({ workers }: Props) {
       L = leaflet.default;
 
       // Fix default icon paths broken by webpack
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Leaflet default icon internals are not typed; deleting the cached URL needs a cast
       delete (L.Icon.Default.prototype as any)._getIconUrl;
       L.Icon.Default.mergeOptions({
         iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
@@ -55,7 +55,7 @@ export default function WorkerMap({ workers }: Props) {
         maxZoom: 19,
       }).addTo(map);
 
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- markerClusterGroup is a Leaflet plugin with no bundled types
       const cluster = (L as any).markerClusterGroup({ chunkedLoading: true });
 
       const workersWithCoords = workers.filter(
@@ -115,7 +115,7 @@ export default function WorkerMap({ workers }: Props) {
           </button>
           <div className="flex items-center gap-2 mb-2">
             {popup.worker.avatar ? (
-              // eslint-disable-next-line @next/next/no-img-element
+              // eslint-disable-next-line @next/next/no-img-element -- plain <img> is required for this dynamic map-popup source; next/image sizing does not apply
               <img
                 src={popup.worker.avatar}
                 alt={popup.worker.name}

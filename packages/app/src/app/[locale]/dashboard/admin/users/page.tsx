@@ -23,6 +23,7 @@ import AdminUsersBulkBar from '@/components/dashboard/admin/users/AdminUsersBulk
 import AdminUsersTable from '@/components/dashboard/admin/users/AdminUsersTable';
 import AdminUsersPagination from '@/components/dashboard/admin/users/AdminUsersPagination';
 
+// eslint-disable-next-line complexity -- pre-existing offender; split tracked in docs/complexity-offenders.md
 export default function AdminUsersPage() {
   const { user } = useAuth();
   const router = useRouter();

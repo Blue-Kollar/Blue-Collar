@@ -69,6 +69,7 @@ function SortIcon({ active, dir }: { active: boolean; dir?: SortDirection }) {
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
+// eslint-disable-next-line complexity -- pre-existing offender; split tracked in docs/complexity-offenders.md
 export function Table<T extends { id: string | number }>({
   columns,
   data,

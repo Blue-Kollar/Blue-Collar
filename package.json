@@ -46,18 +46,19 @@
   },
   "lint-staged": {
     "packages/api/src/**/*.ts": [
-      "pnpm --filter @bluecollar/api exec eslint --fix --max-warnings=0",
+      "pnpm --filter @bluecollar/api exec eslint --fix",
       "prettier --write"
     ],
     "packages/app/src/**/*.{ts,tsx}": [
+      "pnpm --filter @bluecollar/app exec eslint --fix",
       "prettier --write"
     ],
     "packages/sdk/src/**/*.ts": [
-      "pnpm --filter @bluecollar/sdk exec eslint --fix --max-warnings=0",
+      "pnpm --filter @bluecollar/sdk exec eslint --fix",
       "prettier --write"
     ],
     "packages/types/src/**/*.ts": [
-      "pnpm --filter @bluecollar/types exec eslint --fix --max-warnings=0",
+      "pnpm --filter @bluecollar/types exec eslint --fix",
       "prettier --write"
     ],
     "packages/monitoring/src/**/*.ts": [

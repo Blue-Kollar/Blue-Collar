@@ -45,7 +45,7 @@ export default function AuthCallbackPage() {
         localStorage.removeItem(TOKEN_KEY);
       },
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- effect intentionally depends on a subset of values; listing the rest would re-run it unexpectedly
   }, [searchParams, login, router, locale]);
 
   if (error) {

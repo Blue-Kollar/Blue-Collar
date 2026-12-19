@@ -359,6 +359,7 @@ export function createSearchHandlers(service: SearchService = searchService) {
      * Full-text worker search with ranked results, geo radius, rating, and availability filters.
      * Issue #747
      */
+    // eslint-disable-next-line complexity -- pre-existing offender; split tracked in docs/complexity-offenders.md
     searchWorkersHandler: catchAsync(async (req: Request, res: Response) => {
       const {
         q,
@@ -411,6 +412,7 @@ export function createSearchHandlers(service: SearchService = searchService) {
      * @param req - Query params: query, lat, lng, radius, categories, minRating, maxRating, dayOfWeek, startTime, endTime, isVerified, sortBy, page, limit
      * @param res - JSON with paginated results, total count, and hasMore flag
      */
+    // eslint-disable-next-line complexity -- pre-existing offender; split tracked in docs/complexity-offenders.md
     advancedSearch: catchAsync(async (req: Request, res: Response) => {
       const {
         query,

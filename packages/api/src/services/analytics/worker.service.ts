@@ -164,6 +164,7 @@ export function parseAnalyticsDateRange(query: {
  * Returns a comprehensive analytics summary for a single worker.
  * Used by `GET /api/workers/:id/analytics`.
  */
+// eslint-disable-next-line complexity -- pre-existing offender; split tracked in docs/complexity-offenders.md
 export async function getWorkerAnalytics(workerId: string) {
   const worker = await db.worker.findUnique({
     where: { id: workerId },

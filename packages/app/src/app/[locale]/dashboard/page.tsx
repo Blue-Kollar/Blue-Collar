@@ -59,7 +59,7 @@ export default function DashboardPage() {
     const tab = searchParams.get('tab');
     if (tab === 'workers' || tab === 'analytics') setActiveTab(tab);
     // Read the tab once on mount so a shared link opens the same tab.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- effect intentionally depends on a subset of values; listing the rest would re-run it unexpectedly
   }, []);
 
   if (authLoading || (!user && !authLoading)) {
