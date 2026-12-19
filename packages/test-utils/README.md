@@ -24,16 +24,16 @@ if it is already present in the workspace lockfile):
 Every subpath below is declared in `package.json` → `exports`, so it can be
 imported by name from any workspace package.
 
-| Subpath | Contents | Typical consumer |
-|---|---|---|
-| `@bluecollar/test-utils` (root) | All of the below **except** React helpers, re-exported from one place | Any test that needs two or more kinds of helper |
-| `@bluecollar/test-utils/factories` | `userFactory`, `workerFactory`, `categoryFactory`, `reviewFactory`, `authUserFactory`, `stellarAddressFactory` and the `Fake*` interfaces | api, app, mobile |
-| `@bluecollar/test-utils/express` | `makeRequest`, `makeResponse`, `makeNext`, `makeJwt`, `makeExpiredJwt` and the `Mock*` interfaces | api controller / middleware tests |
-| `@bluecollar/test-utils/react` | `renderWithProviders`, `useTestAuth`, `RenderWithProvidersOptions` | app (React) tests only |
-| `@bluecollar/test-utils/contract-fixtures` | Account factories, account states, escrow/worker fixtures, Horizon response builders, `TESTNET_*` / `MAINNET_*` URL constants | sdk, contracts, api |
-| `@bluecollar/test-utils/stellar-mocks` | Horizon / Freighter / Soroban mocks, `makeMockStellarClient`, fixture helpers and `MOCK_*` constants | api, app, sdk |
-| `@bluecollar/test-utils/stellar-sdk-mock` | `MockStellarServer`, `MockSorobanRpcServer`, `createMockStellarClient`, `mockAccountFixture`, `mockTransactionFixture` | api integration tests |
-| `@bluecollar/test-utils/db-fixtures` | Prisma-backed `create*` / `create*Batch` factories for StellarAccount, WebhookSubscription, WebhookLog, Booking and EscrowRecord | api integration tests |
+| Subpath                                    | Contents                                                                                                                                  | Typical consumer                                |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| `@bluecollar/test-utils` (root)            | All of the below **except** React helpers, re-exported from one place                                                                     | Any test that needs two or more kinds of helper |
+| `@bluecollar/test-utils/factories`         | `userFactory`, `workerFactory`, `categoryFactory`, `reviewFactory`, `authUserFactory`, `stellarAddressFactory` and the `Fake*` interfaces | api, app, mobile                                |
+| `@bluecollar/test-utils/express`           | `makeRequest`, `makeResponse`, `makeNext`, `makeJwt`, `makeExpiredJwt` and the `Mock*` interfaces                                         | api controller / middleware tests               |
+| `@bluecollar/test-utils/react`             | `renderWithProviders`, `useTestAuth`, `RenderWithProvidersOptions`                                                                        | app (React) tests only                          |
+| `@bluecollar/test-utils/contract-fixtures` | Account factories, account states, escrow/worker fixtures, Horizon response builders, `TESTNET_*` / `MAINNET_*` URL constants             | sdk, contracts, api                             |
+| `@bluecollar/test-utils/stellar-mocks`     | Horizon / Freighter / Soroban mocks, `makeMockStellarClient`, fixture helpers and `MOCK_*` constants                                      | api, app, sdk                                   |
+| `@bluecollar/test-utils/stellar-sdk-mock`  | `MockStellarServer`, `MockSorobanRpcServer`, `createMockStellarClient`, `mockAccountFixture`, `mockTransactionFixture`                    | api integration tests                           |
+| `@bluecollar/test-utils/db-fixtures`       | Prisma-backed `create*` / `create*Batch` factories for StellarAccount, WebhookSubscription, WebhookLog, Booking and EscrowRecord          | api integration tests                           |
 
 ### Root vs subpath
 
@@ -53,11 +53,11 @@ imported by name from any workspace package.
 ### Data factories
 
 ```ts
-import { userFactory, workerFactory, authUserFactory } from '@bluecollar/test-utils'
+import { userFactory, workerFactory, authUserFactory } from '@bluecollar/test-utils';
 
-const curator = userFactory({ role: 'curator', verified: true })
-const worker = workerFactory({ isActive: false })
-const auth = authUserFactory({ role: 'admin' })
+const curator = userFactory({ role: 'curator', verified: true });
+const worker = workerFactory({ isActive: false });
+const auth = authUserFactory({ role: 'admin' });
 ```
 
 All factories accept `Partial<T>` overrides so you only specify what differs
@@ -67,18 +67,18 @@ from the defaults. `userFactory()` returns a full DB-shape user;
 ### Express mocks
 
 ```ts
-import { makeRequest, makeResponse, makeNext } from '@bluecollar/test-utils'
+import { makeRequest, makeResponse, makeNext } from '@bluecollar/test-utils';
 
 it('returns 200 on success', async () => {
-  const req = makeRequest({ body: { email: 'a@b.com' } })
-  const res = makeResponse()
-  const next = makeNext()
+  const req = makeRequest({ body: { email: 'a@b.com' } });
+  const res = makeResponse();
+  const next = makeNext();
 
-  await myController(req as any, res as any, next as any)
+  await myController(req as any, res as any, next as any);
 
-  expect(res.status).toHaveBeenCalledWith(200)
-  expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ status: 'success' }))
-})
+  expect(res.status).toHaveBeenCalledWith(200);
+  expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ status: 'success' }));
+});
 ```
 
 `makeResponse()` pre-wires `status.mockReturnValue(res)`, so `res.status(200).json(...)`
@@ -89,23 +89,23 @@ available in the consuming package.
 ### React render helper
 
 ```tsx
-import { renderWithProviders } from '@bluecollar/test-utils/react'
-import { authUserFactory } from '@bluecollar/test-utils/factories'
+import { renderWithProviders } from '@bluecollar/test-utils/react';
+import { authUserFactory } from '@bluecollar/test-utils/factories';
 
 it('shows curator-only edit button', () => {
   renderWithProviders(<WorkerCard worker={worker} />, {
     authUser: authUserFactory({ role: 'curator' }),
-  })
-  expect(screen.getByRole('button', { name: /edit/i })).toBeInTheDocument()
-})
+  });
+  expect(screen.getByRole('button', { name: /edit/i })).toBeInTheDocument();
+});
 ```
 
-| Option | Type | Default | Description |
-|---|---|---|---|
-| `authUser` | `FakeAuthUser \| null` | `null` | The authenticated user |
-| `token` | `string \| null` | `'test-jwt'` if `authUser` set, else `null` | JWT token |
-| `authLoading` | `boolean` | `false` | Whether auth is still loading |
-| `extraWrappers` | `ComponentType[]` | `[]` | Extra providers to wrap around the component |
+| Option          | Type                   | Default                                     | Description                                  |
+| --------------- | ---------------------- | ------------------------------------------- | -------------------------------------------- |
+| `authUser`      | `FakeAuthUser \| null` | `null`                                      | The authenticated user                       |
+| `token`         | `string \| null`       | `'test-jwt'` if `authUser` set, else `null` | JWT token                                    |
+| `authLoading`   | `boolean`              | `false`                                     | Whether auth is still loading                |
+| `extraWrappers` | `ComponentType[]`      | `[]`                                        | Extra providers to wrap around the component |
 
 `useTestAuth()` reads the same context from a component under test.
 
@@ -117,12 +117,12 @@ import {
   fundedAccount,
   resetAllCounters,
   TESTNET_FRIENDBOT_URL,
-} from '@bluecollar/test-utils/contract-fixtures'
+} from '@bluecollar/test-utils/contract-fixtures';
 
-beforeEach(() => resetAllCounters())
+beforeEach(() => resetAllCounters());
 
-const { admin, curator, worker, payer, feeRecipient } = makeTestAccountSet()
-const sender = fundedAccount({ label: 'sender' })
+const { admin, curator, worker, payer, feeRecipient } = makeTestAccountSet();
+const sender = fundedAccount({ label: 'sender' });
 ```
 
 Key helpers: `makeTestAccount`, `makeTestAccountSet`, `freshAccount`,
@@ -144,10 +144,10 @@ SDK also dev-depends on test-utils, which made that import circular).
 import {
   MockStellarServer,
   createMockStellarClient,
-} from '@bluecollar/test-utils/stellar-sdk-mock'
+} from '@bluecollar/test-utils/stellar-sdk-mock';
 
-const server = new MockStellarServer()
-const client = createMockStellarClient(server)
+const server = new MockStellarServer();
+const client = createMockStellarClient(server);
 ```
 
 `createMockStellarClient` accepts either a `MockStellarServer` (so the client
@@ -167,9 +167,9 @@ import {
   createStellarAccount,
   createEscrowRecord,
   createWebhookSubscription,
-} from '@bluecollar/test-utils/db-fixtures'
+} from '@bluecollar/test-utils/db-fixtures';
 
-const account = await createStellarAccount(db, { userId, balance: 100 })
+const account = await createStellarAccount(db, { userId, balance: 100 });
 ```
 
 All factories take a Prisma client as the first argument and a partial override
@@ -200,29 +200,29 @@ import {
   MOCK_TX_HASH,
   MOCK_SEQUENCE,
   MOCK_BALANCE,
-} from '@bluecollar/test-utils/stellar-mocks'
+} from '@bluecollar/test-utils/stellar-mocks';
 ```
 
 #### Well-known address constants
 
-| Constant | Use |
-|---|---|
-| `MOCK_STELLAR_ADDRESS` | Generic payer / user address |
-| `MOCK_WORKER_ADDRESS` | Worker / recipient address |
-| `MOCK_FEE_RECIPIENT_ADDRESS` | Fee-distribution recipient address |
-| `MOCK_TX_HASH` | Stable 64-hex-char transaction hash |
-| `MOCK_SEQUENCE` | Stable account sequence (`bigint`) |
-| `MOCK_BALANCE` | Stable XLM balance (`number`, `100`) |
+| Constant                     | Use                                  |
+| ---------------------------- | ------------------------------------ |
+| `MOCK_STELLAR_ADDRESS`       | Generic payer / user address         |
+| `MOCK_WORKER_ADDRESS`        | Worker / recipient address           |
+| `MOCK_FEE_RECIPIENT_ADDRESS` | Fee-distribution recipient address   |
+| `MOCK_TX_HASH`               | Stable 64-hex-char transaction hash  |
+| `MOCK_SEQUENCE`              | Stable account sequence (`bigint`)   |
+| `MOCK_BALANCE`               | Stable XLM balance (`number`, `100`) |
 
 #### Fixture helpers
 
 ```ts
-accountFixture()                                  // { publicKey, balance: 100, sequence: 1234567n }
-accountFixture({ balance: 9999, publicKey: 'GCUSTOM' })
-transactionFixture()                              // { txHash: MOCK_TX_HASH, txId: 'id_abcdef12' }
-transactionFixture({ txHash: 'deadbeef' + '0'.repeat(56) }) // txId is derived
-balanceFixture()                                  // { status: 'confirmed', resultCode: 'ok' }
-balanceFixture({ status: 'failed', resultCode: 'op_underfunded' })
+accountFixture(); // { publicKey, balance: 100, sequence: 1234567n }
+accountFixture({ balance: 9999, publicKey: 'GCUSTOM' });
+transactionFixture(); // { txHash: MOCK_TX_HASH, txId: 'id_abcdef12' }
+transactionFixture({ txHash: 'deadbeef' + '0'.repeat(56) }); // txId is derived
+balanceFixture(); // { status: 'confirmed', resultCode: 'ok' }
+balanceFixture({ status: 'failed', resultCode: 'op_underfunded' });
 ```
 
 #### `makeMockStellarClient(options?)`
@@ -234,19 +234,19 @@ Every method is a spy, so call arguments can be asserted.
 vi.mock('../clients/stellar.client.js', () => ({
   stellarClient: makeMockStellarClient(),
   StellarClient: vi.fn().mockImplementation(() => makeMockStellarClient()),
-}))
+}));
 
-const client = makeMockStellarClient({ accountInfo: accountFixture({ balance: 500 }) })
-expect((await client.getAccountInfo(MOCK_STELLAR_ADDRESS)).balance).toBe(500)
+const client = makeMockStellarClient({ accountInfo: accountFixture({ balance: 500 }) });
+expect((await client.getAccountInfo(MOCK_STELLAR_ADDRESS)).balance).toBe(500);
 ```
 
-| Option | Type | Default |
-|---|---|---|
-| `accountInfo` / `accountInfoFails` | `AccountInfoFixture` / `boolean` | `accountFixture()` / `false` |
-| `broadcastResult` / `broadcastFails` | `TransactionFixture` / `boolean` | `transactionFixture()` / `false` |
-| `txStatus` / `pollFails` | `BalanceFixture` / `boolean` | `balanceFixture()` / `false` |
-| `fundResult` / `fundFails` | `{ txHash, message }` / `boolean` | mock success / `false` |
-| `accountTransactions` / `accountTransactionsFails` | array / `boolean` | `[]` / `false` |
+| Option                                             | Type                              | Default                          |
+| -------------------------------------------------- | --------------------------------- | -------------------------------- |
+| `accountInfo` / `accountInfoFails`                 | `AccountInfoFixture` / `boolean`  | `accountFixture()` / `false`     |
+| `broadcastResult` / `broadcastFails`               | `TransactionFixture` / `boolean`  | `transactionFixture()` / `false` |
+| `txStatus` / `pollFails`                           | `BalanceFixture` / `boolean`      | `balanceFixture()` / `false`     |
+| `fundResult` / `fundFails`                         | `{ txHash, message }` / `boolean` | mock success / `false`           |
+| `accountTransactions` / `accountTransactionsFails` | array / `boolean`                 | `[]` / `false`                   |
 
 #### `makeMockHorizonFetch(options?)`
 
@@ -255,7 +255,7 @@ REST calls. Supports `accountNotFound`, `broadcastFails`, `txPending`, custom
 `balance`, `sequence`, `txHash` and `extraBalances`.
 
 ```ts
-vi.stubGlobal('fetch', makeMockHorizonFetch({ accountNotFound: true }))
+vi.stubGlobal('fetch', makeMockHorizonFetch({ accountNotFound: true }));
 ```
 
 #### `makeFreighterMock(options?)`
@@ -265,7 +265,8 @@ Mirrors the `@stellar/freighter-api` module shape (`isConnected`,
 
 ```ts
 vi.mock('@stellar/freighter-api', () =>
-  makeFreighterMock({ isConnected: true, address: MOCK_STELLAR_ADDRESS }))
+  makeFreighterMock({ isConnected: true, address: MOCK_STELLAR_ADDRESS }),
+);
 ```
 
 #### `makeSorobanRpcMock(options?)`
@@ -297,13 +298,13 @@ contract simulation paths.
 
 ## Deprecated / removed helpers
 
-| Helper | Status | Notes / replacement |
-|---|---|---|
-| `createMockTransaction` (from `/stellar-sdk-mock`) | **Removed in #1879** | Was unused across the monorepo and imported a non-existent `@stellar/js-sdk` package. Build real transactions with `@stellar/stellar-sdk` in the consuming package, or use `transactionFixture` from `/stellar-mocks`. |
-| Trailing `export { mockAccountFixture, mockTransactionFixture }` in `stellar-sdk-mock.ts` | **Removed in #1879** | Both are already exported at their declarations; the second export was a duplicate that broke parsing of the root barrel. |
-| Re-export of `TESTNET_*` / `MAINNET_*` from `@bluecollar/sdk` | **Changed in #1879** | Constants now live locally with identical names/values; no consumer change needed. |
-| `@prisma/client` type import in `/db-fixtures` | **Removed in #1879** | Replaced by `PrismaFixtureClient`; pass a real `PrismaClient` as before. |
-| `makeMockStellarClient` vs `createMockStellarClient` | Both supported | `makeMockStellarClient` gives `vi.fn()` spies for injection; `createMockStellarClient` wires stateful `MockStellarServer` / `MockSorobanRpcServer` instances. Prefer the latter for integration-style tests. |
+| Helper                                                                                    | Status               | Notes / replacement                                                                                                                                                                                                    |
+| ----------------------------------------------------------------------------------------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `createMockTransaction` (from `/stellar-sdk-mock`)                                        | **Removed in #1879** | Was unused across the monorepo and imported a non-existent `@stellar/js-sdk` package. Build real transactions with `@stellar/stellar-sdk` in the consuming package, or use `transactionFixture` from `/stellar-mocks`. |
+| Trailing `export { mockAccountFixture, mockTransactionFixture }` in `stellar-sdk-mock.ts` | **Removed in #1879** | Both are already exported at their declarations; the second export was a duplicate that broke parsing of the root barrel.                                                                                              |
+| Re-export of `TESTNET_*` / `MAINNET_*` from `@bluecollar/sdk`                             | **Changed in #1879** | Constants now live locally with identical names/values; no consumer change needed.                                                                                                                                     |
+| `@prisma/client` type import in `/db-fixtures`                                            | **Removed in #1879** | Replaced by `PrismaFixtureClient`; pass a real `PrismaClient` as before.                                                                                                                                               |
+| `makeMockStellarClient` vs `createMockStellarClient`                                      | Both supported       | `makeMockStellarClient` gives `vi.fn()` spies for injection; `createMockStellarClient` wires stateful `MockStellarServer` / `MockSorobanRpcServer` instances. Prefer the latter for integration-style tests.           |
 
 Nothing else was removed: all other public helpers are still exported from the
 same subpath and from the root.
@@ -314,31 +315,31 @@ same subpath and from the root.
 
 ```ts
 function makeRes() {
-  const res: any = {}
-  res.status = vi.fn().mockReturnValue(res)
-  res.json = vi.fn().mockReturnValue(res)
-  return res
+  const res: any = {};
+  res.status = vi.fn().mockReturnValue(res);
+  res.json = vi.fn().mockReturnValue(res);
+  return res;
 }
 function createTestUser(overrides = {}) {
-  return { id: faker.string.uuid(), email: faker.internet.email(), ...overrides }
+  return { id: faker.string.uuid(), email: faker.internet.email(), ...overrides };
 }
 ```
 
 ### After: shared imports
 
 ```ts
-import { makeRequest, makeResponse, makeNext, userFactory } from '@bluecollar/test-utils'
+import { makeRequest, makeResponse, makeNext, userFactory } from '@bluecollar/test-utils';
 ```
 
 ## Audit results (#1058)
 
 The original consolidation replaced these duplicated helpers:
 
-| Old name | New shared name |
-|---|---|
-| `makeReq` / `makeRequest` / `createMockRequest` | `makeRequest` |
-| `makeRes` / `makeResponse` / `createMockResponse` | `makeResponse` |
-| `makeNext` / `createMockNext` | `makeNext` |
-| `createTestUser` / `userFactory` | `userFactory` |
-| `createTestWorkerData` / `workerFactory` | `workerFactory` |
-| `generateTestToken` / `makeJwt` | `makeJwt` |
+| Old name                                          | New shared name |
+| ------------------------------------------------- | --------------- |
+| `makeReq` / `makeRequest` / `createMockRequest`   | `makeRequest`   |
+| `makeRes` / `makeResponse` / `createMockResponse` | `makeResponse`  |
+| `makeNext` / `createMockNext`                     | `makeNext`      |
+| `createTestUser` / `userFactory`                  | `userFactory`   |
+| `createTestWorkerData` / `workerFactory`          | `workerFactory` |
+| `generateTestToken` / `makeJwt`                   | `makeJwt`       |

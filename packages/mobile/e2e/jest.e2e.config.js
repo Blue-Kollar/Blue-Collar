@@ -28,4 +28,4 @@ module.exports = {
     ['jest-junit', { outputDirectory: '<rootDir>/e2e/e2e-results', outputName: 'e2e-junit.xml' }],
   ],
   coverageDirectory: '<rootDir>/e2e/e2e-coverage',
-}
+};

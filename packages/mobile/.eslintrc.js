@@ -12,6 +12,7 @@ const {
   baseRules,
   productionOnlyRules,
   filenameRules,
+  importRules,
   pathAliasRules,
 } = require('../../eslint-base-rules.js');
 
@@ -37,6 +38,7 @@ module.exports = {
     ...productionOnlyRules,
     ...filenameRules,
     ...pathAliasRules,
+    ...importRules,
     // React Native uses console for debugging; relax for dev ergonomics.
     'no-console': ['warn', { allow: ['warn', 'error'] }],
 

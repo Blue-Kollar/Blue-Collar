@@ -148,3 +148,9 @@ pnpm --filter @bluecollar/app test
 ## Coverage
 
 Coverage threshold is **85%** lines/functions/branches for `packages/api` and `packages/app`. PRs must not reduce coverage for modified modules.
+
+## Secret scanning (pre-commit)
+
+Commits are checked with [Gitleaks](https://github.com/gitleaks/gitleaks) using the repository's `.gitleaks.toml` (the same config the CI `secret-scan` workflow uses). The `.husky/pre-commit` hook blocks commits that stage a secret, and it fails if `gitleaks` is not installed.
+
+Install Gitleaks 8.30.1 or later (for example `brew install gitleaks`, or download a release binary from GitHub). If a detection is a false positive, add a narrowly scoped allowlist entry with a justification to `.gitleaks.toml`; do not bypass the hook.

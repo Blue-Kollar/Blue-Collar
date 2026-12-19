@@ -1,3 +1,15 @@
+# Secret scanning (#2088): block commits that stage secrets. Uses the same
+# .gitleaks.toml as the CI secret-scan workflow. Fails closed when gitleaks is
+# missing so the guard cannot be skipped silently. Install: https://github.com/gitleaks/gitleaks#installing
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "pre-commit: gitleaks is not installed; install it (see CONTRIBUTING.md) to commit." >&2
+  exit 1
+fi
+gitleaks protect --staged --config .gitleaks.toml --redact --exit-code 1 || {
+  echo "pre-commit: gitleaks found a possible secret in the staged changes. Remove it, or justify an exception in .gitleaks.toml." >&2
+  exit 1
+}
+
 # Staged-file checks only (issue #2099). lint-staged runs ESLint --fix and
 # Prettier on the files in this commit; see "lint-staged" in package.json.
 # Repo-wide checks (type-check, format:check, tests) run in CI, not here.

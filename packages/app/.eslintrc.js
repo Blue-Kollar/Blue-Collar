@@ -19,6 +19,7 @@ const {
   deprecationRules,
   pathAliasRules,
   complexityRules,
+  importRules,
 } = require('../../eslint-base-rules.js');
 
 /** @type {import('eslint').Linter.Config} */
@@ -42,6 +43,7 @@ module.exports = {
     'no-console': 'error',
     ...filenameRules,
     ...pathAliasRules,
+    ...importRules,
 
     // ── Deprecation detection (#1688) ──────────────────────────────────────
     ...deprecationRules,
@@ -61,6 +63,11 @@ module.exports = {
     'jsx-a11y/control-has-associated-label': 'warn',
   },
   overrides: [
+    {
+      // The logger is the single sanctioned console sink in this package (#2090).
+      files: ['src/lib/logger.ts'],
+      rules: { 'no-console': 'off' },
+    },
     {
       // Test files: `any` in mocks and fixtures is a warning (same convention as
       // packages/sdk and packages/types); application code must not use `any`.

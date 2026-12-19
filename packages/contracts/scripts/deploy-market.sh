@@ -38,7 +38,6 @@
 #   This script does not delete contracts. To roll back, redeploy the previous
 #   WASM version and re-initialize, or restore the prior entry in
 #   deployments.json from version control. See the deployment guide.
-=======
 
 set -euo pipefail
 

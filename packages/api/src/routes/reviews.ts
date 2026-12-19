@@ -1,5 +1,5 @@
-import { Router } from 'express'
-import { publicReadRateLimiter } from '@/config/rate-limiter.js'
+import { Router } from 'express';
+import { publicReadRateLimiter } from '@/config/rate-limiter.js';
 import {
   listReviews,
   createReview,
@@ -7,20 +7,20 @@ import {
   getModerationQueue,
   moderateReview,
   deleteReview,
-} from '@/controllers/reviews.js'
-import { authenticate, authorize } from '@/middleware/auth.js'
+} from '@/controllers/reviews.js';
+import { authenticate, authorize } from '@/middleware/auth.js';
 
-const router = Router({ mergeParams: true })
+const router = Router({ mergeParams: true });
 
-router.get('/', publicReadRateLimiter, listReviews)
-router.post('/', authenticate, createReview)
-router.delete('/:id', authenticate, deleteReview)
+router.get('/', publicReadRateLimiter, listReviews);
+router.post('/', authenticate, createReview);
+router.delete('/:id', authenticate, deleteReview);
 
 /** PATCH /api/workers/:workerId/reviews/:id/flag — flag a review for moderation. */
-router.patch('/:id/flag', authenticate, flagReview)
+router.patch('/:id/flag', authenticate, flagReview);
 
 // Admin moderation
-router.get('/moderation/queue', authenticate, authorize('admin'), getModerationQueue)
-router.patch('/:id/moderate', authenticate, authorize('admin'), moderateReview)
+router.get('/moderation/queue', authenticate, authorize('admin'), getModerationQueue);
+router.patch('/:id/moderate', authenticate, authorize('admin'), moderateReview);
 
-export default router
+export default router;

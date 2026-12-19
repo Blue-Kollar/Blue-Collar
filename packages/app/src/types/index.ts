@@ -26,8 +26,8 @@ export type {
   AppNotification,
   NotificationType,
   WorkerAnalytics,
-  Tip
-} from '@bluecollar/types'
+  Tip,
+} from '@bluecollar/types';
 
 // ─── Analytics types (app-only views) ────────────────────────────────────────
 
@@ -175,10 +175,9 @@ export interface JobMessage {
 
 // ─── Tips ────────────────────────────────────────────────────────────────────
 
-
 // ─── Invoices ─────────────────────────────────────────────────────────────────
 
-export type InvoiceStatus = "draft" | "issued" | "paid" | "overdue" | "void";
+export type InvoiceStatus = 'draft' | 'issued' | 'paid' | 'overdue' | 'void';
 
 export interface InvoiceLineItem {
   id: string;

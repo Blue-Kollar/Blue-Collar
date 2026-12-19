@@ -14,8 +14,8 @@ jest.mock('@/auth/secure-storage', () => ({
   },
 }));
 
-const { BiometricAuth } = require('@/auth/biometric-auth')
-const { SecureStorage } = require('@/auth/secure-storage')
+const { BiometricAuth } = require('@/auth/biometric-auth');
+const { SecureStorage } = require('@/auth/secure-storage');
 
 describe('AppLockScreen', () => {
   beforeEach(() => {

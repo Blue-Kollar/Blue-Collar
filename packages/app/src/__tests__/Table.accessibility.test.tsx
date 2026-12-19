@@ -14,7 +14,11 @@ vi.mock('next-intl', () => ({
     params ? `${key} ${Object.values(params).join(' ')}` : key,
 }));
 
-interface Row { id: number; name: string; city: string }
+interface Row {
+  id: number;
+  name: string;
+  city: string;
+}
 
 const columns: ColumnDef<Row>[] = [
   { key: 'name', header: 'Name', sortable: true },

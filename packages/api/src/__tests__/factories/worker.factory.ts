@@ -1,7 +1,7 @@
-import { faker } from "@faker-js/faker";
-import { categoryFactory } from "./category.factory";
-import { userFactory } from "./user.factory";
-import type { Worker } from "../types";
+import { faker } from '@faker-js/faker';
+import { categoryFactory } from './category.factory';
+import { userFactory } from './user.factory';
+import type { Worker } from '../types';
 
 export const workerFactory = (overrides: Partial<Worker> = {}): Worker => {
   const user = userFactory();

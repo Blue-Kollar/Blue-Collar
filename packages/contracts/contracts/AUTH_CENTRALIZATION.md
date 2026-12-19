@@ -5,13 +5,13 @@
 Authorization patterns found duplicated across contracts under
 `packages/contracts/contracts`:
 
-| Pattern | Previous locations |
-|---|---|
-| "caller holds role X" | `escrow/src/logic.rs` (`require_role`), `job_registry`, `access_control`, `dispute`, `market` — each re-implemented an `members.iter().any(|m| m == caller)` loop after `caller.require_auth()` |
-| "caller is admin" | `registry`, `payment`, `insurance_pool` — ad-hoc `caller == admin` checks |
-| "caller is one of two parties" (depositor/beneficiary, buyer/seller) | `escrow::do_dispute`, `job_registry` job-completion checks, `dispute` evidence submission |
-| "caller is the resource owner OR an admin" | `escrow::do_release`, `escrow::do_cancel`, `job_registry` job cancellation |
-| "contract is not paused" | every contract with a `pause`/`unpause` entrypoint |
+| Pattern                                                              | Previous locations                                                                                                                          |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| "caller holds role X"                                                | `escrow/src/logic.rs` (`require_role`), `job_registry`, `access_control`, `dispute`, `market` — each re-implemented an `members.iter().any( | m   | m == caller)`loop after`caller.require_auth()` |
+| "caller is admin"                                                    | `registry`, `payment`, `insurance_pool` — ad-hoc `caller == admin` checks                                                                   |
+| "caller is one of two parties" (depositor/beneficiary, buyer/seller) | `escrow::do_dispute`, `job_registry` job-completion checks, `dispute` evidence submission                                                   |
+| "caller is the resource owner OR an admin"                           | `escrow::do_release`, `escrow::do_cancel`, `job_registry` job cancellation                                                                  |
+| "contract is not paused"                                             | every contract with a `pause`/`unpause` entrypoint                                                                                          |
 
 ## What changed
 
@@ -69,12 +69,12 @@ Roles are stored per contract as a list of addresses. The role names are the
 `ROLE_*` string constants in each contract (for example `ROLE_ADMIN`,
 `ROLE_PAUSER`, `ROLE_UPGRADER` in `registry/src/storage.rs`).
 
-| Role | Grants |
-|---|---|
-| `ROLE_ADMIN` | Migrations (`migrate`), and admin operations that are role-gated. |
-| `ROLE_PAUSER` | `pause` and `unpause`. |
-| `ROLE_UPGRADER` | `upgrade`, and for `registry`, `propose_upgrade` and `cancel_upgrade`. |
-| Domain roles (for example `ROLE_ARBITRATOR`, `ROLE_CLAIMS_MGR`, `ROLE_CURATOR_MGR`, `ROLE_DISPUTE_MGR`) | Domain operations in the owning contract. |
+| Role                                                                                                    | Grants                                                                 |
+| ------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `ROLE_ADMIN`                                                                                            | Migrations (`migrate`), and admin operations that are role-gated.      |
+| `ROLE_PAUSER`                                                                                           | `pause` and `unpause`.                                                 |
+| `ROLE_UPGRADER`                                                                                         | `upgrade`, and for `registry`, `propose_upgrade` and `cancel_upgrade`. |
+| Domain roles (for example `ROLE_ARBITRATOR`, `ROLE_CLAIMS_MGR`, `ROLE_CURATOR_MGR`, `ROLE_DISPUTE_MGR`) | Domain operations in the owning contract.                              |
 
 Role management:
 

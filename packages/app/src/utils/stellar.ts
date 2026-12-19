@@ -12,15 +12,12 @@
  */
 
 // Subpath imports keep the SDK root (clients, Stellar SDK) out of this module.
-import { explorerTxUrl, formatWalletAddress, formatXlmAmount } from "@bluecollar/sdk/utils/stellar";
-import {
-  MAINNET_HORIZON_URL,
-  TESTNET_HORIZON_URL,
-} from "@bluecollar/sdk/constants";
+import { explorerTxUrl, formatWalletAddress, formatXlmAmount } from '@bluecollar/sdk/utils/stellar';
+import { MAINNET_HORIZON_URL, TESTNET_HORIZON_URL } from '@bluecollar/sdk/constants';
 
 export { formatXlmAmount };
 
-export type StellarNetwork = "testnet" | "public";
+export type StellarNetwork = 'testnet' | 'public';
 
 /**
  * Shorten a Stellar address for display, keeping enough of both ends that a
@@ -31,16 +28,16 @@ export function truncateStellarAddress(address: string, lead = 6, tail = 4): str
 }
 
 /** Build a stellar.expert transaction URL for the given network. */
-export function stellarExplorerTxUrl(hash: string, network: StellarNetwork = "testnet"): string {
-  return explorerTxUrl(hash, network === "public" ? "mainnet" : "testnet");
+export function stellarExplorerTxUrl(hash: string, network: StellarNetwork = 'testnet'): string {
+  return explorerTxUrl(hash, network === 'public' ? 'mainnet' : 'testnet');
 }
 
 /**
  * Lazily load the Stellar SDK. The dynamic import keeps the SDK in a separate
  * chunk so it is only fetched when a caller actually needs it.
  */
-export async function loadStellarSdk(): Promise<typeof import("@stellar/stellar-sdk")> {
-  return import("@stellar/stellar-sdk");
+export async function loadStellarSdk(): Promise<typeof import('@stellar/stellar-sdk')> {
+  return import('@stellar/stellar-sdk');
 }
 
 /**
@@ -62,9 +59,9 @@ export async function isValidStellarAddress(address: string): Promise<boolean> {
  * Horizon, so the SDK chunk is not pulled in for pure formatting work.
  */
 export async function createHorizonServer(
-  network: StellarNetwork = "testnet",
-): Promise<import("@stellar/stellar-sdk").Horizon.Server> {
+  network: StellarNetwork = 'testnet',
+): Promise<import('@stellar/stellar-sdk').Horizon.Server> {
   const { Horizon } = await loadStellarSdk();
-  const url = network === "public" ? MAINNET_HORIZON_URL : TESTNET_HORIZON_URL;
+  const url = network === 'public' ? MAINNET_HORIZON_URL : TESTNET_HORIZON_URL;
   return new Horizon.Server(url);
 }

@@ -19,7 +19,6 @@ function nextId(prefix: string): string {
 
 // ── FakeUserRepository ──────────────────────────────────────────────────────
 
- 
 export class FakeUserRepository implements IUserRepository {
   private users = new Map<string, any>();
 
@@ -88,7 +87,6 @@ export class FakeUserRepository implements IUserRepository {
 
 // ── FakeJobRepository ────────────────────────────────────────────────────────
 
- 
 export class FakeJobRepository implements IJobRepository {
   jobs = new Map<string, any>();
   applications = new Map<string, any>();
@@ -219,7 +217,6 @@ export class FakeJobRepository implements IJobRepository {
 
 // ── FakeBookingRepository ────────────────────────────────────────────────────
 
- 
 export class FakeBookingRepository implements IBookingRepository {
   bookings = new Map<string, any>();
   workers = new Map<string, { id: string; userId: string }>();

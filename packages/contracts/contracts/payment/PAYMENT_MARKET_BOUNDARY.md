@@ -8,14 +8,14 @@ extending either contract.
 
 ## Division of Responsibility
 
-| Concern | `payment` | `market` |
-|---|---|---|
-| Direct single-shot transfer | `pay` | `tip` |
-| Locked funds (milestone) | `lock_payment` / `release_payment` / `refund_payment` | `create_escrow` / `release_escrow` / `cancel_escrow` |
-| Multi-party approval | — | `create_multisig_escrow` / `approve_multisig_release` |
-| Arbitration | — | `request_arbitration` / `resolve_arbitration` |
-| Batch operations | `batch_release_payment` | `batch_release_escrow` |
-| Fee collection | ✓ (on `pay` and `release_payment`) | ✓ (on `tip` and `release_escrow`) |
+| Concern                     | `payment`                                             | `market`                                              |
+| --------------------------- | ----------------------------------------------------- | ----------------------------------------------------- |
+| Direct single-shot transfer | `pay`                                                 | `tip`                                                 |
+| Locked funds (milestone)    | `lock_payment` / `release_payment` / `refund_payment` | `create_escrow` / `release_escrow` / `cancel_escrow`  |
+| Multi-party approval        | —                                                     | `create_multisig_escrow` / `approve_multisig_release` |
+| Arbitration                 | —                                                     | `request_arbitration` / `resolve_arbitration`         |
+| Batch operations            | `batch_release_payment`                               | `batch_release_escrow`                                |
+| Fee collection              | ✓ (on `pay` and `release_payment`)                    | ✓ (on `tip` and `release_escrow`)                     |
 
 ## Why Two Contracts Exist
 

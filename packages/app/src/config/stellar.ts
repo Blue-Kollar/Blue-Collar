@@ -28,7 +28,7 @@ import {
   TESTNET_PASSPHRASE,
   TESTNET_SOROBAN_RPC_URL,
   parseStellarNetwork,
-} from "@bluecollar/sdk/constants";
+} from '@bluecollar/sdk/constants';
 
 export type StellarNetworkName = 'TESTNET' | 'MAINNET';
 
@@ -38,7 +38,9 @@ export type StellarNetworkName = 'TESTNET' | 'MAINNET';
  * fails loudly instead of signing against the wrong network (#2095).
  */
 export const STELLAR_NETWORK: StellarNetworkName =
-  parseStellarNetwork(process.env.NEXT_PUBLIC_STELLAR_NETWORK) === 'mainnet' ? 'MAINNET' : 'TESTNET';
+  parseStellarNetwork(process.env.NEXT_PUBLIC_STELLAR_NETWORK) === 'mainnet'
+    ? 'MAINNET'
+    : 'TESTNET';
 
 const isMainnet = STELLAR_NETWORK === 'MAINNET';
 

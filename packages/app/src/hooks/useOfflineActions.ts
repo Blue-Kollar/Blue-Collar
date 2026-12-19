@@ -1,8 +1,9 @@
-"use client";
+'use client';
 
-import { useCallback } from "react";
-import { queueOfflineAction } from "@/lib/offline-queue";
-import { useToast } from "./useToast";
+import { useCallback } from 'react';
+import { queueOfflineAction } from '@/lib/offline-queue';
+import { useToast } from './useToast';
+import { logger } from '@/lib/logger';
 
 export function useOfflineActions() {
   const { toast } = useToast();
@@ -11,94 +12,76 @@ export function useOfflineActions() {
     async (workerId: string, message: string) => {
       try {
         const actionId = await queueOfflineAction(
-          "POST",
+          'POST',
           `/api/workers/${workerId}/contact`,
           JSON.stringify({ message }),
-          "contact"
+          'contact',
         );
 
-        toast(
-          "Message Queued",
-          "success",
-          { description: "Your message will be sent when you're online" }
-        );
+        toast('Message Queued', 'success', {
+          description: "Your message will be sent when you're online",
+        });
 
         return actionId;
       } catch (error) {
         // eslint-disable-next-line no-console -- diagnostic output: packages/app has no shared logger yet (see eslint-base-rules.js)
-        console.error("[useOfflineActions] contact request error:", error);
-        toast(
-          "Error",
-          "error",
-          { description: "Failed to queue contact request" }
-        );
+        logger.error('[useOfflineActions] contact request error:', error);
+        toast('Error', 'error', { description: 'Failed to queue contact request' });
         throw error;
       }
     },
-    [toast]
+    [toast],
   );
 
   const queueBookmarkChange = useCallback(
     async (workerId: string, isBookmarked: boolean) => {
       try {
-        const method = isBookmarked ? "POST" : "DELETE";
+        const method = isBookmarked ? 'POST' : 'DELETE';
         const actionId = await queueOfflineAction(
           method,
           `/api/workers/${workerId}/bookmark`,
           isBookmarked ? JSON.stringify({ workerId }) : undefined,
-          "bookmark"
+          'bookmark',
         );
 
-        toast(
-          "Bookmark Queued",
-          "success",
-          { description: "Your change will be saved when you're online" }
-        );
+        toast('Bookmark Queued', 'success', {
+          description: "Your change will be saved when you're online",
+        });
 
         return actionId;
       } catch (error) {
         // eslint-disable-next-line no-console -- diagnostic output: packages/app has no shared logger yet (see eslint-base-rules.js)
-        console.error("[useOfflineActions] bookmark error:", error);
-        toast(
-          "Error",
-          "error",
-          { description: "Failed to queue bookmark change" }
-        );
+        logger.error('[useOfflineActions] bookmark error:', error);
+        toast('Error', 'error', { description: 'Failed to queue bookmark change' });
         throw error;
       }
     },
-    [toast]
+    [toast],
   );
 
   const queueProfileUpdate = useCallback(
     async (updates: Record<string, unknown>) => {
       try {
         const actionId = await queueOfflineAction(
-          "PATCH",
-          "/api/users/me",
+          'PATCH',
+          '/api/users/me',
           JSON.stringify(updates),
-          "profile-update"
+          'profile-update',
         );
 
-        toast(
-          "Update Queued",
-          "success",
-          { description: "Your profile changes will be saved when you're online" }
-        );
+        toast('Update Queued', 'success', {
+          description: "Your profile changes will be saved when you're online",
+        });
 
         return actionId;
       } catch (error) {
         // eslint-disable-next-line no-console -- diagnostic output: packages/app has no shared logger yet (see eslint-base-rules.js)
-        console.error("[useOfflineActions] profile update error:", error);
-        toast(
-          "Error",
-          "error",
-          { description: "Failed to queue profile update" }
-        );
+        logger.error('[useOfflineActions] profile update error:', error);
+        toast('Error', 'error', { description: 'Failed to queue profile update' });
         throw error;
       }
     },
-    [toast]
+    [toast],
   );
 
   return {

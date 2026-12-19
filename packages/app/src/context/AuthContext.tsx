@@ -1,20 +1,13 @@
-"use client";
+'use client';
 
-import {
-  createContext,
-  useContext,
-  useState,
-  useEffect,
-  useCallback,
-  type ReactNode,
-} from "react";
+import { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from 'react';
 
-const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3000/api";
-const TOKEN_KEY = "bc_token";
+const API = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3000/api';
+const TOKEN_KEY = 'bc_token';
 
 // Shared user shape lives in @bluecollar/types (#2092).
-export type { AuthUser } from "@bluecollar/types";
-import type { AuthUser } from "@bluecollar/types";
+export type { AuthUser } from '@bluecollar/types';
+import type { AuthUser } from '@bluecollar/types';
 
 interface AuthContextValue {
   user: AuthUser | null;
@@ -51,7 +44,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       headers: { Authorization: `Bearer ${stored}` },
     })
       .then((res) => {
-        if (!res.ok) throw new Error("Invalid token");
+        if (!res.ok) throw new Error('Invalid token');
         return res.json();
       })
       .then((json) => {
