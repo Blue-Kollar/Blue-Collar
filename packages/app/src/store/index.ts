@@ -109,7 +109,24 @@ export interface UIPreferencesActions {
 
 export type UIPreferencesSlice = UIPreferencesState & UIPreferencesActions;
 
-export type AppStore = AuthSlice & WalletSlice & NotificationsSlice & UIPreferencesSlice;
+/**
+ * Each slice also defines a `reset`. Spreading four slices into one flat store
+ * would let the last spread win, so the composed store exposes one namespaced
+ * reset per slice instead (see useAppStore). `reset` on the flat store is
+ * therefore not defined; use these names, or resetAppStore() for everything.
+ */
+export interface SliceResets {
+  resetAuth: () => void;
+  resetWallet: () => void;
+  resetNotifications: () => void;
+  resetUIPreferences: () => void;
+}
+
+export type AppStore = Omit<AuthSlice, 'reset'> &
+  Omit<WalletSlice, 'reset'> &
+  Omit<NotificationsSlice, 'reset'> &
+  Omit<UIPreferencesSlice, 'reset'> &
+  SliceResets;
 
 /* -------------------------------------------------------------------------- */
 /*                              Initial states                                */
@@ -158,8 +175,7 @@ export const createAuthSlice = (
 ): AuthSlice => ({
   ...initialAuthState,
   setUser: (user) => set({ user }),
-  setSession: (session) =>
-    set((state) => ({ session: { ...state.session, ...session } })),
+  setSession: (session) => set((state) => ({ session: { ...state.session, ...session } })),
   setStatus: (status) => set({ status }),
   setError: (error) => set({ error }),
   login: (user, session) =>
@@ -234,9 +250,7 @@ export const createNotificationsSlice = (
     set((state) => ({ items: state.items.filter((item) => item.id !== id) })),
   markAsRead: (id) =>
     set((state) => ({
-      items: state.items.map((item) =>
-        item.id === id ? { ...item, read: true } : item,
-      ),
+      items: state.items.map((item) => (item.id === id ? { ...item, read: true } : item)),
     })),
   markAllAsRead: () =>
     set((state) => ({
@@ -251,8 +265,7 @@ export const createUIPreferencesSlice = (
 ): UIPreferencesSlice => ({
   ...initialUIPreferencesState,
   setTheme: (theme) => set({ theme }),
-  toggleSidebar: () =>
-    set((state) => ({ sidebarCollapsed: !state.sidebarCollapsed })),
+  toggleSidebar: () => set((state) => ({ sidebarCollapsed: !state.sidebarCollapsed })),
   setSidebarCollapsed: (sidebarCollapsed) => set({ sidebarCollapsed }),
   setLanguage: (language) => set({ language }),
   setReducedMotion: (reducedMotion) => set({ reducedMotion }),
@@ -266,12 +279,23 @@ export const createUIPreferencesSlice = (
 export const useAppStore = create<AppStore>()(
   devtools(
     persist(
-      (set) => ({
-        ...createAuthSlice(set),
-        ...createWalletSlice(set),
-        ...createNotificationsSlice(set),
-        ...createUIPreferencesSlice(set),
-      }),
+      (set) => {
+        // Pull each slice's `reset` out so the four resets cannot shadow one another.
+        const { reset: resetAuth, ...auth } = createAuthSlice(set);
+        const { reset: resetWallet, ...wallet } = createWalletSlice(set);
+        const { reset: resetNotifications, ...notifications } = createNotificationsSlice(set);
+        const { reset: resetUIPreferences, ...uiPreferences } = createUIPreferencesSlice(set);
+        return {
+          ...auth,
+          ...wallet,
+          ...notifications,
+          ...uiPreferences,
+          resetAuth,
+          resetWallet,
+          resetNotifications,
+          resetUIPreferences,
+        };
+      },
       {
         name: 'blue-collar-app-store',
         storage: createJSONStorage(() => localStorage),
@@ -308,7 +332,7 @@ export const useAuthActions = () =>
     setError: state.setError,
     login: state.login,
     logout: state.logout,
-    reset: state.reset,
+    reset: state.resetAuth,
   }));
 
 // Wallet
@@ -326,7 +350,7 @@ export const useWalletActions = () =>
     setError: state.setError,
     connect: state.connect,
     disconnect: state.disconnect,
-    reset: state.reset,
+    reset: state.resetWallet,
   }));
 
 // Notifications
@@ -340,14 +364,13 @@ export const useNotificationActions = () =>
     markAsRead: state.markAsRead,
     markAllAsRead: state.markAllAsRead,
     clearNotifications: state.clearNotifications,
-    reset: state.reset,
+    reset: state.resetNotifications,
   }));
 
 // UI preferences
 export const useUIPreferences = () => useAppStore((state) => state);
 export const useTheme = () => useAppStore((state) => state.theme);
-export const useSidebarCollapsed = () =>
-  useAppStore((state) => state.sidebarCollapsed);
+export const useSidebarCollapsed = () => useAppStore((state) => state.sidebarCollapsed);
 export const useLanguage = () => useAppStore((state) => state.language);
 export const useReducedMotion = () => useAppStore((state) => state.reducedMotion);
 export const useUIPreferencesActions = () =>
@@ -357,7 +380,7 @@ export const useUIPreferencesActions = () =>
     setSidebarCollapsed: state.setSidebarCollapsed,
     setLanguage: state.setLanguage,
     setReducedMotion: state.setReducedMotion,
-    reset: state.reset,
+    reset: state.resetUIPreferences,
   }));
 
 /* -------------------------------------------------------------------------- */

@@ -2,13 +2,11 @@ import cors from 'cors';
 import rateLimit from 'express-rate-limit';
 import helmet from 'helmet';
 import { corsConfig } from '@/config/cors.js';
-import { MAX_DEPTH, exceedsMaxDepth } from '@/middleware/sanitize.js';
 import type { NextFunction, Request, Response } from 'express';
 
 export const MAX_BODY_SIZE = '100kb';
 export const MAX_URLENCODED_SIZE = '100kb';
-/** Re-exported from the sanitize middleware so a single depth cap is enforced. */
-export const MAX_JSON_DEPTH = MAX_DEPTH;
+export const MAX_JSON_DEPTH = 20;
 
 export const securityHeaders = helmet({
   contentSecurityPolicy: {
@@ -63,9 +61,15 @@ export const globalRateLimiter = rateLimit({
 });
 
 export function depthLimiter(req: Request, _res: Response, next: NextFunction) {
-  // Reuses the depth check from the sanitize middleware instead of walking the
-  // body a second time with duplicated logic. Over-deep bodies are dropped.
-  if (req.body && typeof req.body === 'object' && exceedsMaxDepth(req.body)) {
+  function checkDepth(value: unknown, depth = 0): boolean {
+    if (depth > MAX_JSON_DEPTH) return false;
+    if (Array.isArray(value)) return value.every((v) => checkDepth(v, depth + 1));
+    if (value !== null && typeof value === 'object') {
+      return Object.values(value as Record<string, unknown>).every((v) => checkDepth(v, depth + 1));
+    }
+    return true;
+  }
+  if (req.body && typeof req.body === 'object' && !checkDepth(req.body)) {
     req.body = {};
   }
   next();

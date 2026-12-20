@@ -71,7 +71,9 @@ export class TransactionValidationError extends Error {
       | 'INVALID_DESTINATION'
       | 'INVALID_AMOUNT'
       | 'TAMPERED_XDR'
-      | 'INVALID_CONTRACT',
+      | 'INVALID_CONTRACT'
+      | 'SIGNING_REJECTED'
+      | 'SIGNING_TIMEOUT',
   ) {
     super(message);
     this.name = 'TransactionValidationError';
@@ -197,7 +199,10 @@ export function buildTransactionSummary(
   xdr: string,
   networkPassphrase: string,
 ): TransactionSummary {
-  const tx = StellarSdk.TransactionBuilder.fromXDR(xdr, networkPassphrase) as StellarSdk.Transaction;
+  const tx = StellarSdk.TransactionBuilder.fromXDR(
+    xdr,
+    networkPassphrase,
+  ) as StellarSdk.Transaction;
   const ops = tx.operations;
 
   const networkName =
@@ -295,6 +300,71 @@ export function assertXdrNotTampered(
       'TAMPERED_XDR',
     );
   }
+}
+
+// ---------------------------------------------------------------------------
+// Wallet signing with rejection and timeout handling
+// ---------------------------------------------------------------------------
+
+/**
+ * How long we wait for the wallet to return a signature. Matches the
+ * transaction time-bound used when building payments (180 s), so a signature
+ * arriving later would be rejected by the network anyway.
+ */
+export const SIGNING_TIMEOUT_MS = 180_000;
+
+/** Shape of the result returned by the wallet's signTransaction call. */
+export interface WalletSignResult {
+  signedTxXdr?: string;
+  error?: { message?: string };
+}
+
+/**
+ * Ask the wallet to sign `xdr` and normalise the outcome.
+ *
+ * - Success: resolves with the signed XDR.
+ * - User rejection: Freighter reports this as `{ error }` rather than throwing;
+ *   it is surfaced as SIGNING_REJECTED instead of returning an empty signature.
+ * - No response within `timeoutMs`: rejects with SIGNING_TIMEOUT and the timer
+ *   is cleared so nothing is left pending.
+ */
+export async function signWithWallet(
+  xdr: string,
+  sign: (xdr: string) => Promise<WalletSignResult>,
+  timeoutMs: number = SIGNING_TIMEOUT_MS,
+): Promise<string> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timedOut = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      reject(
+        new TransactionValidationError(
+          'The wallet did not respond in time. Please try again.',
+          'SIGNING_TIMEOUT',
+        ),
+      );
+    }, timeoutMs);
+  });
+
+  let result: WalletSignResult;
+  try {
+    result = await Promise.race([sign(xdr), timedOut]);
+  } finally {
+    clearTimeout(timer);
+  }
+
+  if (result.error) {
+    throw new TransactionValidationError(
+      result.error.message || 'Transaction was rejected in the wallet.',
+      'SIGNING_REJECTED',
+    );
+  }
+  if (!result.signedTxXdr) {
+    throw new TransactionValidationError(
+      'The wallet returned no signed transaction.',
+      'SIGNING_REJECTED',
+    );
+  }
+  return result.signedTxXdr;
 }
 
 /** Return the XDR of a transaction without its signature decorators for comparison. */

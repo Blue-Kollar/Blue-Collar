@@ -11,9 +11,9 @@
  * Issue: #1006 [Backend] Add integration tests for wallets endpoints
  * Issue: [Testing] Add mock Stellar/Soroban RPC service for deterministic backend tests
  */
-import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
-import request from 'supertest';
 import jwt from 'jsonwebtoken';
+import request from 'supertest';
+import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
 import {
   makeMockHorizonFetch,
   MOCK_STELLAR_ADDRESS,
@@ -101,8 +101,8 @@ vi.mock('../../monitoring/business-metrics.js', () => ({
 
 // ─── Imports (after mocks) ────────────────────────────────────────────────────
 
-import { db } from '@/db.js';
 import app from '@/app.js';
+import { db } from '@/db.js';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 

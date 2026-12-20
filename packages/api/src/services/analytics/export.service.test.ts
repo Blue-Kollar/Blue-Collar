@@ -20,12 +20,12 @@ vi.mock('./worker.service.js', () => ({
   getWorkerPersonalDashboard: vi.fn(),
 }));
 
+import { db } from '@/db.js';
 import {
   exportWorkerAnalyticsCsv,
   exportPlatformAnalyticsCsv,
   exportPersonalWorkerAnalyticsCsv,
 } from './export.service.js';
-import { db } from '@/db.js';
 import { getWorkerPersonalDashboard } from './worker.service.js';
 
 // Export functions stream CSV into an Express response; capture the body.

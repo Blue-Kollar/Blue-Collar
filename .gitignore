@@ -71,3 +71,9 @@ package-lock.json
 
 # Mobile E2E junit output
 packages/mobile/e2e/e2e-results/
+
+# Root-level scratch files (#2085): commit-message drafts and one-off helper scripts
+/msg*.txt
+/PR_MESSAGE_*.md
+/commit-all.ps1
+/do-commits.ps1

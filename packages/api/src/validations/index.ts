@@ -54,7 +54,7 @@ export {
   revokeDeviceSchema as revokeDeviceRules,
   // admin
   adminBulkActionSchema as adminUserRules,
-} from '@bluecollar/types'
+} from '@bluecollar/types';
 
 // Also export the schema names directly for callers that prefer the canonical names
 export {
@@ -84,11 +84,11 @@ export {
   adminBulkActionSchema,
   tipPaymentSchema,
   escrowPaymentSchema,
-} from '@bluecollar/types'
+} from '@bluecollar/types';
 
 // ---------------------------------------------------------------------------
 // API-specific schemas (not shared with the frontend)
 // ---------------------------------------------------------------------------
-export * from './worker.js'
-export * from './pushSubscription.js'
-export * from './sanitizedText.js'
+export * from './worker.js';
+export * from './pushSubscription.js';
+export * from './sanitizedText.js';

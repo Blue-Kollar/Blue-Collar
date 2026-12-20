@@ -78,6 +78,13 @@ export const SOROBAN_RPC_URLS: Record<StellarNetworkName, string> = {
  */
 export const TESTNET_FRIENDBOT_URL = 'https://friendbot-testnet.stellar.org/bump_sequence' as const;
 
+/**
+ * Friendbot funding base URL (testnet only). Funding is requested as
+ * `${TESTNET_FRIENDBOT_FUND_BASE_URL}?addr=<address>`. This is the funding
+ * endpoint, not the bump_sequence endpoint above (#2095).
+ */
+export const TESTNET_FRIENDBOT_FUND_BASE_URL = 'https://friendbot.stellar.org' as const;
+
 // ─── Explorer URLs ────────────────────────────────────────────────────────────
 
 /** stellar.expert explorer transaction base URL for testnet. */
@@ -153,3 +160,34 @@ export const STELLAR_NETWORKS = {
 >;
 
 export type StellarNetworkConfig = (typeof STELLAR_NETWORKS)[StellarNetworkName];
+
+// ─── Network validation (#2095) ──────────────────────────────────────────────
+
+/** Every network name the SDK can be configured for. */
+export const STELLAR_NETWORK_NAMES: readonly StellarNetworkName[] = ['testnet', 'mainnet'] as const;
+
+/**
+ * Validate a network name from configuration (environment variable, query
+ * parameter, etc.). Matching is case-insensitive and ignores surrounding
+ * whitespace. A missing or empty value resolves to `defaultNetwork`.
+ *
+ * Throws for any other value, so a typo such as "mianet" never silently falls
+ * back to testnet and signs against the wrong network.
+ */
+export function parseStellarNetwork(
+  value: string | null | undefined,
+  defaultNetwork: StellarNetworkName = 'testnet',
+): StellarNetworkName {
+  const normalised = value?.trim().toLowerCase();
+  if (!normalised) return defaultNetwork;
+  const match = STELLAR_NETWORK_NAMES.find((name) => name === normalised);
+  if (match) return match;
+  throw new Error(
+    `Unsupported Stellar network "${value}". Expected one of: ${STELLAR_NETWORK_NAMES.join(', ')}.`,
+  );
+}
+
+/** Validated configuration for a network name. Throws on unknown names. */
+export function getStellarNetworkConfig(network: string | null | undefined): StellarNetworkConfig {
+  return STELLAR_NETWORKS[parseStellarNetwork(network)];
+}

@@ -19,8 +19,8 @@ vi.mock('../../db.js', () => ({
   },
 }));
 
-import { getPlatformAnalytics } from './platform.service.js';
 import { db } from '@/db.js';
+import { getPlatformAnalytics } from './platform.service.js';
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 

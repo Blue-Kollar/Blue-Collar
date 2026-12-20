@@ -105,6 +105,31 @@ Each package owns its own `.env.example`. The root `.env.example` documents cros
 
 Husky pre-commit hooks run `lint-staged` automatically. Ensure `pnpm install` has been run so hooks are registered.
 
+The hook only checks the files in your commit (issue #2099):
+
+| Staged files                      | Checks                                               |
+| --------------------------------- | ---------------------------------------------------- |
+| `packages/api/src/**/*.ts`        | `eslint --fix`, then `prettier --write`              |
+| `packages/app/src/**/*.{ts,tsx}`  | `eslint --fix`, then `prettier --write`              |
+| `packages/sdk/src/**/*.ts`        | `eslint --fix`, then `prettier --write`              |
+| `packages/types/src/**/*.ts`      | `eslint --fix`, then `prettier --write`              |
+| `packages/monitoring/src/**/*.ts` | `prettier --write`                                   |
+| `**/*.{js,json,md}`               | `prettier --write`                                   |
+| `packages/contracts/**/*.rs`      | `rustfmt --edition 2021` (rustfmt check in the hook) |
+
+Formatting fixes are applied and re-staged automatically. A file with an ESLint **error** blocks the commit. Warnings do not, which matches the `Lint` CI job. Fix the reported error, re-stage, and commit again.
+
+Type-checking and the repo-wide format check are not in the hook. Run them yourself when you need them:
+
+```bash
+pnpm type-check
+pnpm format:check
+```
+
+To run the same checks on the current staged set without committing, run `pnpm lint-staged`.
+
+Avoid `git commit --no-verify`. CI runs the same lint rules and will fail the pull request.
+
 ---
 
 ## Running Tests
@@ -123,3 +148,9 @@ pnpm --filter @bluecollar/app test
 ## Coverage
 
 Coverage threshold is **85%** lines/functions/branches for `packages/api` and `packages/app`. PRs must not reduce coverage for modified modules.
+
+## Secret scanning (pre-commit)
+
+Commits are checked with [Gitleaks](https://github.com/gitleaks/gitleaks) using the repository's `.gitleaks.toml` (the same config the CI `secret-scan` workflow uses). The `.husky/pre-commit` hook blocks commits that stage a secret, and it fails if `gitleaks` is not installed.
+
+Install Gitleaks 8.30.1 or later (for example `brew install gitleaks`, or download a release binary from GitHub). If a detection is a false positive, add a narrowly scoped allowlist entry with a justification to `.gitleaks.toml`; do not bypass the hook.

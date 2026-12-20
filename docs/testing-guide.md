@@ -737,7 +737,7 @@ GBCB6T6GIR7LRI2WW7GTER7KA6EQBUEKQYED7YENPRZXZDQISJA4FXV2G   # recipient ("Bob")
 > **Environment note:** In this sandbox the mobile E2E suite could not be executed because of a
 > `jest-expo` + React Native `0.74` + newer `@babel/parser` (Flow) incompatibility when transforming
 > `@react-native/js-polyfills` (`react-native/jest/setup.js`). This also affects the pre-existing
-> `packages/mobile/e2e/mobile-flows.e2e.ts`, so it is a tooling-version limitation rather than a
+> `packages/mobile/e2e/mobile-flows.e2e.tsx`, so it is a tooling-version limitation rather than a
 > regression. The specs are written against the existing `jest-expo` E2E config and are expected to
 > run in CI where the matching Babel/React Native versions are resolved. The screens themselves
 > type-check cleanly via `tsc --noEmit` (the `mobile` `tsconfig` excludes `e2e` from type-checking).

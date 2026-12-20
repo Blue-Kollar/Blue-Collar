@@ -31,7 +31,6 @@
 #     timestamp); it must never contain secret keys.
 #
 # Outputs the deployed contract ID and appends it to deployments.json.
-=======
 
 set -euo pipefail
 

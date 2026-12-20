@@ -70,8 +70,8 @@ afterEach(() => {
 
 describe('createRateLimiter (jobs/disputes/payments mutation endpoints)', () => {
   it('returns a standard 429 response with Retry-After once the threshold is exceeded', async () => {
-    const { createRateLimiter } = await import('./rateLimit.js');
-    const { JOBS_WRITE } = await import('../config/rateLimits.js');
+    const { createRateLimiter } = await import('./rate-limit.js');
+    const { JOBS_WRITE } = await import('../config/rate-limits.js');
 
     // Tiny limit so the test triggers the threshold quickly.
     const tinyLimiter = createRateLimiter({
@@ -110,8 +110,8 @@ describe('createRateLimiter (jobs/disputes/payments mutation endpoints)', () => 
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2026-01-15T12:00:00.000Z'));
 
-    const { createRateLimiter } = await import('./rateLimit.js');
-    const { JOBS_WRITE } = await import('../config/rateLimits.js');
+    const { createRateLimiter } = await import('./rate-limit.js');
+    const { JOBS_WRITE } = await import('../config/rate-limits.js');
 
     const limiter = createRateLimiter({
       ...JOBS_WRITE,

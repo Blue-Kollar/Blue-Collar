@@ -1,11 +1,11 @@
-"use client";
+'use client';
 
-import { forwardRef, ButtonHTMLAttributes, ReactNode } from "react";
+import { forwardRef, ButtonHTMLAttributes, ReactNode } from 'react';
 
 interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   children: ReactNode;
   /** Required: icon-only controls must have an accessible name. Pass a translated label. */
-  "aria-label": string;
+  'aria-label': string;
 }
 
 /**
@@ -15,23 +15,16 @@ interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
  * Callers MUST pass a translated `aria-label` (e.g. via `useTranslations`/`t(...)`)
  * so that icon-only controls have an accessible, localized name.
  */
-export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
-  function IconButton(
-    {
-      children,
-      className = "",
-      "aria-label": ariaLabel,
-      type = "button",
-      ...rest
-    },
-    ref
-  ) {
-    return (
-      <button
-        ref={ref}
-        type={type}
-        aria-label={ariaLabel}
-        className={`
+export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton(
+  { children, className = '', 'aria-label': ariaLabel, type = 'button', ...rest },
+  ref,
+) {
+  return (
+    <button
+      ref={ref}
+      type={type}
+      aria-label={ariaLabel}
+      className={`
           inline-flex items-center justify-center
           min-h-[44px] min-w-[44px] rounded-md
           transition-colors duration-150
@@ -39,10 +32,9 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
           disabled:pointer-events-none disabled:opacity-50
           ${className}
         `}
-        {...rest}
-      >
-        {children}
-      </button>
-    );
-  }
-);
+      {...rest}
+    >
+      {children}
+    </button>
+  );
+});

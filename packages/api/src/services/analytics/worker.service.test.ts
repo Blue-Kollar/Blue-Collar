@@ -25,6 +25,7 @@ vi.mock('../../db.js', () => ({
   },
 }));
 
+import { db } from '@/db.js';
 import {
   assertCanAccessWorkerAnalytics,
   parseAnalyticsDateRange,
@@ -39,7 +40,6 @@ import {
   getWorkerDashboardSeries,
   getTopWorkers,
 } from './worker.service.js';
-import { db } from '@/db.js';
 
 // ── assertCanAccessWorkerAnalytics ───────────────────────────────────────────
 
@@ -257,9 +257,11 @@ describe('getWorkerAnalytics', () => {
 
     const result = await getWorkerAnalytics('w1');
 
-    expect(db.review.aggregate).toHaveBeenCalledWith(expect.objectContaining({
-      where: { workerId: 'w1', status: 'approved' },
-    }));
+    expect(db.review.aggregate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { workerId: 'w1', status: 'approved' },
+      }),
+    );
     expect(result).toMatchObject({
       workerId: 'w1',
       workerName: 'Alice',
@@ -324,21 +326,34 @@ describe('getCuratorAnalytics', () => {
       { id: 'w1', name: 'Alice', isActive: true, category: { name: 'Plumber' } },
       { id: 'w2', name: 'Bob', isActive: false, category: { name: 'Electrician' } },
     ] as any);
-    vi.mocked(db.workerAnalytics.findMany).mockResolvedValue([{
-      workerId: 'w1', totalViews: 3, uniqueViews: 2, totalTips: 7,
-      tipCount: 1, bookmarkCount: 1, contactCount: 0,
-    }] as any);
+    vi.mocked(db.workerAnalytics.findMany).mockResolvedValue([
+      {
+        workerId: 'w1',
+        totalViews: 3,
+        uniqueViews: 2,
+        totalTips: 7,
+        tipCount: 1,
+        bookmarkCount: 1,
+        contactCount: 0,
+      },
+    ] as any);
     vi.mocked(db.review.aggregate).mockResolvedValue({ _avg: { rating: null }, _count: 0 } as any);
     vi.mocked(db.contactRequest.count).mockResolvedValue(0);
     vi.mocked(db.profileView.count).mockResolvedValue(0);
 
     const result = await getCuratorAnalytics('curator1');
 
-    expect(db.worker.findMany).toHaveBeenCalledWith(expect.objectContaining({ where: { curatorId: 'curator1' } }));
-    expect(db.workerAnalytics.findMany).toHaveBeenCalledWith({ where: { workerId: { in: ['w1', 'w2'] } } });
-    expect(result.workers).toEqual(expect.arrayContaining([
-      expect.objectContaining({ id: 'w2', views: 0, tips: 0, contacts: 0 }),
-    ]));
+    expect(db.worker.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { curatorId: 'curator1' } }),
+    );
+    expect(db.workerAnalytics.findMany).toHaveBeenCalledWith({
+      where: { workerId: { in: ['w1', 'w2'] } },
+    });
+    expect(result.workers).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ id: 'w2', views: 0, tips: 0, contacts: 0 }),
+      ]),
+    );
     expect(result.totals).toMatchObject({ views: 3, tips: 7, avgRating: 0 });
   });
 });

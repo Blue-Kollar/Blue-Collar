@@ -297,7 +297,7 @@ impl FeeDistributionContract {
     /// - [`ContractError::MissingRole`] if `caller` does not hold `ROLE_PAUSER`.
     pub fn unpause(env: Env, caller: Address) -> Result<(), ContractError> {
         let pauser_role = Symbol::new(&env, ROLE_PAUSER);
-        Self::require_role(&env, &admin_role, &caller)?;
+        Self::require_role(&env, &pauser_role, &caller)?;
         env.storage().instance().set(&DataKey::Paused, &false);
         env.events()
             .publish((symbol_short!("Unpaused"), caller), ());

@@ -25,8 +25,9 @@ export type {
   Message,
   AppNotification,
   NotificationType,
-  WorkerAnalytics
-} from '@bluecollar/types'
+  WorkerAnalytics,
+  Tip,
+} from '@bluecollar/types';
 
 // ─── Analytics types (app-only views) ────────────────────────────────────────
 
@@ -174,18 +175,9 @@ export interface JobMessage {
 
 // ─── Tips ────────────────────────────────────────────────────────────────────
 
-export interface TipDTO {
-  id: string;
-  amount: string;
-  workerId: string;
-  senderId: string;
-  memo?: string;
-  createdAt: string;
-}
-
 // ─── Invoices ─────────────────────────────────────────────────────────────────
 
-export type InvoiceStatus = "draft" | "issued" | "paid" | "overdue" | "void";
+export type InvoiceStatus = 'draft' | 'issued' | 'paid' | 'overdue' | 'void';
 
 export interface InvoiceLineItem {
   id: string;

@@ -12,33 +12,33 @@
  * Closes #1207, updated for #1295.
  */
 
-/**
- * Lightweight network constants.
- *
- * These values are inlined here (rather than imported from `@bluecollar/sdk`)
- * so that this config module does not pull the full Stellar SDK into the
- * initial bundle.  The SDK is heavy and is only needed by code paths that
- * actually build/sign transactions, which are lazy-loaded (issue #1791).
- *
- * Keep these in sync with `@bluecollar/sdk/constants` (issue #1295).
- */
-const TESTNET_HORIZON_URL = 'https://horizon-testnet.stellar.org';
-const MAINNET_HORIZON_URL = 'https://horizon.stellar.org';
-const TESTNET_SOROBAN_RPC_URL = 'https://soroban-testnet.stellar.org';
-const MAINNET_SOROBAN_RPC_URL = 'https://soroban.stellar.org';
-const TESTNET_PASSPHRASE = 'Test SDF Network ; September 2015';
-const MAINNET_PASSPHRASE = 'Public Global Stellar Network ; September 2015';
-const TESTNET_FRIENDBOT_URL = 'https://friendbot.stellar.org';
-const TESTNET_EXPLORER_TX_BASE = 'https://stellar.expert/explorer/testnet/tx';
-const MAINNET_EXPLORER_TX_BASE = 'https://stellar.expert/explorer/public/tx';
-const TESTNET_EXPLORER_CONTRACT_BASE = 'https://stellar.expert/explorer/testnet/contract';
-const MAINNET_EXPLORER_CONTRACT_BASE = 'https://stellar.expert/explorer/public/contract';
+// Network constants come from the SDK's constants module (#2095). That module
+// has no runtime Stellar SDK dependency, so importing it here keeps the heavy
+// SDK out of the initial bundle (#1791).
+import {
+  MAINNET_EXPLORER_CONTRACT_BASE,
+  MAINNET_EXPLORER_TX_BASE,
+  MAINNET_HORIZON_URL,
+  MAINNET_PASSPHRASE,
+  MAINNET_SOROBAN_RPC_URL,
+  TESTNET_EXPLORER_CONTRACT_BASE,
+  TESTNET_EXPLORER_TX_BASE,
+  TESTNET_FRIENDBOT_FUND_BASE_URL,
+  TESTNET_HORIZON_URL,
+  TESTNET_PASSPHRASE,
+  TESTNET_SOROBAN_RPC_URL,
+  parseStellarNetwork,
+} from '@bluecollar/sdk/constants';
 
 export type StellarNetworkName = 'TESTNET' | 'MAINNET';
 
-/** Resolved network name derived from NEXT_PUBLIC_STELLAR_NETWORK. Defaults to TESTNET. */
+/**
+ * Resolved network name derived from NEXT_PUBLIC_STELLAR_NETWORK. Defaults to
+ * TESTNET when unset. Any other value throws, so a misconfigured deployment
+ * fails loudly instead of signing against the wrong network (#2095).
+ */
 export const STELLAR_NETWORK: StellarNetworkName =
-  (process.env.NEXT_PUBLIC_STELLAR_NETWORK?.toUpperCase() as StellarNetworkName) === 'MAINNET'
+  parseStellarNetwork(process.env.NEXT_PUBLIC_STELLAR_NETWORK) === 'mainnet'
     ? 'MAINNET'
     : 'TESTNET';
 
@@ -56,7 +56,7 @@ export const SOROBAN_RPC_URL: string =
 
 /** Stellar Friendbot funding URL (testnet only). */
 export const FRIENDBOT_URL: string =
-  process.env.NEXT_PUBLIC_STELLAR_FRIENDBOT_URL ?? TESTNET_FRIENDBOT_URL;
+  process.env.NEXT_PUBLIC_STELLAR_FRIENDBOT_URL ?? TESTNET_FRIENDBOT_FUND_BASE_URL;
 
 /** Network passphrase used to sign and verify transactions. */
 export const NETWORK_PASSPHRASE: string = isMainnet ? MAINNET_PASSPHRASE : TESTNET_PASSPHRASE;

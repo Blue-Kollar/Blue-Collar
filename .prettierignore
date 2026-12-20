@@ -1,0 +1,10 @@
+# Generated output and caches: not source, so the formatter must not touch them.
+node_modules
+.next
+coverage
+dist
+build
+out
+storybook-static
+playwright-report
+test-results

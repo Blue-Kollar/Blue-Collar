@@ -8,8 +8,8 @@
  *
  * All external dependencies are mocked — no DB or Redis required.
  */
-import { describe, it, expect, vi, beforeEach } from 'vitest';
 import request from 'supertest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 process.env.JWT_SECRET = 'test-secret';
 process.env.APP_URL = 'http://localhost:3000';
@@ -156,14 +156,12 @@ describe('Security – XSS', () => {
   it.each(XSS_PAYLOADS)(
     'register firstName XSS payload is rejected or sanitized: %s',
     async (payload) => {
-      const res = await request(app)
-        .post('/api/v1/auth/register')
-        .send({
-          email: 'xss@test.com',
-          password: 'Password123!',
-          firstName: payload,
-          lastName: 'B',
-        });
+      const res = await request(app).post('/api/v1/auth/register').send({
+        email: 'xss@test.com',
+        password: 'Password123!',
+        firstName: payload,
+        lastName: 'B',
+      });
 
       if (res.status === 201) {
         expect(JSON.stringify(res.body)).not.toContain('<script>');

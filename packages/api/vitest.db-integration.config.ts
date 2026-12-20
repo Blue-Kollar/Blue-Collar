@@ -19,20 +19,17 @@
  */
 import { defineConfig } from 'vitest/config';
 
-// Ensure the test database env vars are set before any test module loads.
 // Prefer TEST_DATABASE_URL; fall back to DATABASE_URL when only that is provided.
+// This file is also loaded by knip (dead-code scan), which must not require a
+// live database, so the "URL is set" check lives in src/__tests__/db-integration/
+// setup.ts and fails there, at test time, with the same guidance.
 const testDatabaseUrl = process.env.TEST_DATABASE_URL ?? process.env.DATABASE_URL;
 
-if (!testDatabaseUrl) {
-  throw new Error(
-    'vitest.db-integration.config.ts: TEST_DATABASE_URL or DATABASE_URL must be set ' +
-      'to run database integration tests.',
-  );
-}
-
 // Normalize so downstream code (Prisma client, setup files) reads a consistent value.
-process.env.TEST_DATABASE_URL = testDatabaseUrl;
-process.env.DATABASE_URL = testDatabaseUrl;
+if (testDatabaseUrl) {
+  process.env.TEST_DATABASE_URL = testDatabaseUrl;
+  process.env.DATABASE_URL = testDatabaseUrl;
+}
 process.env.NODE_ENV = process.env.NODE_ENV ?? 'test';
 
 export default defineConfig({
@@ -65,8 +62,9 @@ export default defineConfig({
     },
     fileParallelism: false,
     env: {
-      TEST_DATABASE_URL: testDatabaseUrl,
-      DATABASE_URL: testDatabaseUrl,
+      ...(testDatabaseUrl
+        ? { TEST_DATABASE_URL: testDatabaseUrl, DATABASE_URL: testDatabaseUrl }
+        : {}),
       NODE_ENV: process.env.NODE_ENV ?? 'test',
     },
   },

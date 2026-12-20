@@ -13,7 +13,6 @@ struct AuthFixture {
     admin: Address,
     pauser: Address,
     fee_mgr: Address,
-    upgrader: Address,
     stranger: Address,
     token: Address,
     recipient_a: Address,
@@ -66,7 +65,6 @@ impl AuthFixture {
             admin,
             pauser,
             fee_mgr,
-            upgrader,
             stranger,
             token,
             recipient_a,
@@ -736,6 +734,58 @@ mod properties {
             for share in shares.iter() {
                 prop_assert!(share <= available);
             }
+        }
+    }
+}
+
+// =============================================================================
+// Contract-level fund conservation (issue #2079)
+// =============================================================================
+
+mod contract_conservation {
+    use super::*;
+    use proptest::prelude::*;
+
+    proptest! {
+        /// Through the real contract entry points, every collected stroop ends
+        /// up either with a recipient or in the contract, and the collection
+        /// ledger agrees with the token movements for any two-way split.
+        #[test]
+        fn collected_fees_are_distributed_without_loss(
+            amount in 1_i128..=1_000_000_i128,
+            first_bps in 0_u32..=MAX_FEE_BPS,
+        ) {
+            let f = AuthFixture::new();
+            let recipient_b = Address::generate(&f.env);
+            let recipients = Vec::from_array(
+                &f.env,
+                [
+                    FeeRecipient {
+                        address: f.recipient_a.clone(),
+                        percentage_bps: first_bps,
+                    },
+                    FeeRecipient {
+                        address: recipient_b.clone(),
+                        percentage_bps: MAX_FEE_BPS - first_bps,
+                    },
+                ],
+            );
+            f.client().set_fee_recipients(&f.fee_mgr, &recipients);
+
+            let token = TokenClient::new(&f.env, &f.token);
+            token.approve(&f.admin, &f.contract, &amount, &200_000);
+            f.client().collect_fees(&f.admin, &f.token, &amount);
+            f.client().distribute_fees(&f.fee_mgr, &f.token);
+
+            let paid_a = token.balance(&f.recipient_a);
+            let paid_b = token.balance(&recipient_b);
+            let held = token.balance(&f.contract);
+            prop_assert_eq!(paid_a + paid_b + held, amount);
+            prop_assert_eq!(held, 0);
+
+            let collection = f.client().get_fee_collection(&f.token);
+            prop_assert_eq!(collection.total_amount, amount);
+            prop_assert_eq!(collection.distributed_amount, amount);
         }
     }
 }

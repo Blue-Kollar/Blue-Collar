@@ -5,6 +5,7 @@
  * the default-argument path, so no test depends on the wall clock or network.
  */
 import { describe, it, expect, afterEach, vi } from 'vitest';
+import * as sdk from '../index.js';
 import {
   createCacheKey,
   isCacheEntryExpired,
@@ -14,7 +15,6 @@ import {
   type QueueJob,
   type QueueOptions,
 } from '../utils/cache.js';
-import * as sdk from '../index.js';
 
 afterEach(() => {
   vi.useRealTimers();

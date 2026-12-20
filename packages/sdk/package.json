@@ -5,16 +5,18 @@
   "type": "module",
   "main": "./src/index.ts",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./constants": "./src/constants.ts",
+    "./utils/stellar": "./src/utils/stellar.ts"
   },
   "scripts": {
     "lint": "eslint \"src/**/*.ts\"",
     "test": "vitest run",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "generate:bindings": "bash scripts/generate-bindings.sh"
   },
   "dependencies": {
-    "@bluecollar/types": "workspace:*",
-    "@stellar/stellar-sdk": "^13.0.0"
+    "@bluecollar/types": "workspace:*"
   },
   "devDependencies": {
     "@bluecollar/test-utils": "workspace:*",
