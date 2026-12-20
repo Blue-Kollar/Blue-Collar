@@ -10,11 +10,20 @@ export const MAX_JSON_DEPTH = 20;
 
 export const securityHeaders = helmet({
   contentSecurityPolicy: {
+    // The API only returns JSON. Disable Helmet's HTML-oriented defaults
+    // (which allow 'self' scripts/styles) so the policy fails closed for every
+    // directive that is not listed explicitly.
+    useDefaults: false,
     directives: {
       defaultSrc: ["'none'"],
       baseUri: ["'none'"],
       formAction: ["'none'"],
       frameAncestors: ["'none'"],
+      scriptSrc: ["'none'"],
+      objectSrc: ["'none'"],
+      // API responses are never rendered as documents; force HTTPS for any
+      // browser that still tries to load one.
+      upgradeInsecureRequests: [],
     },
   },
   hsts: {
@@ -26,7 +35,9 @@ export const securityHeaders = helmet({
   noSniff: true,
   dnsPrefetchControl: { allow: false },
   referrerPolicy: { policy: 'no-referrer' },
-  xssFilter: true,
+  // Exception: the legacy X-XSS-Protection filter is deprecated and can itself
+  // introduce XSS. Keep it disabled; Helmet emits no X-XSS-Protection header.
+  xssFilter: false,
   hidePoweredBy: true,
   ieNoOpen: true,
 });

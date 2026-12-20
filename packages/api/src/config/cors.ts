@@ -21,5 +21,7 @@ export const corsConfig: CorsOptions = {
     const err = Object.assign(new Error('CORS: origin not allowed'), { status: 403 });
     callback(err);
   },
+  // Credentials are only sent to origins explicitly present in the allowlist
+  // above; no wildcard is ever used.
   credentials: true,
 };

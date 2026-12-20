@@ -168,20 +168,22 @@ const pathAliasRules = {
  *   // eslint-disable-next-line import/no-cycle -- <reason>
  */
 const importRules = {
+  'no-restricted-imports': [
+    'warn',
+    {
+      patterns: [
+        {
+          group: ['../../**'],
+          message: 'Use the "@/..." path alias instead of a deep relative import (issue #1888).',
+        },
+      ],
+    },
+  ],
   'import/no-cycle': ['error', { maxDepth: 5, ignoreExternal: true }],
   'import/order': [
     'warn',
     {
-      groups: [
-        'builtin',
-        'external',
-        'internal',
-        'parent',
-        'sibling',
-        'index',
-        'object',
-        'type',
-      ],
+      groups: ['builtin', 'external', 'internal', 'parent', 'sibling', 'index', 'object', 'type'],
       pathGroups: [
         {
           pattern: '@bluecollar/**',
@@ -199,7 +201,7 @@ const importRules = {
       alphabetize: { order: 'asc', caseInsensitive: true },
     },
   ],
-}
+};
 
 /**
  * File and function size limits (#2098).
@@ -227,7 +229,7 @@ const complexityRules = {
  */
 const typeDefinitionRules = {
   '@typescript-eslint/consistent-type-definitions': ['error', 'interface'],
-}
+};
 
 module.exports = {
   tsRules,
