@@ -1,11 +1,35 @@
-import type { NextFunction, Request, Response } from 'express';
 import xss from 'xss';
+import type { NextFunction, Request, Response } from 'express';
 
 type Sanitizable =
   string | number | boolean | null | undefined | Sanitizable[] | { [key: string]: Sanitizable };
 
 // Maximum nesting depth — prevents prototype pollution and stack-overflow via deeply nested objects.
-const MAX_DEPTH = 20;
+// Exported so the security middleware reuses one limit instead of duplicating it.
+export const MAX_DEPTH = 20;
+
+/**
+ * Returns true when a JSON value nests deeper than {@link MAX_DEPTH}.
+ * The iterative walk uses an explicit stack to avoid overflowing the call
+ * stack on hostile input.
+ */
+export function exceedsMaxDepth(value: unknown, maxDepth = MAX_DEPTH): boolean {
+  if (value === null || typeof value !== 'object') return false;
+  const stack: Array<{ node: unknown; depth: number }> = [{ node: value, depth: 0 }];
+  while (stack.length > 0) {
+    const { node, depth } = stack.pop()!;
+    if (node === null || typeof node !== 'object') continue;
+    if (depth > maxDepth) return true;
+    if (Array.isArray(node)) {
+      for (const child of node) stack.push({ node: child, depth: depth + 1 });
+    } else {
+      for (const child of Object.values(node as Record<string, unknown>)) {
+        stack.push({ node: child, depth: depth + 1 });
+      }
+    }
+  }
+  return false;
+}
 
 // Common SQL injection patterns — Prisma uses parameterized queries so this is
 // a defence-in-depth layer, not the primary protection.
