@@ -115,7 +115,7 @@
     "prettier": "catalog:",
     "prisma": "^7.2.0",
     "supertest": "^7.0.0",
-    "tsx": "^4.7.0",
+    "tsx": "^4.23.16",
     "typescript": "catalog:",
     "vitest": "catalog:"
   }
