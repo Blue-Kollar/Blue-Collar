@@ -44,7 +44,7 @@
     "qrcode.react": "^4.2.0",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "react-hook-form": "^7.54.0",
+    "react-hook-form": "^7.94.0",
     "react-virtuoso": "4.7.0",
     "recharts": "^3.8.1",
     "sonner": "^2.0.7",
